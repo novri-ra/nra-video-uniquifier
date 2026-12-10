@@ -60,7 +60,7 @@ class _AppInfoTitleColumn extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'NRA Video Uniquifier v2.0.0',
+          'NRA Video Uniquifier v1.1.0+6',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(

@@ -21,7 +21,7 @@
 - Filtergraph: every processed stream is emitted through a single `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"`; `-vf` / `-af` are no longer used for rendering.
 
 ## 4. Current Environment & Health
-- Git status: clean at 15dcfeb; only `0ai_context/**` touched by Report 164.
+- Git status: clean on branch `stabilize-v1.1.1` at `da2665f` (Phase 1.A: dead-file removal). Baseline `baseline-pre-stabilize` tagged at `dd27dd4`.
 - Analysis: 0 issues.
 - Tests: 229/229 passing.
 
@@ -47,7 +47,7 @@
 
 ## 9. Blockers, Risks & Technical Debt
 - 0 active findings (0 P0, 0 P1, 0 P2, 0 P3).
-- The News/Intel tab was removed from the shell; the microstock screens and services still exist in the tree but are unreachable from navigation.
+- News/Intel is absent from the bottom navigation bar but still reachable via `LiveIntelTickerCard` on the Dashboard. `microstock_ai_screen.dart` (dead orphan) was removed in Phase 1.A (commit `da2665f`). The ticker's navigation target is fixed in Phase 1.C.
 
 ## 10. Findings Inventory (Active)
 - *(Zero Active Findings achieved in Report 151).*
