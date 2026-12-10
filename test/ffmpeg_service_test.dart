@@ -1355,5 +1355,73 @@ void main() {
         reason: 'canvas chain must emit anti-fingerprint watermark',
       );
     });
+
+    test(
+      'D7 resolution matrix: frame skip emits decimate and normalizer at every resolution',
+      () {
+        for (final res in [
+          TargetResolution.r1080p,
+          TargetResolution.r2k,
+          TargetResolution.r4k,
+        ]) {
+          final cmd = FfmpegCommandBuilder.buildCommand(
+            inputPath: '/tmp/in.mp4',
+            outputPath: '/tmp/out.mp4',
+            targetResolution: res,
+            isPortrait: true,
+            removeMetadata: false,
+            modifyAudio: false,
+            modifyVisuals: true,
+            enableDeepAntiFingerprint: false,
+            targetFps: 30,
+            enableFrameSkip: true,
+          );
+          final graph = extractFilterComplex(cmd);
+
+          expect(
+            graph,
+            contains('decimate=cycle=25'),
+            reason: 'decimate must emit at ${res.name} after Phase 2.C',
+          );
+          expect(
+            graph,
+            contains('setpts=N/FRAME_RATE/TB'),
+            reason: 'PTS normalizer must emit at ${res.name}',
+          );
+        }
+      },
+    );
+
+    test(
+      'D8 resolution matrix: custom targetFps honored at every resolution',
+      () {
+        for (final res in [
+          TargetResolution.r1080p,
+          TargetResolution.r2k,
+          TargetResolution.r4k,
+        ]) {
+          final cmd = FfmpegCommandBuilder.buildCommand(
+            inputPath: '/tmp/in.mp4',
+            outputPath: '/tmp/out.mp4',
+            targetResolution: res,
+            isPortrait: true,
+            removeMetadata: false,
+            modifyAudio: false,
+            modifyVisuals: true,
+            enableDeepAntiFingerprint: false,
+            targetFps: 60,
+            enableDynamicZoom: false,
+          );
+          final graph = extractFilterComplex(cmd);
+
+          expect(
+            graph,
+            contains('fps=60'),
+            reason:
+                'custom targetFps must reach the filter chain at ${res.name}',
+          );
+        }
+      },
+    );
   });
 }
