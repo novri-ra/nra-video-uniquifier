@@ -2,6 +2,12 @@
 
 Cross-platform offline video deduplication, anti-fingerprint evasion, and AI/Lanczos upscaling tool built with Flutter and FFmpegKit. Modifies metadata, audio pitch, subtle visual scaling/crops, dynamic blurred canvas framing, and handles 1080p, 2K, and 4K upscaling on-device without network transmission.
 
+## Current Release: v1.1.1 - Pipeline Fixes & Guard Removal
+
+- Filter chain stabilized: PTS normalization after `decimate`, duplicate `noise` collapse, LUT applied after effect stages, and the `drawbox` watermark restored in the blurred-canvas chain.
+- All resolution-based render guards removed: every effect and modifier now runs at 1080p, 2K, and 4K without advisory blocking. `DeviceCapabilityService` warnings remain informational only.
+- Regression-locked by a resolution matrix test suite covering `r1080p`, `r2k`, and `r4k`.
+
 ---
 
 ## Key Capabilities & Features
@@ -35,7 +41,7 @@ Cross-platform offline video deduplication, anti-fingerprint evasion, and AI/Lan
 - **Android 14+ Compliance**: Uses `mediaProcessing` foreground service types for background transcoding.
 - **Codebase Health**:
   - 100% compliant with strict line budget: all files in `lib/` <= 400 LOC, functions <= 40 LOC.
-  - **215+ unit and widget tests passing** (0 failures, 0 warnings).
+  - **237 unit and widget tests passing** (0 failures, 0 warnings).
   - Zero static analysis issues (`dart analyze --fatal-infos`).
 
 ---

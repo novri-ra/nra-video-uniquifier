@@ -17,24 +17,24 @@ parent_report: 164-update-evidence-refresh.md
 
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 ## Git Status
-- Branch: development
-- HEAD: 15dcfeb (fix(ffmpeg): refactor filter_complex, remove fifo, and remove duplicate params)
-- Version: 1.1.0+6 (`pubspec.yaml`)
-- Status: clean at session start; only `0ai_context/**` touched by this run
+- Branch: main
+- HEAD: 42393b7 (release: v1.1.1 - pipeline fixes and guard removal)
+- Version: 1.1.1+7 (`pubspec.yaml`)
+- Status: clean; v1.1.1 tagged and merged to main/development
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=commits:start -->
 ## Recent Commits
-- `15dcfeb` 2026-11-16 fix(ffmpeg): refactor filter_complex, remove fifo, and remove duplicate params
-- `680ce45` 2026-11-16 fix(ui): dynamic theme adaptation for ErrorScreen (Report 162)
-- `eba4174` 2026-11-15 fix(core): bypass OOM guard for 1080p to allow unrestricted effects (Report 161)
-- `db78263` 2026-11-15 feat(presets): custom user presets persistence and UI (Report 159)
-- `fe8f01f` 2026-11-15 feat(presets): custom user presets persistence and UI (Report 159)
+- `42393b7` 2026-12-10 release: v1.1.1 - pipeline fixes and guard removal
+- `263a3f1` 2026-12-10 test(filter): lock in guard removal with resolution matrix
+- `fcc8de8` 2026-12-10 feat(render): remove all resolution-based guards
+- `d1bbb77` 2026-12-10 fix(filter): restore drawbox watermark in canvas chain
+- `4b0a3b2` 2026-12-10 fix(filter): apply LUT after effects in complex graphs
 <!-- 0AI_CONTEXT:AUTO:id=commits:end -->
 
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
 ## Active TODO / Next Item
-- Siap untuk rebuild APK ulang dan uji di perangkat fisik (Task 164).
+- Device validation on Realme 3 Pro: one 1080p export with effect + LUT, confirm no `No such filter: fifo` in logcat.
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
@@ -58,7 +58,7 @@ parent_report: 164-update-evidence-refresh.md
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:start -->
 ## Hygiene Status
 - gitignore_action: unchanged (covers build/, .dart_tool/, *.mp4, Movies/, keystores, test artifacts)
-- dead_code_candidates: 1 — `lib/features/microstock/screens/microstock_ai_screen.dart` (`MicrostockAiScreen`, zero incoming edges, grep hits = self only)
+- dead_code_candidates: none (the removed `microstock_ai_screen.dart` was deleted in `da2665f`)
 - junk flagged (not deleted): none new; `build/`, `.dart_tool/`, `Movies/` already ignored
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:end -->
 
@@ -88,6 +88,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-11-15] Dynamic Theme Adaptation for ErrorScreen (Report 162): Refactored `ErrorScreen` to eliminate hardcoded dark palette tokens (`AppColors.*`) in favor of dynamic `Theme.of(context).colorScheme` tokens (`surface`, `onSurface`, `errorContainer`, `onErrorContainer`, `primary`, `onPrimary`, `outlineVariant`), fixing unreadable contrast in Light Mode. Clean 0 analyze issues. Verified 229/229 tests passed and synchronized all 8 Context Mapping Files.
 - [2026-11-16] FFmpeg v7 Complex Filter Graphs (Report 163): Removed the deleted `fifo` filter from both video chains; `FilterBuilders` now returns raw graphs only (complex video `[0:v]…[vout]`, complex audio `[0:a]…[aout]`) with multi-stage effects label-isolated via `_buildEffectGraph`; `FfmpegCommandBuilder` is the single `-filter_complex` / `-map` / codec authority (duplicate `-max_muxing_queue_size 20` and trailing `-c:v libx264 -crf 18` removed); LUT paths normalised to `/` for Android and `lutPath` now actually forwarded to exports. Clean 0 analyze issues. Verified 229/229 tests passed and synchronized all 8 Context Mapping Files.
 - [2026-12-10] Context re-map under schema 3.1 (Report 164): re-indexed with MCP (3364 nodes / 8130 edges, indexed_at 2026-12-10T01:32:04Z), corrected SEED §4/§6 to the real feature-first layout (`lib/core|features|shared|l10n`), refreshed dependency and evidence sections, flagged dead-code candidate `lib/features/microstock/screens/microstock_ai_screen.dart`, verified `.gitignore` needs no change, and corrected the MCP tool names in `SKILLS.md` (`file_outline`→`get_file_outline`, `search_symbols`→`search_graph`, `find_references`→`trace_path`/incoming edges, `get_dependency_graph`→`get_architecture`).
+- [2026-12-10] Release v1.1.1 (final sync): filter chain stabilized with PTS normalization after `decimate`, duplicate `noise` collapse, LUT applied after effect stages, and `drawbox` restored in the blurred-canvas chain; all resolution-based render guards removed and locked by a 1080p/2K/4K resolution matrix. 237/237 tests, 0 analyze issues, format clean; APK 233.4 MB; tag `v1.1.1` at `42393b7`, merged to `main` and `development`.
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

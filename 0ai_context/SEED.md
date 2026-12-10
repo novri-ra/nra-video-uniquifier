@@ -18,7 +18,7 @@ MCP project key: `nra_video_uniquifier`. Never trust model memory over `0ai_cont
 <!-- 0AI_CONTEXT:human-line -->## §1 Project Identity
 <!-- 0AI_CONTEXT:auto-line -->High-performance Flutter video uniquifier and anti-fingerprint suite with advanced FFmpeg integration, software-locked H.264 rendering pipeline (`libx264`), and robust privacy controls.
 - Stack: Flutter 3.47.8 / Dart 3.13.7 (pubspec sdk `>=3.10.0 <4.0.0`)
-- App Version: 1.1.0+6
+- App Version: 1.1.1+7
 - Scale: 100 Dart files under `lib/`, 27 test files under `test/`
 <!-- 0AI_CONTEXT:HYBRID:id=identity:end -->
 
@@ -26,7 +26,7 @@ MCP project key: `nra_video_uniquifier`. Never trust model memory over `0ai_cont
 ## §2 Command Cheat Sheet
 - Install: `flutter pub get`
 - Run: `flutter run`
-- Test: `flutter test` (27 suites, 229 tests at last green run)
+- Test: `flutter test` (27 suites, 237 tests at last green run)
 - Lint / static analysis: `flutter analyze` (0 issues at last green run)
 - Format: `dart format --output=none --set-exit-if-changed lib test`
 - Build (Android): `flutter build apk --release`
@@ -41,7 +41,7 @@ Entry point `lib/main.dart` → `VideoUniquifierApp` (E-01, E-02). Feature-first
 
 - **Pipeline**: `UniquifierProvider` (+ `uniquifier_media`, `_modifiers`, `_preset`, `_progress` mixins) → `FfmpegService` (E-08) → `ffmpeg/ffmpeg_command_builder.dart`, `filter_builders.dart`, `ffmpeg_file_helper.dart`, `ffmpeg_metadata_builder.dart`, `media_probe_helper.dart` → FFmpegKit (`ffmpeg_kit_flutter_new`).
 - **Rendering**: software encoding only (`-hwaccel none`), locked for Android 15+ stability. `FilterBuilders` emits **raw filtergraph strings only**; `FfmpegCommandBuilder` is the single authority that wraps them in one `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"` (FFmpeg v7 rejects labelled graphs in `-vf`/`-af`). The `fifo` filter was removed upstream and must never be re-added; queue depth is set once by `-max_muxing_queue_size 4096`. Encoder policy (H.264/H.265, 2K/4K) lives in `FilterBuilders.resolveVideoCodecArgs`.
-- **OOM safeguards**: `DeviceCapabilityService.calculateComplexityScore` + `canHandleComplexity` RAM budget; `FfmpegService._isHighOomRisk` bypasses the budget for 1080p to allow unrestricted effects.
+- **Render pipeline (stabilized v1.1.1)**: no resolution-based guards remain — every effect combination runs at 1080p, 2K, and 4K. `FilterBuilders` inserts `setpts=N/FRAME_RATE/TB` after `decimate`, collapses duplicate `noise=` emission, applies the LUT after all effect stages, and emits the `drawbox` watermark in both the linear and blurred-canvas chains. `DeviceCapabilityService.getResolutionWarning` is UI-advisory only and never blocks a render.
 - **Color grading (LUT)**: `lutName` persists via `SettingsService` (`app_lut_name`) → modifiers mixin → restored at startup → forwarded in single, batch (`BatchQueueProvider`) and live preview (`FilterBuilders.buildPreviewFilterChain`). `FfmpegFileHelper.resolveLutPath()` handles bundled `.cube` assets (extracted via `rootBundle`) and user-imported files (`file_picker` → `<documents>/custom_luts/`), with 5 MB cap and `LUT_3D_SIZE`/`TITLE` header validation.
 - **Telemetry**: `UserInterestService._dispatchTelemetry` POSTs to a Google Apps Script webhook when `ConnectivityService.instance.isOnline.value` is true (5 s timeout, silent offline fallback). `UniquifierProgressMixin.setLastProcessedResult()` auto-dispatches to the `Video_Metadata_Vault` sheet after export.
 - **AI upscale**: `ai_super_resolution_service.dart` + native `android/app/src/main/cpp/ncnn_sr_jni.cpp` (Real-ESRGAN ncnn/Vulkan).
@@ -99,14 +99,14 @@ ui/              docs/           0ai_context/
 ## §7 Continuation Guide
 Template: `Acknowledged SEED v3.1. Current STATE: <branch>@<sha>. Next: <task-id>.`
 
-Current: development@15dcfeb. Context files synchronized by Report 164 (evidence re-mapped: 3364 nodes / 8130 edges). Zero active findings carried forward; one dead-code candidate flagged (`lib/features/microstock/screens/microstock_ai_screen.dart`, never imported). Next: Task 164 — rebuild release APK and validate on a physical device.
+Current: main (v1.1.1). Context files synchronized for the v1.1.1 release. Zero active findings. The dead-code candidate was removed. Next: Task 164 — validate the 1080p export on a Realme 3 Pro.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 <!-- 0AI_CONTEXT:HYBRID:id=glossary:start -->
 <!-- 0AI_CONTEXT:human-line -->## §8 Glossary
 <!-- 0AI_CONTEXT:auto-line -->- **Uniquifier**: algorithmic video transformation engine modifying metadata, bitrate, watermarks and frames to defeat platform fingerprint matching.
 - **H.264 Software Lock**: forcing `libx264` encoding to prevent hardware encoder crashes.
-- **OOM Adaptive Guard**: device-tier-aware complexity budget that surfaces advisory messages instead of exit-code-1 crashes.
+- **PTS Normalizer**: `setpts=N/FRAME_RATE/TB` inserted immediately after `decimate` so VFR output is monotonic before the `fps` filter consumes it.
 - **LUT**: 3D `.cube` colour lookup table applied through the `lut3d` filter.
 <!-- 0AI_CONTEXT:HYBRID:id=glossary:end -->
 
