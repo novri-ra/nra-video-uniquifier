@@ -57,8 +57,9 @@ class _PresetChipRowState extends State<PresetChipRow> {
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
-          backgroundColor:
-              isDark ? AppColors.surfaceContainerLow : Colors.white,
+          backgroundColor: isDark
+              ? AppColors.surfaceContainerLow
+              : Colors.white,
           title: const Text(
             'Save Custom Preset',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -301,7 +302,9 @@ class _PresetChip extends StatelessWidget {
             ),
             backgroundColor: isSelected ? activeBg : inactiveBg,
             side: BorderSide(color: borderColor),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
             onPressed: onTap,
           ),
         ),
@@ -749,10 +752,16 @@ class _LutSelectorRow extends StatelessWidget {
     ];
 
     String? customLabel;
-    if (selectedLut.isNotEmpty && (selectedLut.endsWith('.cube') || selectedLut.startsWith('/'))) {
+    if (selectedLut.isNotEmpty &&
+        (selectedLut.endsWith('.cube') || selectedLut.startsWith('/'))) {
       if (!basePresets.any((p) => p.$1 == selectedLut)) {
-        final fileName = selectedLut.split(Platform.pathSeparator).last.replaceAll('.cube', '');
-        customLabel = fileName.length > 15 ? '${fileName.substring(0, 12)}...' : fileName;
+        final fileName = selectedLut
+            .split(Platform.pathSeparator)
+            .last
+            .replaceAll('.cube', '');
+        customLabel = fileName.length > 15
+            ? '${fileName.substring(0, 12)}...'
+            : fileName;
       }
     }
 
@@ -821,7 +830,10 @@ class _LutSelectorRow extends StatelessWidget {
                     button: true,
                     label: 'Impor file LUT kustom',
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                      constraints: const BoxConstraints(
+                        minHeight: 48,
+                        minWidth: 48,
+                      ),
                       child: Center(
                         child: ActionChip(
                           label: const Text(
@@ -834,12 +846,16 @@ class _LutSelectorRow extends StatelessWidget {
                           ),
                           onPressed: () async {
                             try {
-                              final result = await FilePicker.platform.pickFiles(
-                                type: FileType.custom,
-                                allowedExtensions: ['cube'],
-                              );
+                              final result = await FilePicker.platform
+                                  .pickFiles(
+                                    type: FileType.custom,
+                                    allowedExtensions: ['cube'],
+                                  );
                               if (!context.mounted) return;
-                              if (result == null || result.files.single.path == null) return;
+                              if (result == null ||
+                                  result.files.single.path == null) {
+                                return;
+                              }
                               final absPath = result.files.single.path!;
                               // Validasi ukuran file maksimal 5MB
                               final fileSize = await File(absPath).length();
@@ -855,9 +871,14 @@ class _LutSelectorRow extends StatelessWidget {
                                 return;
                               }
                               // Validasi header LUT (.cube) - baca 100 byte pertama
-                              final allBytes = await File(absPath).readAsBytes();
-                              final header = String.fromCharCodes(allBytes.sublist(0, 100));
-                              if (!header.contains('LUT_3D_SIZE') && !header.contains('TITLE')) {
+                              final allBytes = await File(
+                                absPath,
+                              ).readAsBytes();
+                              final header = String.fromCharCodes(
+                                allBytes.sublist(0, 100),
+                              );
+                              if (!header.contains('LUT_3D_SIZE') &&
+                                  !header.contains('TITLE')) {
                                 if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -868,26 +889,39 @@ class _LutSelectorRow extends StatelessWidget {
                                 );
                                 return;
                               }
-                              final docsDir = await getApplicationDocumentsDirectory();
-                              final customDir = Directory('${docsDir.path}/custom_luts');
+                              final docsDir =
+                                  await getApplicationDocumentsDirectory();
+                              final customDir = Directory(
+                                '${docsDir.path}/custom_luts',
+                              );
                               if (!await customDir.exists()) {
                                 await customDir.create(recursive: true);
                               }
-                              final fileName = absPath.split(Platform.pathSeparator).last;
-                              final savedFile = await File(absPath).copy('${customDir.path}/$fileName');
+                              final fileName = absPath
+                                  .split(Platform.pathSeparator)
+                                  .last;
+                              final savedFile = await File(
+                                absPath,
+                              ).copy('${customDir.path}/$fileName');
                               provider.lutName = savedFile.path;
-                              provider.requestFilteredPreviewDebounced(immediate: true);
+                              provider.requestFilteredPreviewDebounced(
+                                immediate: true,
+                              );
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('LUT kustom berhasil diimport!'),
+                                  content: Text(
+                                    'LUT kustom berhasil diimport!',
+                                  ),
                                 ),
                               );
                             } catch (e) {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Gagal mengimpor LUT: ${e.toString()}'),
+                                  content: Text(
+                                    'Gagal mengimpor LUT: ${e.toString()}',
+                                  ),
                                 ),
                               );
                             }

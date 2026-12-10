@@ -477,8 +477,9 @@ class _ExportFolderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleColor = isDark ? AppColors.onSurface : AppColors.lightOnSurface;
-    final subColor =
-        isDark ? AppColors.onSurfaceVariant : AppColors.lightOnSurfaceVariant;
+    final subColor = isDark
+        ? AppColors.onSurfaceVariant
+        : AppColors.lightOnSurfaceVariant;
     final accentColor = isDark ? AppColors.mintSage : AppColors.forestDeep;
     final hasCustom = currentPath != null && currentPath!.isNotEmpty;
     final displayPath = hasCustom
@@ -555,11 +556,7 @@ class _ExportFolderCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.folder_open_rounded,
-                    size: 20,
-                    color: accentColor,
-                  ),
+                  Icon(Icons.folder_open_rounded, size: 20, color: accentColor),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(

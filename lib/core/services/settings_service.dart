@@ -396,10 +396,7 @@ class SettingsService {
       final prefs = await SharedPreferences.getInstance();
       final list = await getCustomPresets();
       final existingIndex = list.indexWhere((item) => item['name'] == name);
-      final entry = <String, dynamic>{
-        'name': name,
-        'config': config,
-      };
+      final entry = <String, dynamic>{'name': name, 'config': config};
       if (existingIndex >= 0) {
         list[existingIndex] = entry;
       } else {

@@ -67,7 +67,9 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
                           : AppColors.forestDeep.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
-                        color: isDark ? AppColors.mintSage : AppColors.forestDeep,
+                        color: isDark
+                            ? AppColors.mintSage
+                            : AppColors.forestDeep,
                       ),
                     ),
                     child: Row(
@@ -76,13 +78,17 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
                         Icon(
                           Icons.color_lens_outlined,
                           size: 12,
-                          color: isDark ? AppColors.mintSage : AppColors.forestDeep,
+                          color: isDark
+                              ? AppColors.mintSage
+                              : AppColors.forestDeep,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           'LUT: $formattedLut',
                           style: TextStyle(
-                            color: isDark ? AppColors.mintSage : AppColors.forestDeep,
+                            color: isDark
+                                ? AppColors.mintSage
+                                : AppColors.forestDeep,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'monospace',

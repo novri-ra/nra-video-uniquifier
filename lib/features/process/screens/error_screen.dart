@@ -77,11 +77,7 @@ class _ErrorHeroHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: colorScheme.error),
                 ),
-                child: Icon(
-                  Icons.warning,
-                  color: colorScheme.error,
-                  size: 28,
-                ),
+                child: Icon(Icons.warning, color: colorScheme.error, size: 28),
               ),
             ),
           ),

@@ -83,7 +83,7 @@ mixin UniquifierProgressMixin on ChangeNotifier {
     final title = outputPath.split('/').last;
     final techSpecs = _lastDiagnosticInfo != null
         ? '${_lastDiagnosticInfo!.width}x${_lastDiagnosticInfo!.height} '
-            '${_lastDiagnosticInfo!.videoCodec} ${_lastDiagnosticInfo!.durationMs != null ? (_lastDiagnosticInfo!.durationMs! / 1000).toStringAsFixed(0) : '?'}s'
+              '${_lastDiagnosticInfo!.videoCodec} ${_lastDiagnosticInfo!.durationMs != null ? (_lastDiagnosticInfo!.durationMs! / 1000).toStringAsFixed(0) : '?'}s'
         : '1080x1920 | H264 | 30fps';
 
     await UserInterestService.dispatchVideoMetadataVault(

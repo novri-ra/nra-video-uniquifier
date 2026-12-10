@@ -308,13 +308,16 @@ class UniquifierProvider extends ChangeNotifier
     // 🛡️ OOM guard: skip heavy preview renders on low-tier devices
     final specs = await DeviceCapabilityService.getSpecs();
     final is4k = targetFps >= 30; // simplified 4K check
-    final hasHeavyEffects = enableBlurredCanvas ||
-        activeVisualEffects.any((e) => [
-              UnifiedVisualEffect.motionEcho,
-              UnifiedVisualEffect.rgbSplit,
-              UnifiedVisualEffect.dreamyBloom,
-              UnifiedVisualEffect.dynamicGrain,
-            ].contains(e));
+    final hasHeavyEffects =
+        enableBlurredCanvas ||
+        activeVisualEffects.any(
+          (e) => [
+            UnifiedVisualEffect.motionEcho,
+            UnifiedVisualEffect.rgbSplit,
+            UnifiedVisualEffect.dreamyBloom,
+            UnifiedVisualEffect.dynamicGrain,
+          ].contains(e),
+        );
 
     if (specs.tier == DeviceTier.entry && (is4k || hasHeavyEffects)) {
       _renderedPreviewFramePath = null;

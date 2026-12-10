@@ -367,7 +367,10 @@ class _CentralModuleCard extends StatelessWidget {
               spacing: 6,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? AppColors.mintSage.withValues(alpha: 0.15)
@@ -383,13 +386,17 @@ class _CentralModuleCard extends StatelessWidget {
                       Icon(
                         Icons.color_lens_outlined,
                         size: 11,
-                        color: isDark ? AppColors.mintSage : AppColors.forestDeep,
+                        color: isDark
+                            ? AppColors.mintSage
+                            : AppColors.forestDeep,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'LUT: $formattedLut',
                         style: TextStyle(
-                          color: isDark ? AppColors.mintSage : AppColors.forestDeep,
+                          color: isDark
+                              ? AppColors.mintSage
+                              : AppColors.forestDeep,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'monospace',

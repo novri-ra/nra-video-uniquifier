@@ -180,8 +180,7 @@ mixin UniquifierPresetMixin on ChangeNotifier, UniquifierModifiersMixin {
       upscaleTarget:
           config['targetResolution'] as String? ?? targetResolution.key,
       enableEnhanceAndDenoise:
-          config['enableEnhanceAndDenoise'] as bool? ??
-          enableEnhanceAndDenoise,
+          config['enableEnhanceAndDenoise'] as bool? ?? enableEnhanceAndDenoise,
       enableDeepAntiFingerprint:
           config['enableDeepAntiFingerprint'] as bool? ??
           enableDeepAntiFingerprint,

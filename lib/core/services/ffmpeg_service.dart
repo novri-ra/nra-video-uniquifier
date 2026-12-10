@@ -370,9 +370,7 @@ class FfmpegService {
       specs: specs,
     );
     if (isHighRisk != null) {
-      throw Exception(
-        isHighRisk,
-      );
+      throw Exception(isHighRisk);
     }
 
     final meta = await _resolveInputMeta(
