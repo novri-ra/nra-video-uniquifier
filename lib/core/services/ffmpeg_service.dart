@@ -364,7 +364,7 @@ class FfmpegService {
       enableDeepAntiFingerprint: enableDeepAntiFingerprint,
       enableEnhanceAndDenoise: enableEnhanceAndDenoise,
     );
-    final isHighRisk = _isHighOomRisk(
+    final isHighRisk = isHighOomRisk(
       targetResolution: targetResolution,
       complexityScore: complexityScore,
       specs: specs,
@@ -821,17 +821,17 @@ class FfmpegService {
 
   /// Evaluates whether the complexity score exceeds the device RAM safety threshold.
   /// Returns a descriptive error message mentioning the score vs limit if unsafe, or null if safe to proceed.
-  static String? _isHighOomRisk({
+  @visibleForTesting
+  static String? isHighOomRisk({
     required TargetResolution targetResolution,
     required int complexityScore,
     required DeviceSpecs specs,
   }) {
-    if (targetResolution == TargetResolution.r1080p) {
-      return null;
-    }
-    if (!specs.canHandleComplexity(complexityScore)) {
-      final maxScore = specs.maxComplexityScore;
-      return 'Skor kompleksitas $complexityScore melebihi batas perangkat Anda ($maxScore). Kurangi efek atau resolusi.';
+    final limit = targetResolution == TargetResolution.r1080p
+        ? (specs.maxComplexityScore * 1.5).floor()
+        : specs.maxComplexityScore;
+    if (complexityScore > limit) {
+      return 'Skor kompleksitas $complexityScore melebihi batas perangkat Anda ($limit). Kurangi efek atau resolusi.';
     }
     return null;
   }
