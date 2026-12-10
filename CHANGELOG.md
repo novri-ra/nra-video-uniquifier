@@ -35,6 +35,10 @@
 - **R8/ProGuard**: Added `raw/keep.xml` and ProGuard rules to prevent notification icons and classes from being stripped in release builds.
 - **Unit Tests**: Updated test assertions for the new hardened evasion parameters and removed deprecated connectivity mocks.
 
+## [v1.0.5]
+
+- Format gate pass, 89 empty catches resolved across 23 files (reports 88-102), commit aeb233b. New audit baseline.
+
 ## [1.0.4] - 2026-11-06
 
 - feat(compatibility): implement universal Android support from legacy Android 7.0 (API 24) to Android 16 (API 36)
