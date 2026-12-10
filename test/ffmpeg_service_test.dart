@@ -1257,14 +1257,11 @@ void main() {
           between.contains('PTS-STARTPTS') ||
           RegExp(r'N/FRAME_RATE/TB').hasMatch(between);
 
-      // Known issue: decimate output is not normalized (no setpts) before fps.
-      // Stays isFalse to keep the suite green; flip to isTrue when fixed.
+      // Fixed in Phase 2.B2: setpts=N/FRAME_RATE/TB now precedes fps.
       expect(
         hasNormalizer,
-        isFalse,
-        reason:
-            'decimate output not normalized before fps — a setpts normalizer '
-            'appeared between decimate and fps: "${between.trim()}"',
+        isTrue,
+        reason: 'decimate output must be normalized before fps',
       );
     });
 

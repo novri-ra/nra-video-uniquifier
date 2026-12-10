@@ -86,6 +86,7 @@ class FilterBuilders {
       if (modifyVisuals) 'noise=alls=${vars.noiseStrength}:allf=t+u',
       if (enableMicroOverlay) 'noise=alls=5:allf=t+u',
       if (allowFrameSkip) 'decimate=cycle=25',
+      if (allowFrameSkip) 'setpts=N/FRAME_RATE/TB',
       if (upscale)
         buildScaleFilter(
           targetResolution: targetResolution,
@@ -254,6 +255,7 @@ class FilterBuilders {
       if (modifyVisuals) 'noise=alls=${vars.noiseStrength}:allf=t+u',
       if (enableMicroOverlay) 'noise=alls=5:allf=t+u',
       if (allowFrameSkip) 'decimate=cycle=25',
+      if (allowFrameSkip) 'setpts=N/FRAME_RATE/TB',
       if (upscale)
         buildScaleFilter(
           targetResolution: targetResolution,
