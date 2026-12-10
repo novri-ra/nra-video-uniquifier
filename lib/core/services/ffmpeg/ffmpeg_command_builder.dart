@@ -221,10 +221,7 @@ class FfmpegCommandBuilder {
         enableChromaShift ||
         hasActiveEffects;
     final hasAudioProcess = modifyAudio || muteOriginalAudio;
-    final isHighRes =
-        targetResolution == TargetResolution.r2k ||
-        targetResolution == TargetResolution.r4k;
-    final effectiveFps = isHighRes ? 30 : (targetFps ?? 30);
+    final effectiveFps = targetFps ?? 30;
 
     // --- Obtain raw filter graph strings from FilterBuilders ---------------
     final videoGraph = FilterBuilders.buildVideoFilter(
@@ -328,11 +325,9 @@ class FfmpegCommandBuilder {
     }
 
     // --- Constant Frame Rate ------------------------------------------------
-    final fpsStr = isHighRes
-        ? '30'
-        : (targetFps != null
-              ? '$targetFps'
-              : vars.outputFps.toStringAsFixed(2));
+    final fpsStr = targetFps != null
+        ? '$targetFps'
+        : vars.outputFps.toStringAsFixed(2);
     if (videoProcessed) buffer.write(' -fps_mode cfr -r $fpsStr');
     if (!hasVisual && !hasAudioProcess) buffer.write(' -c copy');
   }

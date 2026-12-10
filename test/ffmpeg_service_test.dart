@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nra_video_uniquifier/core/services/device_capability_service.dart';
 import 'package:nra_video_uniquifier/core/services/ffmpeg_service.dart';
 import 'package:nra_video_uniquifier/core/services/settings_service.dart';
 
@@ -879,7 +878,7 @@ void main() {
       expect(
         cmd,
         contains('decimate=cycle=25'),
-      ); // 6. frameSkip on 1080p (disabled on 2K/4K)
+      ); // 6. frameSkip now runs at every resolution (Phase 2.C)
       // 7. upscale active, so hqdn3d is bypassed to retain crisp textures
       expect(cmd, isNot(contains('hqdn3d=1.5:1.5:4:4')));
       expect(
@@ -1162,56 +1161,6 @@ void main() {
         expect((satVal - 1.15).abs(), lessThan(0.03));
       },
     );
-  });
-
-  group('isHighOomRisk 1080p enforcement', () {
-    DeviceSpecs specs({
-      required double availRamGb,
-      DeviceTier tier = DeviceTier.entry,
-    }) {
-      final ramBytes = (availRamGb * 1024 * 1024 * 1024).round();
-      return DeviceSpecs(
-        totalRamBytes: ramBytes,
-        availRamBytes: ramBytes,
-        cpuCores: 4,
-        primaryAbi: 'arm64-v8a',
-        isArm64: true,
-        hasVulkan: false,
-        hasVulkanCompute: false,
-        tier: tier,
-      );
-    }
-
-    test('entry-tier 1080p rejects score 70 and mentions the score', () {
-      final message = FfmpegService.isHighOomRisk(
-        targetResolution: TargetResolution.r1080p,
-        complexityScore: 70,
-        specs: specs(availRamGb: 3),
-      );
-
-      expect(message, isNotNull);
-      expect(message, contains('70'));
-    });
-
-    test('flagship 1080p allows score 70', () {
-      final message = FfmpegService.isHighOomRisk(
-        targetResolution: TargetResolution.r1080p,
-        complexityScore: 70,
-        specs: specs(availRamGb: 12, tier: DeviceTier.flagship),
-      );
-
-      expect(message, isNull);
-    });
-
-    test('entry-tier 1080p allows light score 15', () {
-      final message = FfmpegService.isHighOomRisk(
-        targetResolution: TargetResolution.r1080p,
-        complexityScore: 15,
-        specs: specs(availRamGb: 3),
-      );
-
-      expect(message, isNull);
-    });
   });
 
   group('Command string structural diagnostics', () {

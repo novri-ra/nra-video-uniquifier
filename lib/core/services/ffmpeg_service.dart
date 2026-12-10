@@ -17,7 +17,6 @@ import 'notification_service.dart';
 import 'render_diagnostic_service.dart';
 import 'settings_service.dart';
 import 'storage_service.dart';
-import 'device_capability_service.dart';
 import 'wakelock_service.dart';
 
 export '../models/unified_effect_preset.dart';
@@ -353,24 +352,6 @@ class FfmpegService {
       throw Exception(
         'Insufficient storage space (less than 1.5 GB). Please free up storage.',
       );
-    }
-
-    // 🛡️ OOM SAFETY: Adaptive dynamic complexity scoring & resource guard
-    final specs = await DeviceCapabilityService.getSpecs();
-    final complexityScore = DeviceCapabilityService.calculateComplexityScore(
-      res: targetResolution,
-      activeEffectsCount: activeVisualEffects?.length ?? 0,
-      enableBlurredCanvas: enableBlurredCanvas,
-      enableDeepAntiFingerprint: enableDeepAntiFingerprint,
-      enableEnhanceAndDenoise: enableEnhanceAndDenoise,
-    );
-    final isHighRisk = isHighOomRisk(
-      targetResolution: targetResolution,
-      complexityScore: complexityScore,
-      specs: specs,
-    );
-    if (isHighRisk != null) {
-      throw Exception(isHighRisk);
     }
 
     final meta = await _resolveInputMeta(
@@ -817,23 +798,6 @@ class FfmpegService {
       }
       return null;
     }
-  }
-
-  /// Evaluates whether the complexity score exceeds the device RAM safety threshold.
-  /// Returns a descriptive error message mentioning the score vs limit if unsafe, or null if safe to proceed.
-  @visibleForTesting
-  static String? isHighOomRisk({
-    required TargetResolution targetResolution,
-    required int complexityScore,
-    required DeviceSpecs specs,
-  }) {
-    final limit = targetResolution == TargetResolution.r1080p
-        ? (specs.maxComplexityScore * 1.5).floor()
-        : specs.maxComplexityScore;
-    if (complexityScore > limit) {
-      return 'Skor kompleksitas $complexityScore melebihi batas perangkat Anda ($limit). Kurangi efek atau resolusi.';
-    }
-    return null;
   }
 
   static Future<String> _executeFFmpeg(

@@ -67,10 +67,7 @@ class FilterBuilders {
     final unsharpLuma = (0.6 * (sharpeningLevel ?? 1.0))
         .clamp(0.1, 2.0)
         .toStringAsFixed(2);
-    final isHighRes =
-        targetResolution == TargetResolution.r2k ||
-        targetResolution == TargetResolution.r4k;
-    final allowFrameSkip = enableFrameSkip && !isHighRes;
+    final allowFrameSkip = enableFrameSkip;
     return <String>[
       if (modifyVisuals)
         'setpts=(1/${vars.speedFactor.toStringAsFixed(4)})*PTS',
@@ -229,10 +226,7 @@ class FilterBuilders {
     final unsharpLuma = (0.6 * (sharpeningLevel ?? 1.0))
         .clamp(0.1, 2.0)
         .toStringAsFixed(2);
-    final isHighRes =
-        targetResolution == TargetResolution.r2k ||
-        targetResolution == TargetResolution.r4k;
-    final allowFrameSkip = enableFrameSkip && !isHighRes;
+    final allowFrameSkip = enableFrameSkip;
     return <String>[
       if (modifyVisuals)
         'setpts=(1/${vars.speedFactor.toStringAsFixed(4)})*PTS',
