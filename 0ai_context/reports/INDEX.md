@@ -15,6 +15,7 @@ moved into the current phase folder once that phase closes.
 | Phase 5 | `archive/phase5-v1.0.5-audit/` | Reports 123–138: stability and quality, LUT setup, navigation tests, FFmpeg stall audit, filter bottlenecks, audio leaks, mapper refreshes, and context migration |
 | Phase 6 | `archive/phase6-ffmpeg-fixes/` | Reports 139–140: Deep system audit, FFmpeg buffer queue overflow fix, muxer queue depth guard, CFR enforcement, dead code cleanup |
 | Phase 7 | `archive/phase7-preview-audit/` | Reports 141–142: Popup Preview lifecycle audit, effect stacking stress test, dead-code inventory, and OOM adaptive resource safeguards |
+| Phase 8 | `archive/phase8-v1.1.1/` | Reports 143–163: Deep system audit, LUT features, telemetry, custom export, dynamic memory budgets, complex graphs v7, v1.1.1 release stabilization |
 
 ## Phase 8 Highlights (Report 143)
 

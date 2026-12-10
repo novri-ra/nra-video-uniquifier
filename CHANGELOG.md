@@ -1,3 +1,5 @@
+> **Note on Versioning**: `v2.0.0+72` refers to the internal Product Line / Sprint milestone, whereas `1.1.1+7` is the official Flutter release build version packaged for production distribution.
+
 # Changelog
 
 ## [1.1.1] - 2026-12-10

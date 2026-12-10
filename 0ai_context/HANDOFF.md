@@ -3,7 +3,7 @@
 ## 1. Project DNA & Executive Summary
 - Name: `nra_video_uniquifier`
 - Version: `1.1.1+7`
-- Current Commit: `42393b7` (v1.1.1 release; MCP graph 3364 nodes / 8130 edges)
+- Current Commit: `6fb1774` (v1.1.1 release; MCP graph 3364 nodes / 8130 edges)
 - Branch: `main`
 - Health Status: Analyze exit 0, Test 237/237 passed, Format exit 0 (0 changed).
 - Executive Summary: Reports 123–163 delivered full 3D LUT Color Grading, Custom LUT Import, Google Sheets Webhook Telemetry & Vault Auto-Dispatch, Custom Export Directory via File Picker, Custom User Presets, ErrorScreen Light/Dark Theme Adaptation, and an FFmpeg v7 pipeline hardening pass (`fifo` removed, `-filter_complex` graph conversion, duplicate flag removal). v1.1.1 stabilizes the filter chain: PTS normalization after `decimate`, duplicate `noise` collapse, LUT applied after effect stages, and the `drawbox` watermark restored in the blurred-canvas chain. All resolution-based render guards were removed, so every effect runs at 1080p/2K/4K; `DeviceCapabilityService` warnings remain advisory only. Zero Active Findings maintained across the entire repository. Application packaged for production release v1.1.1+7.
@@ -22,7 +22,7 @@
 - Filtergraph stability (v1.1.1): `setpts=N/FRAME_RATE/TB` follows `decimate` before `fps`; duplicate `noise` emission is collapsed; the LUT runs after all effect stages; and the `drawbox` watermark is emitted by both the linear and blurred-canvas chains. No resolution-based render guards remain.
 
 ## 4. Current Environment & Health
-- Git status: clean on `main`; v1.1.1 tagged at `42393b7` and merged from `stabilize-v1.1.1`. Baseline `baseline-pre-stabilize` tagged at `dd27dd4`.
+- Git status: clean on `main`; v1.1.1 tagged at `6fb1774` and merged from `stabilize-v1.1.1`. Baseline `baseline-pre-stabilize` tagged at `dd27dd4`.
 - Analysis: 0 issues.
 - Tests: 237/237 passing.
 
