@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../core/providers/uniquifier_provider.dart';
 import '../../../core/services/microstock_news_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../microstock/screens/microstock_news_screen.dart';
 
 /// Live microstock industry intel ticker displaying today's top headline with a pulsing live indicator.
 class LiveIntelTickerCard extends StatefulWidget {
@@ -57,7 +56,10 @@ class _LiveIntelTickerCardState extends State<LiveIntelTickerCard>
   }
 
   void _navigateToIntelTab(BuildContext context) {
-    context.read<UniquifierProvider>().setTabIndex(1);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MicrostockNewsScreen()),
+    );
   }
 
   BoxDecoration _cardDecoration(bool isDark, Color bgColor, Color borderColor) {
