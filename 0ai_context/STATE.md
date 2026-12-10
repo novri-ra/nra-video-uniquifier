@@ -3,28 +3,33 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-11-16T01:38:23Z
-evidence_map_version: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-parent_report: 163-fix-ffmpeg-complex-graphs.md
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
 ---
 
 # Project State — nra_video_uniquifier
 
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
 ## Timestamp
-- UTC: 2026-11-16T01:38:23Z
+- UTC: 2026-12-10T01:36:00Z
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 ## Git Status
 - Branch: development
-- Version: 1.1.0+6
-- Status: modified (Fix: FFmpeg v7 `-filter_complex` graphs, `fifo` removal, parameter dedup + Context Mapping sync)
+- HEAD: 15dcfeb (fix(ffmpeg): refactor filter_complex, remove fifo, and remove duplicate params)
+- Version: 1.1.0+6 (`pubspec.yaml`)
+- Status: clean at session start; only `0ai_context/**` touched by this run
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=commits:start -->
 ## Recent Commits
-- Completed Report 163: Refactored `FilterBuilders` / `FfmpegCommandBuilder` to emit raw graphs only and a single `-filter_complex` + `-map` authority, removed the deleted `fifo` filter, removed duplicate `-c:v` / `-pix_fmt` / `-max_muxing_queue_size` emissions, normalised LUT paths for Android. Zero analyze issues. 229/229 tests passed.
+- `15dcfeb` 2026-11-16 fix(ffmpeg): refactor filter_complex, remove fifo, and remove duplicate params
+- `680ce45` 2026-11-16 fix(ui): dynamic theme adaptation for ErrorScreen (Report 162)
+- `eba4174` 2026-11-15 fix(core): bypass OOM guard for 1080p to allow unrestricted effects (Report 161)
+- `db78263` 2026-11-15 feat(presets): custom user presets persistence and UI (Report 159)
+- `fe8f01f` 2026-11-15 feat(presets): custom user presets persistence and UI (Report 159)
 <!-- 0AI_CONTEXT:AUTO:id=commits:end -->
 
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
@@ -35,32 +40,26 @@ parent_report: 163-fix-ffmpeg-complex-graphs.md
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 ## MCP Index Status
 - Status: ready
-- Nodes: 2908, Edges: 7070
+- Nodes: 3364, Edges: 8130
+- Indexed at: 2026-12-10T01:32:04Z (mode=moderate)
+- Coverage note: 5 parse-partial files, all native glue (`linux/runner/*.cc`, `windows/runner/*.cpp`) — use grep for those ranges.
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=health:start -->
 ## Module Health
-- FfmpegService: stable (software H.264/H.265 software encoding, single `-max_muxing_queue_size 4096`, `-filter_complex` + explicit `-map` for labelled graphs, dynamic complexity scoring OOM protection with 1080p full bypass, LUT `lut3d` via extracted absolute path)
-- FilterBuilders: stable (raw filtergraph emitter only — `fifo` removed, canvas/effect graphs terminate with `[vout]`, audio masking terminates with `[aout]` from `[0:a]`, `resolveVideoCodecArgs` owns encoder policy)
-- FfmpegCommandBuilder: stable (single authority for filter flags, maps, codec args, CFR, and muxing queue; no duplicate codec/pix_fmt emissions)
-- FfmpegFileHelper: stable (`resolveLutPath` extracts bundled `.cube` assets to temp cache; `resolveTargetDir` now prioritises user-selected custom export path via `SettingsService.getCustomOutputPath()`)
-- DeviceCapabilityService: stable (mathematical complexity scoring via `calculateComplexityScore`, dynamic RAM budget thresholds `canHandleComplexity`)
-- UserInterestService: stable (HTTP telemetry dispatch to Google Sheets Webhook with online-guard, offline fallback, and error-handling via debugPrint)
-- ProcessingScreen: stable (active LUT indicator chip added with AppColors.mintSage/electricIce styling)
-- SuccessManifestCard: stable (Color Grading LUT manifest entry added with clean filename formatting)
-- BatchQueueProvider: stable (`lutName` successfully forwarded in batch execution)
-- UniquifierProvider: stable (`lutName` restored on startup via `SettingsService.getLutName()`, custom user presets supported via `UniquifierPresetMixin`)
-- ModifiersCard: stable (includes Custom LUT import picker, dynamic Custom Preset chips, and "+ Save Preset" dialog with accessible touch targets)
-- ConnectivityService: stable (event-driven network monitoring via `connectivity_plus`, 0% idle drain)
-- SettingsScreen: stable (custom export folder picker added: `_ExportFolderCard` with pick, display, and reset-to-default)
-- BatchProcessingScreen: stable (active LUT indicator chip added with AppColors.mintSage/forestDeep styling)
-- ErrorScreen: stable (fully theme-adaptive via Theme.of(context).colorScheme across Light and Dark modes)
+- `SettingsService`: hotspot (fan-in 18 on `_setBool`/`_getBool`) — persisted prefs for LUT, presets, export path, locale (E-01).
+- `FfmpegService` + `ffmpeg/` subsystem: stable (single `-filter_complex` authority, 1080p budget bypass, LUT absolute-path resolution) (E-08).
+- `UniquifierProvider` + 4 mixins: stable (media/modifiers/preset/progress split; telemetry dispatch hook).
+- `FilterBuilders`/`FfmpegCommandBuilder`: stable (raw graphs only; `fifo` removed; no duplicate codec/pix_fmt flags).
+- `MicrostockNewsService` + microstock feature: stable, but carries one orphan screen (see Hygiene).
+- Coverage caveat: fan-out unavailable in graph → module health is qualitative + hotspot-based, unverified for runtime coupling.
 <!-- 0AI_CONTEXT:AUTO:id=health:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:start -->
 ## Hygiene Status
-- gitignore_action: unchanged
-- dead_code_candidates: 0
+- gitignore_action: unchanged (covers build/, .dart_tool/, *.mp4, Movies/, keystores, test artifacts)
+- dead_code_candidates: 1 — `lib/features/microstock/screens/microstock_ai_screen.dart` (`MicrostockAiScreen`, zero incoming edges, grep hits = self only)
+- junk flagged (not deleted): none new; `build/`, `.dart_tool/`, `Movies/` already ignored
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:end -->
 
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:start -->
@@ -88,6 +87,7 @@ parent_report: 163-fix-ffmpeg-complex-graphs.md
 - [2026-11-15] Bypass OOM Guard for 1080p Resolution (Report 161): Updated `FfmpegService._isHighOomRisk` to completely bypass complexity scoring budget limits when `targetResolution == TargetResolution.r1080p`, enabling full creative freedom with visual effects while retaining safety checks for 2K/4K. Clean 0 analyze issues. Verified 229/229 tests passed and synchronized all 8 Context Mapping Files.
 - [2026-11-15] Dynamic Theme Adaptation for ErrorScreen (Report 162): Refactored `ErrorScreen` to eliminate hardcoded dark palette tokens (`AppColors.*`) in favor of dynamic `Theme.of(context).colorScheme` tokens (`surface`, `onSurface`, `errorContainer`, `onErrorContainer`, `primary`, `onPrimary`, `outlineVariant`), fixing unreadable contrast in Light Mode. Clean 0 analyze issues. Verified 229/229 tests passed and synchronized all 8 Context Mapping Files.
 - [2026-11-16] FFmpeg v7 Complex Filter Graphs (Report 163): Removed the deleted `fifo` filter from both video chains; `FilterBuilders` now returns raw graphs only (complex video `[0:v]…[vout]`, complex audio `[0:a]…[aout]`) with multi-stage effects label-isolated via `_buildEffectGraph`; `FfmpegCommandBuilder` is the single `-filter_complex` / `-map` / codec authority (duplicate `-max_muxing_queue_size 20` and trailing `-c:v libx264 -crf 18` removed); LUT paths normalised to `/` for Android and `lutPath` now actually forwarded to exports. Clean 0 analyze issues. Verified 229/229 tests passed and synchronized all 8 Context Mapping Files.
+- [2026-12-10] Context re-map under schema 3.1 (Report 164): re-indexed with MCP (3364 nodes / 8130 edges, indexed_at 2026-12-10T01:32:04Z), corrected SEED §4/§6 to the real feature-first layout (`lib/core|features|shared|l10n`), refreshed dependency and evidence sections, flagged dead-code candidate `lib/features/microstock/screens/microstock_ai_screen.dart`, verified `.gitignore` needs no change, and corrected the MCP tool names in `SKILLS.md` (`file_outline`→`get_file_outline`, `search_symbols`→`search_graph`, `find_references`→`trace_path`/incoming edges, `get_dependency_graph`→`get_architecture`).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

@@ -3,7 +3,7 @@
 ## 1. Project DNA & Executive Summary
 - Name: `nra_video_uniquifier`
 - Version: `1.1.0+6`
-- Current Commit: Latest (Report 163: FFmpeg v7 Complex Filter Graphs, `fifo` Removal & Parameter Deduplication)
+- Current Commit: Latest (Report 164: Context Re-map & Evidence Refresh, 3364 nodes / 8130 edges)
 - Branch: `development`
 - Health Status: Analyze exit 0, Test 229/229 passed, Format exit 0 (0 changed).
 - Executive Summary: Reports 123–163 delivered full 3D LUT Color Grading, Custom LUT Import, Google Sheets Webhook Telemetry & Vault Auto-Dispatch, Custom Export Directory via File Picker, Dynamic Memory Budget Complexity Scoring with 1080p creative bypass, Custom User Presets, ErrorScreen Light/Dark Theme Adaptation, and an FFmpeg v7 pipeline hardening pass (`fifo` removed, `-filter_complex` graph conversion, duplicate flag removal). Zero Active Findings maintained across the entire repository. Application packaged for production release v1.1.0+6.
@@ -21,7 +21,7 @@
 - Filtergraph: every processed stream is emitted through a single `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"`; `-vf` / `-af` are no longer used for rendering.
 
 ## 4. Current Environment & Health
-- Git status: modified (`lib/core/services/filter_builders.dart`, `lib/core/services/ffmpeg/ffmpeg_command_builder.dart`, `lib/core/services/ffmpeg_service.dart`, `test/ffmpeg_service_test.dart`, `0ai_context/`).
+- Git status: clean at 15dcfeb; only `0ai_context/**` touched by Report 164.
 - Analysis: 0 issues.
 - Tests: 229/229 passing.
 
@@ -38,6 +38,7 @@
 - `dart format --set-exit-if-changed .`
 
 ## 7. Active Milestones & Roadmap
+- **Latest (Report 164)**: context re-map & evidence refresh — MCP graph re-indexed at 3364 nodes / 8130 edges, SEED §4/§6 corrected to the real feature-first layout, one dead-code candidate flagged (`microstock_ai_screen.dart`).
 - v1.1.0 shipped. Zero active findings. Google Sheets telemetry integration complete.
 - Rendering pipeline hardened for FFmpeg v7.1.1 (complex graph conversion, `fifo` removal).
 

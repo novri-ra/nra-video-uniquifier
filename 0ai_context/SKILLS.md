@@ -2,10 +2,10 @@
 generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
-mode_last_update: MIGRATE-LEGACY
-generated_at: 2026-11-15T00:00:00Z
-evidence_map_version: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-parent_report: null
+mode_last_update: UPDATE
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
 ---
 
 # Skills & MCP Usage Matrix
@@ -17,12 +17,20 @@ parent_report: null
 4. `senior-qa`
 
 ## Per-Stack Skills
-- Flutter / Dart development standards and best practices.
+- Flutter / Dart: `flutter-expert`, `mobile-design`, `mobile-native` (touch targets, platform conventions).
+- UI passes for `lib/features/**`: `ui-craft`, `a11y-audit`, `polish`.
 
-## MCP Usage Matrix
+## MCP Usage Matrix (codebase-memory-mcp)
+
 | Task | Primary | Fallback |
 |---|---|---|
-| Mapping | `file_outline`, `search_symbols` | path:line reads |
-| Dead-code | `find_references`, `incoming_edges` | grep + manual confirm |
-| Dependency | `get_dependency_graph` | `get_graph_schema` |
-| Impact analysis | `find_references` | reverse grep |
+| Mapping | `get_file_outline`, `search_graph` | path:line reads |
+| Dead-code | `search_graph` with `max_degree:0` + `trace_path` inbound | grep + manual confirm |
+| Dependency | `get_architecture(aspects=["dependencies"])` | `get_graph_schema` + import grep |
+| Impact analysis | `trace_path` (inbound/outbound) | reverse grep |
+| Change impact | `detect_changes` | `git diff` + grep |
+
+Notes:
+- `search_graph` requires at least one filter (`query`, `label`, `name_pattern`, `file_pattern`, `semantic_query`).
+- No `fan_in`/`fan_out` in this graph; use incoming-edge aggregation and mark results unverified.
+- `query_graph` accepts only a subset of openCypher; `count(*)` and `AS` are unreliable.
