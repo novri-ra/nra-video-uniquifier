@@ -505,6 +505,11 @@ class FilterBuilders {
   static String _applyLut(String graph, String? lutPath) {
     if (lutPath == null || lutPath.isEmpty) return graph;
     final lutFilter = "lut3d='${lutPath.replaceAll('\\', '/')}'";
+    if (graph.endsWith('[vout]')) {
+      final body = graph.substring(0, graph.length - '[vout]'.length);
+      return '$body[vout_prelut];'
+          '[vout_prelut]$lutFilter,format=yuv420p[vout]';
+    }
     if (graph.contains('format=yuv420p')) {
       return graph.replaceFirst('format=yuv420p', '$lutFilter,format=yuv420p');
     }

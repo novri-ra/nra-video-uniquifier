@@ -1321,5 +1321,63 @@ void main() {
             'microOverlay are both on (count: $overlayNoiseCount)',
       );
     });
+
+    test('D5 LUT applied after effects in complex graphs', () {
+      final cmd = FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        removeMetadata: false,
+        modifyAudio: false,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        targetFps: 30,
+        enableEnhanceAndDenoise: true,
+        enableDynamicZoom: true,
+        // A real effect stage forces the labelled complex graph
+        // (`[0:v]base[v0];[v0]effect[vout]`), which is where the LUT was
+        // previously injected before the effects.
+        activeVisualEffects: {UnifiedVisualEffect.motionEcho},
+        lutPath: '/tmp/test.cube',
+      );
+
+      const marker = '-filter_complex "';
+      final start = cmd.indexOf(marker);
+      expect(start, greaterThanOrEqualTo(0), reason: 'filter_complex missing');
+      final from = start + marker.length;
+      var end = from;
+      while (end < cmd.length && !(cmd[end] == '"' && cmd[end - 1] != '\\')) {
+        end++;
+      }
+      final graph = cmd.substring(from, end);
+
+      final lutIndex = graph.indexOf('lut3d=');
+      final zoomIndex = graph.indexOf('zoompan=');
+      final denoiseIndex = graph.indexOf('hqdn3d=');
+
+      expect(zoomIndex, greaterThanOrEqualTo(0), reason: 'zoompan missing');
+      expect(denoiseIndex, greaterThanOrEqualTo(0), reason: 'hqdn3d missing');
+      expect(
+        lutIndex,
+        greaterThan(zoomIndex),
+        reason: 'LUT must be applied after all effect stages',
+      );
+      expect(
+        lutIndex,
+        greaterThan(denoiseIndex),
+        reason: 'LUT must be applied after all effect stages',
+      );
+      expect(
+        graph,
+        contains('[vout_prelut]'),
+        reason: 'LUT must be parked on its own pre-LUT label',
+      );
+      expect(
+        graph.endsWith('[vout]'),
+        isTrue,
+        reason: 'LUT stage must terminate the graph with [vout]',
+      );
+    });
   });
 }
