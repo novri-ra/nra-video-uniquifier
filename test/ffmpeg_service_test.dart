@@ -1241,6 +1241,18 @@ void main() {
     int countOf(String command, String token) =>
         RegExp(RegExp.escape(token)).allMatches(command).length;
 
+    String extractFilterComplex(String cmd) {
+      const marker = '-filter_complex "';
+      final start = cmd.indexOf(marker);
+      expect(start, greaterThanOrEqualTo(0), reason: 'filter_complex missing');
+      final from = start + marker.length;
+      var end = from;
+      while (end < cmd.length && !(cmd[end] == '"' && cmd[end - 1] != '\\')) {
+        end++;
+      }
+      return cmd.substring(from, end);
+    }
+
     test('D1 zoom only: exactly one zoompan, fps occurrences documented', () {
       final cmd = build(zoom: true);
       final zoomCount = countOf(cmd, 'zoompan=');
@@ -1342,15 +1354,7 @@ void main() {
         lutPath: '/tmp/test.cube',
       );
 
-      const marker = '-filter_complex "';
-      final start = cmd.indexOf(marker);
-      expect(start, greaterThanOrEqualTo(0), reason: 'filter_complex missing');
-      final from = start + marker.length;
-      var end = from;
-      while (end < cmd.length && !(cmd[end] == '"' && cmd[end - 1] != '\\')) {
-        end++;
-      }
-      final graph = cmd.substring(from, end);
+      final graph = extractFilterComplex(cmd);
 
       final lutIndex = graph.indexOf('lut3d=');
       final zoomIndex = graph.indexOf('zoompan=');
@@ -1377,6 +1381,29 @@ void main() {
         graph.endsWith('[vout]'),
         isTrue,
         reason: 'LUT stage must terminate the graph with [vout]',
+      );
+    });
+
+    test('D6 drawbox in canvas chain', () {
+      final cmd = FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        removeMetadata: false,
+        modifyAudio: false,
+        enableBlurredCanvas: true,
+        canvasScalePercent: 90.0,
+      );
+
+      final graph = extractFilterComplex(cmd);
+
+      expect(
+        graph,
+        contains('drawbox=x=iw-20'),
+        reason: 'canvas chain must emit anti-fingerprint watermark',
       );
     });
   });

@@ -97,6 +97,7 @@ class FilterBuilders {
         'scale=trunc(iw/2)*2:trunc(ih/2)*2',
       'fps=$targetFps',
       'setpts=PTS-STARTPTS',
+      'drawbox=x=iw-20:y=ih-20:w=10:h=10:color=white@0.05:t=fill',
       'format=yuv420p',
     ];
   }
