@@ -1,19 +1,29 @@
-# 0ai_context Directory Documentation
+---
+generator: prompt-pemetaan-v3.1
+schema_version: 3.1
+mode_created: MIGRATE-LEGACY
+mode_last_update: UPDATE
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
+---
 
-## 1. Directory Structure & Layout
-- `0ai_context/`: Central directory for developer and AI agent context persistence.
-- `0ai_context/reports/`: Active production-grade sprint reports (Reports 51–60) and central report catalog (`REPORTS_INDEX.md`).
-- `0ai_context/reports/archive_sprints_01_to_50/`: Historical archive containing sprint reports 01 through 50.
-- `0ai_context/SEED.md`: Complete architectural specification, technical requirements, and system contracts.
-- `0ai_context/STATE.md`: Real-time milestone roadmap, active components, and pending initiatives.
-- `0ai_context/SKILLS.md`: Skill capabilities matrix and operational rules.
-- `0ai_context/HERMES-WORKFLOW.md`: Hermes native protocols and execution rules.
+# 0ai_context Documentation Suite
 
-## 2. Report Reorganization & Current Metrics
-- **Current Test Status**: 118/118 tests passing across 13 test suites.
-- **Analysis Status**: 0 issues found (`flutter analyze --fatal-infos`).
-- **Code Budget**: 100% compliant (all files in `lib/` <= 400 LOC, functions <= 40 lines).
-- **Disk Hygiene**: Cleaned build artifacts, temporary dumps, and staged test videos (>3.6 GB reclaimed).
+## Rationale
+The `0ai_context` prefix uses `0` to pin context files to the top of file explorers alphabetically, ensuring immediate visibility and priority over other directories (`_ai_context` sorts inconsistently).
 
-## 3. Active Reports Overview
-See `0ai_context/reports/REPORTS_INDEX.md` for a complete breakdown of active reports (51 through 60) and archived historical reports (01 through 50).
+## Workflow
+1. Paste `SEED.md` into a new AI chat session first.
+2. Follow `OPENCODE-TEMPLATE.md` for the per-session pipeline.
+3. Record work in `reports/NN-slug.md` (zero-padded, no dates).
+4. Update `STATE.md` AUTO blocks and append to the Cleanup Log before finishing.
+5. Every report ends with an "MCP Evidence" appendix.
+
+## File Map
+- `SEED.md` — project identity, architecture, dependencies, evidence index.
+- `STATE.md` — live git/MCP/health status, TODO, cleanup log, manual notes.
+- `OPENCODE-TEMPLATE.md` — session pipeline and learned patterns.
+- `SKILLS.md` — mandatory skills and MCP usage matrix.
+- `reports/` — per-run reports plus `INDEX.md` / `index.json` registries.
+- `HANDOFF.md` — human-facing handoff summary.

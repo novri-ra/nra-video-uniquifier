@@ -71,6 +71,7 @@ class FfmpegService {
     double introTrimOffset = 0.5,
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
+    String? lutPath,
   }) => FfmpegCommandBuilder.buildCommand(
     inputPath: inputPath,
     outputPath: outputPath,
@@ -107,6 +108,7 @@ class FfmpegService {
     introTrimOffset: introTrimOffset,
     rotateAngle: rotateAngle,
     activeVisualEffects: activeVisualEffects,
+    lutPath: lutPath,
   );
 
   /// Cancels any currently running FFmpeg operations.
@@ -138,22 +140,30 @@ class FfmpegService {
           targetPath ??
           '${tempDir.path}/thumb_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final cmd =
-          '-y -ss 00:00:00.500 -i "${_escapePath(inputPath)}" -vframes 1 -q:v 2 "${_escapePath(thumbPath)}"';
+          '-y -cpuflags 0 -ss 00:00:00.500 -i "${_escapePath(inputPath)}" '
+          '-sws_flags bilinear -vf "scale=iw-2:ih-2,format=yuvj420p" '
+          '-vframes 1 -q:v 2 "${_escapePath(thumbPath)}"';
       final session = await FFmpegKit.execute(cmd);
       if (ReturnCode.isSuccess(await session.getReturnCode()) &&
           File(thumbPath).existsSync()) {
         return thumbPath;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint(
+        '[FfmpegService] thumbnail failed for '
+        "${inputPath.split(RegExp(r'[/\\]')).last}: ${e.runtimeType}",
+      );
+    }
     return null;
   }
 
-    /// Renders a single-frame preview using ultra-fast FFmpeg extraction with applied filters.
+  /// Renders a single-frame preview using ultra-fast FFmpeg extraction with applied filters.
   /// Automatically cancels any previous in-flight preview session to avoid process queue pileup.
   static Future<String?> renderFilteredPreviewFrame({
     required String inputPath,
     required String filterComplex,
     required double timestampSeconds,
+    String? lutPath,
   }) async {
     try {
       final inputFile = File(inputPath);
@@ -165,14 +175,16 @@ class FfmpegService {
         _activePreviewSessionId = null;
         try {
           await FFmpegKit.cancel(prevId);
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('[FfmpegService] preview cancel failed: $e');
+        }
       }
 
       final tempDir = await getTemporaryDirectory();
       final outputPath =
           '${tempDir.path}/preview_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-      final cleanFilter = filterComplex.trim();
+      final cleanFilter = _appendLutIfMissing(filterComplex.trim(), lutPath);
       final String vfOption;
       if (cleanFilter.contains(';') || cleanFilter.contains('[')) {
         if (cleanFilter.endsWith(']')) {
@@ -190,9 +202,10 @@ class FfmpegService {
       }
 
       // 🔥 PERBAIKAN: Deteksi efek temporal (Echo, RGB Split, dll)
-      final hasTemporalEffect = cleanFilter.contains('blend') ||
-                                cleanFilter.contains('setpts=PTS+') ||
-                                cleanFilter.contains('tmix');
+      final hasTemporalEffect =
+          cleanFilter.contains('blend') ||
+          cleanFilter.contains('setpts=PTS+') ||
+          cleanFilter.contains('tmix');
 
       // Jika efek temporal, proses 0.2 detik dan timpa gambar terakhir (-update 1).
       // Jika bukan, cukup ambil 1 frame (-vframes 1).
@@ -204,9 +217,10 @@ class FfmpegService {
 
       // Gunakan frameArg yang sudah dinamis
       final cmd =
-          '-ss $ssParam -i "${_escapePath(inputPath)}" $frameArg -preset ultrafast $vfOption -y "${_escapePath(outputPath)}"';
+          '-ss $ssParam -cpuflags 0 -i "${_escapePath(inputPath)}" $frameArg -preset ultrafast -sws_flags bilinear $vfOption -y "${_escapePath(outputPath)}"';
 
       final completer = Completer<String?>();
+      debugPrint('[FFmpeg Audit] Executing preview: $cmd');
       final session = await FFmpegKit.executeAsync(cmd, (session) async {
         final returnCode = await session.getReturnCode();
         if (ReturnCode.isSuccess(returnCode) && File(outputPath).existsSync()) {
@@ -235,7 +249,24 @@ class FfmpegService {
     }
   }
 
-    /// Deletes old preview_*.jpg files in the temp directory to prevent cache bloat.
+  /// Appends the LUT stage when the caller passed a [lutPath] that the filter
+  /// chain does not already contain, so preview and export never double-apply.
+  static String _appendLutIfMissing(String filter, String? lutPath) {
+    if (lutPath == null || lutPath.isEmpty) return filter;
+    final lutFilter = "lut3d='${lutPath.replaceAll('\\', '/')}'";
+    if (filter.contains('lut3d=')) return filter;
+    if (filter.isEmpty) return lutFilter;
+
+    // A trailing "[label]" means the chain ends with a labeled stream: feed it
+    // into the LUT as a separate final segment.
+    if (filter.endsWith(']')) {
+      final label = filter.substring(filter.lastIndexOf('['));
+      return '$filter;$label$lutFilter';
+    }
+    return '$filter,$lutFilter';
+  }
+
+  /// Deletes old preview_*.jpg files in the temp directory to prevent cache bloat.
   static void _cleanupOldPreviews(String currentPath) {
     try {
       final dir = File(currentPath).parent;
@@ -244,20 +275,26 @@ class FfmpegService {
       final files = dir.listSync();
       for (final entity in files) {
         if (entity is File) {
-          final fileName = entity.path.split(RegExp(r'[/\\]')).last;
+          final filePath = entity.absolute.path;
+          final fileName = filePath.split(RegExp(r'[/\\]')).last;
           // Cari file yang berawalan 'preview_' dan berekstensi '.jpg'
           if (fileName.startsWith('preview_') && fileName.endsWith('.jpg')) {
             // Jangan hapus file yang baru saja dibuat (currentPath)
-            if (entity.path != currentPath) {
+            if (filePath != currentPath) {
               try {
                 entity.deleteSync();
-              } catch (_) {}
+              } catch (e) {
+                debugPrint(
+                  '[FfmpegService] delete old preview failed for '
+                  '$fileName: ${e.runtimeType}',
+                );
+              }
             }
           }
         }
       }
-    } catch (_) {
-      // Abaikan error cleanup agar tidak mengganggu proses rendering utama
+    } catch (e) {
+      debugPrint('[FfmpegService] cleanup old previews error: $e');
     }
   }
 
@@ -309,12 +346,14 @@ class FfmpegService {
     double introTrimOffset = 0.5,
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
+    String? lutName,
   }) async {
     if (!await StorageService.hasEnoughSpace()) {
       throw Exception(
         'Insufficient storage space (less than 1.5 GB). Please free up storage.',
       );
     }
+
     final meta = await _resolveInputMeta(
       inputPath,
       isPortrait,
@@ -325,6 +364,7 @@ class FfmpegService {
     final stagedOut =
         '${tempDir.path}/staged_out_${DateTime.now().millisecondsSinceEpoch}.mp4';
 
+    final resolvedLutPath = await FfmpegFileHelper.resolveLutPath(lutName);
     final command = buildCommand(
       inputPath: meta.effectiveInput,
       outputPath: stagedOut,
@@ -360,6 +400,7 @@ class FfmpegService {
       introTrimOffset: introTrimOffset,
       rotateAngle: rotateAngle,
       activeVisualEffects: activeVisualEffects,
+      lutPath: resolvedLutPath,
     );
 
     _setupCallbacks(
@@ -446,7 +487,13 @@ class FfmpegService {
         meta.stagedFile!.path != inputPath) {
       try {
         meta.stagedFile!.deleteSync();
-      } catch (_) {}
+      } catch (e) {
+        debugPrint(
+          '[FfmpegService] delete staged file failed for '
+          "${meta.stagedFile?.path.split(RegExp(r'[/\\]')).last}: "
+          '${e.runtimeType}',
+        );
+      }
     }
   }
 
@@ -461,7 +508,12 @@ class FfmpegService {
     File? stagedFile;
     try {
       stagedFile = await stageInputFile(inputPath);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint(
+        '[FfmpegService] stage input failed for '
+        "${inputPath.split(RegExp(r'[/\\]')).last}: ${e.runtimeType}",
+      );
+    }
     final effectiveInput = stagedFile?.path ?? inputPath;
     final inputFile = File(effectiveInput);
     if (!inputFile.existsSync() || inputFile.lengthSync() == 0) {
@@ -554,15 +606,25 @@ class FfmpegService {
         'Output failed integrity: truncated or null dimensions (${diag.width}x${diag.height})',
       );
     }
-    final exportedPath = await FfmpegFileHelper.exportStagedFile(
-      stagedRenderedPath,
-      finalDestPath,
-    );
+    final exportedPath =
+        await FfmpegFileHelper.exportStagedFile(
+          stagedRenderedPath,
+          finalDestPath,
+        ).timeout(
+          const Duration(seconds: 30),
+          onTimeout: () => recoverTimedOutExport(
+            stagedPath: stagedRenderedPath,
+            finalDestPath: finalDestPath,
+            sourcePath: effectiveInput,
+          ),
+        );
     await MediaScannerService.scanFile(exportedPath);
-    FfmpegFileHelper.deletePartialFile(
-      stagedOutputPath,
-      sourcePath: effectiveInput,
-    );
+    if (exportedPath != stagedOutputPath) {
+      FfmpegFileHelper.deletePartialFile(
+        stagedOutputPath,
+        sourcePath: effectiveInput,
+      );
+    }
     if (!suppressCompleteNotification) {
       final name = exportedPath.split(RegExp(r"[/\\]")).last;
       final lang = await SettingsService.getAppLanguageCode();
@@ -583,12 +645,178 @@ class FfmpegService {
   static Future<RenderDiagnosticInfo?> inspectRenderedFile(String filePath) =>
       RenderDiagnosticService.inspectRenderedFile(filePath);
 
+  /// Recovers a render whose gallery export exceeded the 30 s budget.
+  ///
+  /// `File.copy` cannot be cancelled, so the original copy may still complete
+  /// at [finalDestPath] after this method returns. Recovery therefore writes
+  /// to a distinct `_recovered_` name and never overwrites that in-flight file.
+  ///
+  /// Preference order:
+  /// 1. Atomic rename into the normal export directory.
+  /// 2. Bounded copy into the normal export directory.
+  /// 3. Atomic rename/copy into the app documents directory, which survives
+  ///    [SettingsService.purgeTempCache] and OS cache eviction.
+  /// 4. Rename inside the temp directory to a non-`staged_` prefix.
+  ///
+  /// Returns the original staged path only when every durable option fails.
+  @visibleForTesting
+  static Future<String> recoverTimedOutExport({
+    required String stagedPath,
+    required String finalDestPath,
+    String? sourcePath,
+    Duration copyBudget = const Duration(seconds: 10),
+  }) async {
+    final stagedFile = File(stagedPath);
+    if (!stagedFile.existsSync()) return stagedPath;
+
+    final recoveredName = _recoveredFileName(finalDestPath);
+    final exportDir = File(finalDestPath).parent;
+    final exportPath = '${exportDir.path}/$recoveredName';
+
+    final renamedToExport = await _tryRecoverRename(stagedFile, exportPath);
+    if (renamedToExport != null) {
+      debugPrint(
+        '[FfmpegService] export timed out after 30s; recovered render moved '
+        'to the export directory',
+      );
+      return renamedToExport;
+    }
+
+    final copiedToExport = await _tryRecoverCopy(
+      stagedFile,
+      exportPath,
+      copyBudget,
+    );
+    if (copiedToExport != null) {
+      FfmpegFileHelper.deletePartialFile(stagedPath, sourcePath: sourcePath);
+      debugPrint(
+        '[FfmpegService] export timed out after 30s; recovered render copied '
+        'to the export directory',
+      );
+      return copiedToExport;
+    }
+
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      final docsDir = Directory('${docs.path}/Movies/Uniquifier');
+      await docsDir.create(recursive: true);
+      final docsPath = '${docsDir.path}/$recoveredName';
+      final renamedToDocs = await _tryRecoverRename(stagedFile, docsPath);
+      if (renamedToDocs != null) {
+        debugPrint(
+          '[FfmpegService] export timed out after 30s; recovered render moved '
+          'to app documents',
+        );
+        return renamedToDocs;
+      }
+      final copiedToDocs = await _tryRecoverCopy(
+        stagedFile,
+        docsPath,
+        copyBudget,
+      );
+      if (copiedToDocs != null) {
+        FfmpegFileHelper.deletePartialFile(stagedPath, sourcePath: sourcePath);
+        debugPrint(
+          '[FfmpegService] export timed out after 30s; recovered render copied '
+          'to app documents',
+        );
+        return copiedToDocs;
+      }
+    } catch (e) {
+      debugPrint(
+        '[FfmpegService] recovered render documents fallback failed: '
+        '${e.runtimeType}',
+      );
+    }
+
+    // Last resort: keep the render but move it out of the `staged_` prefix so
+    // startup purgeTempCache cannot delete it.
+    final tempRecovered =
+        '${stagedFile.parent.path}/recovered_out_'
+        '${DateTime.now().millisecondsSinceEpoch}.mp4';
+    final renamedInTemp = await _tryRecoverRename(stagedFile, tempRecovered);
+    if (renamedInTemp != null) {
+      debugPrint(
+        '[FfmpegService] export timed out after 30s; render kept outside the '
+        'staged_ purge prefix',
+      );
+      return renamedInTemp;
+    }
+
+    debugPrint(
+      '[FfmpegService] export timed out after 30s; durable recovery failed, '
+      'returning staged render (may be purged on next launch)',
+    );
+    return stagedPath;
+  }
+
+  static String _recoveredFileName(String finalDestPath) {
+    final name = finalDestPath.split(RegExp(r'[/\\]')).last;
+    final dot = name.lastIndexOf('.');
+    final base = dot > 0 ? name.substring(0, dot) : name;
+    return '${base}_recovered_'
+        '${DateTime.now().millisecondsSinceEpoch}.mp4';
+  }
+
+  static Future<String?> _tryRecoverRename(File source, String destPath) async {
+    try {
+      final dest = File(destPath);
+      if (!await dest.parent.exists()) {
+        await dest.parent.create(recursive: true);
+      }
+      final moved = await source.rename(destPath);
+      return moved.path;
+    } catch (e) {
+      debugPrint('[FfmpegService] recovery rename failed: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  static Future<String?> _tryRecoverCopy(
+    File source,
+    String destPath,
+    Duration budget,
+  ) async {
+    try {
+      final dest = File(destPath);
+      if (!await dest.parent.exists()) {
+        await dest.parent.create(recursive: true);
+      }
+      await source.copy(destPath).timeout(budget);
+      return destPath;
+    } catch (e) {
+      debugPrint('[FfmpegService] recovery copy failed: ${e.runtimeType}');
+      // The copy itself cannot be cancelled; best-effort remove a partial.
+      try {
+        final partial = File(destPath);
+        if (partial.existsSync()) partial.deleteSync();
+      } catch (cleanupError) {
+        debugPrint(
+          '[FfmpegService] recovery partial cleanup failed: '
+          '${cleanupError.runtimeType}',
+        );
+      }
+      return null;
+    }
+  }
+
   static Future<String> _executeFFmpeg(
     String command,
     String outputPath, {
     String? sourcePath,
   }) async {
     try {
+      // Split the command on flag boundaries so each argument is its own
+      // Logcat line; a single multi-kilobyte line gets truncated by logcat.
+      debugPrint('[FFmpeg Audit] Command length: ${command.length}');
+      final chunks = command.split(' -');
+      for (var i = 0; i < chunks.length; i++) {
+        if (i == 0) {
+          debugPrint('[FFmpeg Audit] Start: ${chunks[i]}');
+        } else {
+          debugPrint('[FFmpeg Audit] Arg: -${chunks[i]}');
+        }
+      }
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
       if (ReturnCode.isSuccess(returnCode)) return outputPath;
@@ -601,8 +829,35 @@ class FfmpegService {
       final err =
           'FFmpeg failed with code $returnCode${logs != null ? '\n$logs' : ''}';
       debugPrint(err);
-      throw Exception(err);
-    } catch (_) {
+
+      // 🛡️ OOM-aware error translation: map common exit code 1 patterns to user-friendly advice
+      final lowerLogs = logs?.toLowerCase() ?? '';
+      if (returnCode?.getValue() == 1) {
+        final isOomPattern =
+            lowerLogs.contains('out of memory') ||
+            lowerLogs.contains('malloc failed') ||
+            lowerLogs.contains('buffer overflow') ||
+            lowerLogs.contains('queued in out') ||
+            lowerLogs.contains('cannot allocate video buffer');
+        if (isOomPattern) {
+          throw Exception(
+            'FFmpeg gagal (exit code 1): Out of Memory. '
+            'Coba: (1) turunkan resolusi ke 1080p, (2) kurangi efek visual, (3) nonaktifkan audio masking, (4) gunakan device yang lebih kuat.\n'
+            'Detail: $logs',
+          );
+        }
+      }
+
+      if (ReturnCode.isCancel(returnCode)) {
+        throw Exception('FFmpeg execution was canceled');
+      }
+
+      final err2 =
+          'FFmpeg failed with code $returnCode${logs != null ? '\n$logs' : ''}';
+      debugPrint(err2);
+      throw Exception(err2);
+    } catch (e) {
+      debugPrint('[FfmpegService] _executeFFmpeg error: $e');
       FfmpegFileHelper.deletePartialFile(outputPath, sourcePath: sourcePath);
       rethrow;
     }

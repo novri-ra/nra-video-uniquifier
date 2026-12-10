@@ -1,55 +1,48 @@
 # Reports Index
 
-| # | File | Date | Kind | Summary |
-|---|------|------|------|---------|
-| 01 | [01-audit.md](archive/phase1-foundation/01-audit.md) | 2026-11-04 | audit | Baseline audit report with 173 tests passing and 6 findings |
-| 02 | [02-fix-p1-silent-error-catches.md](archive/phase1-foundation/02-fix-p1-silent-error-catches.md) | 2026-11-04 | fix | Fix P1 silent error catches in FfmpegService and UniquifierProvider |
-| 03 | [03-audit-tiktok-evasion-and-fix-p3.md](archive/phase1-foundation/03-audit-tiktok-evasion-and-fix-p3.md) | 2026-11-04 | audit | P3 Locale Provider fix and TikTok video/audio/metadata evasion pipeline audit |
-| 04 | [04-implement-visual-evasion.md](archive/phase1-foundation/04-implement-visual-evasion.md) | 2026-11-04 | fix | Implement visual evasion upgrades (canvas crop, sinusoidal zoompan, RGB curves) |
-| 05 | [05-implement-audio-metadata-evasion.md](archive/phase1-foundation/05-implement-audio-metadata-evasion.md) | 2026-11-04 | fix | Implement audio mutation (±4% pitch, chorus phase) and randomized MP4 metadata profiles |
-| 06 | [06-fix-history-delete-multiselect.md](archive/phase1-foundation/06-fix-history-delete-multiselect.md) | 2026-11-04 | fix | Implement physical disk file deletion and multi-select batch deletion in export history |
-| 07 | [07-audit-ui-ux-standards.md](archive/phase1-foundation/07-audit-ui-ux-standards.md) | 2026-11-04 | audit | Deep UI/UX audit against WCAG 2.2, HIG, Material 3, contrast ratios, and touch targets |
-| 08 | [08-fix-phase1-ui-contrast.md](archive/phase1-foundation/08-fix-phase1-ui-contrast.md) | 2026-11-04 | fix | Fix CRIT-01 and CRIT-02 color contrast issues on disabled action button and pastel badges |
-| 09 | [09-fix-phase2-touch-targets-semantics.md](archive/phase1-foundation/09-fix-phase2-touch-targets-semantics.md) | 2026-11-04 | fix | Enforce >= 48x48dp touch targets and integrate Semantics, tooltips, and live progress announcements |
-| 10 | [10-refactor-p2-ffmpeg-service.md](archive/phase1-foundation/10-refactor-p2-ffmpeg-service.md) | 2026-11-04 | refactor | Refactor FfmpegService god-class into modular SRP helpers under lib/core/services/ffmpeg/ |
-| 11 | [11-fix-microstock-news-parser-and-overflow.md](archive/phase1-foundation/11-fix-microstock-news-parser-and-overflow.md) | 2026-11-04 | fix | Sanitize Microstock RSS HTML entities and tags, and fix RenderFlex overflow in card and reader |
-| 12 | [12-audit-microstock-news-architecture.md](archive/phase1-foundation/12-audit-microstock-news-architecture.md) | 2026-11-04 | audit | Comprehensive architecture audit of Microstock Intel models, RSS parser, cache, and WebP pipeline |
-| 13 | [13-implement-phase1-model-feed-cache.md](archive/phase1-foundation/13-implement-phase1-model-feed-cache.md) | 2026-11-04 | feature | Implement Phase 1 Microstock Intel: extended model, package:html DOM parser, direct RSS feeds, and 1h TTL append-merge cache |
-| 14 | [14-implement-phase2-image-webp-isolate.md](archive/phase1-foundation/14-implement-phase2-image-webp-isolate.md) | 2026-11-04 | feature | Implement Phase 2 Microstock Intel: ArticleImageService, pure Dart WebP downscale in Isolate.run, offline cache, card thumbnails and reader hero banners |
-| 15 | [15-implement-phase3-dynamic-chips-affinity-clean-reader.md](archive/phase1-foundation/15-implement-phase3-dynamic-chips-affinity-clean-reader.md) | 2026-11-04 | feature | Implement Phase 3 Microstock Intel: 7-day decayed affinity scoring engine, dynamic categories aggregator, offline telemetry, and clean reader UI |
-| 16 | [16-implement-editorial-ux-bookmarks-pruning.md](archive/phase2-polish-and-v1.0.0/16-implement-editorial-ux-bookmarks-pruning.md) | 2026-11-04 | feature | Implement Editorial UX: dynamic read time, offline bookmarks, reader progress bar, font size controls, and 50MB WebP cache pruning |
-| 17 | [17-audit-p2-uniquifier-provider-success-screen.md](archive/phase2-polish-and-v1.0.0/17-audit-p2-uniquifier-provider-success-screen.md) | 2026-11-04 | audit | Architectural deep audit on P2 technical debt (UniquifierProvider god-object & SuccessScreen heavy component) with zero-regression mixin refactoring roadmap |
-| 18 | [18-implement-p2-phase1-success-screen-refactor.md](archive/phase2-polish-and-v1.0.0/18-implement-p2-phase1-success-screen-refactor.md) | 2026-11-04 | refactor | Refactor P2 heavy screen SuccessScreen: extract modular presentation widgets under widgets/success/, shrinking screen from 502 to 111 LOC |
-| 19 | [19-implement-p2-phase2-uniquifier-provider-mixins.md](archive/phase2-polish-and-v1.0.0/19-implement-p2-phase2-uniquifier-provider-mixins.md) | 2026-11-04 | refactor | Refactor P2 UniquifierProvider into Facade + 4 Domain Mixins (media, modifiers, preset, progress), shrinking provider from 614 to 159 LOC |
-| 20 | [20-audit-article-full-content-empty-bug.md](archive/phase2-polish-and-v1.0.0/20-audit-article-full-content-empty-bug.md) | 2026-11-04 | audit | Audit: article body empty (title-only), synthetic badge on external RSS, hero banner missing — root causes and remediation plan |
-| 21 | [21-implement-article-reader-extractor-fix.md](archive/phase2-polish-and-v1.0.0/21-implement-article-reader-extractor-fix.md) | 2026-11-04 | fix | Implement on-demand ArticleReaderExtractor, external source footer badge distinction, and hero banner fallback |
-| 22 | [22-audit-history-delete-persistence-bug.md](archive/phase2-polish-and-v1.0.0/22-audit-history-delete-persistence-bug.md) | 2026-11-05 | audit | Audit: history video delete persistence bug — cosmetic UI removal vs physical disk scan and Android storage I/O |
-| 23 | [23-implement-history-delete-persistence-fix.md](archive/phase2-polish-and-v1.0.0/23-implement-history-delete-persistence-fix.md) | 2026-11-05 | fix | Implement history video delete persistence fix, strict post-delete verification, MediaStore sync, and storage runtime permission prompt |
-| 24 | [24-implement-manage-external-storage-permission.md](archive/phase2-polish-and-v1.0.0/24-implement-manage-external-storage-permission.md) | 2026-11-05 | fix | Implement MANAGE_EXTERNAL_STORAGE (All Files Access) permission on Android 11+ to resolve public folder deletion under Scoped Storage |
-| 25 | [25-upgrade-news-reader-indonesia-freshness.md](archive/phase2-polish-and-v1.0.0/25-upgrade-news-reader-indonesia-freshness.md) | 2026-11-05 | feature | Upgrade Microstock News Reader with Google News RPC batchexecute URL decoding, freshness filters, DOM extractor (.entry-content, .post-content, <article>, <p>), and Indonesian news portal feed |
-| 26 | [26-audit-and-fix-full-article-content.md](archive/phase2-polish-and-v1.0.0/26-audit-and-fix-full-article-content.md) | 2026-11-05 | feature | Audit and implement full article content extraction with DOM pre-cleaning and multi-element narrative parsing (h2/h3/h4, ul/ol/li, blockquote, p) |
-| 27 | [27-comprehensive-history-news-engine-fix.md](archive/phase2-polish-and-v1.0.0/27-comprehensive-history-news-engine-fix.md) | 2026-11-05 | fix | Comprehensive resolution for news reader DOM cleaning/stateful loading and history storage permission 1-time prompt & resilient bulk deletion |
-| 28 | [28-release-v1.0.0-production.md](archive/phase2-polish-and-v1.0.0/28-release-v1.0.0-production.md) | 2026-11-05 | release | Official production release v1.0.0 (Build 1), SemVer bump, merge to main, git tag v1.0.0, release APK build, and clean target device installation |
-| 29 | [29-super-power-deep-audit-complete-system.md](archive/phase3-v1.0.1-to-v1.0.3/29-super-power-deep-audit-complete-system.md) | 2026-11-05 | audit | Super Power Deep Audit: complete system architecture, visual/audio retention, cutting-edge bot evasion research, preset integrity, native Android 1-click intent, WCAG 2.2 contrast, i18n, and commercial paid app readiness |
-| 30 | [30-phase-1-critical-engine-retention-repairs.md](archive/phase3-v1.0.1-to-v1.0.3/30-phase-1-critical-engine-retention-repairs.md) | 2026-11-05 | fix | Implement critical P1 fixes: amix audio drop resolution (weights=1 0.001), sub-perceptual pitch bounds (0.985-1.015), dynamic sharpening wiring, physical storage check via storage_space, and eliminate _simulateFallback fake files |
-| 31 | [31-phase-2-3-evasion-and-native-intent.md](archive/phase3-v1.0.1-to-v1.0.3/31-phase-2-3-evasion-and-native-intent.md) | 2026-11-05 | feature | Implement Phase 2 & 3: dynamic GOP jittering, micro color matrix shifting, SEI NAL unit software leak sanitization, inaudible psychoacoustic dither, and 4-tier native intent dispatcher for MANAGE_EXTERNAL_STORAGE |
-| 32 | [32-phase-4-5-wcag-language-and-real-data.md](archive/phase3-v1.0.1-to-v1.0.3/32-phase-4-5-wcag-language-and-real-data.md) | 2026-11-05 | fix | Implement Phase 4 & 5: WCAG 2.2 AAA contrast token repair, English language standardization, background Isolate SHA-256 calculation, dynamic render estimation, and dynamic mutation manifest |
-| 33 | [33-release-v1.0.1-production.md](archive/phase3-v1.0.1-to-v1.0.3/33-release-v1.0.1-production.md) | 2026-11-05 | release | Official production release v1.0.1 (Build 2), SemVer bump, merge to main, git tag v1.0.1, release APK build, and clean target device installation |
-| 34 | [34-release-v1.0.2-android14-storage-fix.md](archive/phase3-v1.0.1-to-v1.0.3/34-release-v1.0.2-android14-storage-fix.md) | 2026-11-05 | release | Official production release v1.0.2 (Build 3), Android 14 storage permission fix, device_info_plus, lifecycle observer, release APK build, and clean target device installation |
-| 35 | [35-release-v1.0.3-interactive-sliders-and-thumbnail-fix.md](archive/phase3-v1.0.1-to-v1.0.3/35-release-v1.0.3-interactive-sliders-and-thumbnail-fix.md) | 2026-11-05 | release | Official production release v1.0.3 (Build 4), InteractivePreviewSlider floating overlay, visual sliders wiring, success screen thumbnail fallback, release APK build, and clean target device installation |
-| 36 | [36-full-fidelity-preview-and-effect-suite.md](36-full-fidelity-preview-and-effect-suite.md) | 2026-11-06 | feature | Implement full-fidelity debounced preview rendering engine (1-frame extraction via FFmpeg) with previous session cancellation, unified 6-effect visual suite, and full aspect ratio floating preview overlay with loading badge and AnimatedSwitcher |
-| 37 | [37-release-v1.0.4-universal-compatibility-and-effect-catalog.md](37-release-v1.0.4-universal-compatibility-and-effect-catalog.md) | 2026-11-06 | release | Official production release v1.0.4 (Build 5), universal Android compatibility (API 24 to 36), POST_NOTIFICATIONS runtime flow, dataSync foreground service type, R8 keep rules, VisualEffectSelectorCard, release APK build, and clean target device installation |
-| 38 | [38-audit-notif-storage-and-multi-select-effects.md](38-audit-notif-storage-and-multi-select-effects.md) | 2026-11-06 | fix | Physical device notification audit (icon lookup, channel importance cache, runtime permission), native direct intent for All Files Access & 4s auto-dismiss banner, and interactive multi-select visual effects with FFmpeg filter chaining |
-| 39 | [39-fix-top-toast-and-native-notification-delivery.md](39-fix-top-toast-and-native-notification-delivery.md) | 2026-11-06 | fix | Top floating capsule toast (AppToast), Android gesture bar clearance, ic_notification verified in all densities, explicit video_processing_channel creation with unique IDs, and physical device deployment |
-| 40 | [40-deep-system-audit-and-health-check.md](40-deep-system-audit-and-health-check.md) | 2026-11-06 | audit | Deep system audit across FFmpeg pipeline, state lifecycles, Android 16 compatibility, UI stability, and 75.44% test coverage with actionable P1-P3 remediation plan |
+Active and recent reports for this project live under `archive/` by phase.
+New reports should still be written directly to `0ai_context/reports/` and are
+moved into the current phase folder once that phase closes.
 
-## Archive Structure
-- `0ai_context/reports/archive/phase1-foundation/`: Reports 01 to 15 (Initial audits, core engine fixes, Microstock Intel Phase 1-3).
-- `0ai_context/reports/archive/phase2-polish-and-v1.0.0/`: Reports 16 to 28 (Editorial UX, screen modularization, permissions, v1.0.0 release).
-- `0ai_context/reports/archive/phase3-v1.0.1-to-v1.0.3/`: Reports 29 to 35 (Evasion hardening, WCAG 2.2 AAA, v1.0.1 - v1.0.3 releases).
-- `0ai_context/reports/`: Reports 36+ (Active phase).
+## Archived Phases
 
-## Numbering Rules
-- NN = 2-digit, monotonic, never reused
-- Filename: NN-<kebab-slug>.md
-- No dates in filenames
+| Phase | Folder | Scope |
+|---|---|---|
+| Phase 1 | `archive/phase1-foundation/` | Foundation work and initial architecture |
+| Phase 2 | `archive/phase2-polish-and-v1.0.0/` | Polish leading up to v1.0.0 |
+| Phase 3 | `archive/phase3-v1.0.1-to-v1.0.3/` | Releases v1.0.1 – v1.0.3 |
+| Phase 4 | `archive/phase4-v1.0.5-fixes/` | Reports 086–120: baseline audit, silent-catch remediation, privacy fixes |
+| Phase 5 | `archive/phase5-v1.0.5-audit/` | Reports 123–138: stability and quality, LUT setup, navigation tests, FFmpeg stall audit, filter bottlenecks, audio leaks, mapper refreshes, and context migration |
+| Phase 6 | `archive/phase6-ffmpeg-fixes/` | Reports 139–140: Deep system audit, FFmpeg buffer queue overflow fix, muxer queue depth guard, CFR enforcement, dead code cleanup |
+| Phase 7 | `archive/phase7-preview-audit/` | Reports 141–142: Popup Preview lifecycle audit, effect stacking stress test, dead-code inventory, and OOM adaptive resource safeguards |
+
+## Phase 8 Highlights (Report 143)
+
+- **Deep System Audit & Context Synchronization**: Complete repository hygiene pass, archival of reports 123–142, creation of Report 143, and 100% synchronization of all 8 Context Mapping Files.
+
+## Active Reports
+
+- **144** — LUT (Color Grading) Feature End-to-End Wiring (`reports/144-feat-lut-wiring.md`).
+- **145** — Fix LUT Absolute Path Resolution & Asset Extraction (`reports/145-fix-lut-absolute-path.md`).
+- **146** — Hygiene Cleanup: Findings 020 & 036 Closure (`reports/146-chore-hygiene-cleanup.md`).
+- **147** — LUT Preset Expansion & ModifiersCard UI Selector (`reports/147-feat-lut-preset-expansion.md`).
+- **148** — LUT Full P1 Wiring for Batch, Startup, and Preview Filter Chain (`reports/148-fix-lut-wiring-p1.md`).
+- **149** — Custom LUT Import Feature & Absolute Path Resolution (`reports/149-feat-custom-lut-import.md`).
+- **150** — Hardening Custom LUT Import Feature (`reports/150-chore-harden-custom-lut-import.md`).
+- **151** — Resolve Final P3 Findings & Achieve Zero Active Findings (`reports/151-chore-resolve-final-p3-findings.md`).
+- **152** — UI Polish - Active LUT Indicator on ProcessingScreen and SuccessManifestCard (`reports/152-feat-ui-lut-indicator-and-manifest.md`).
+- **153** — Google Sheets Telemetry Integration via HTTP POST (`reports/153-feat-enable-google-sheets-telemetry.md`).
+- **154** — Auto-Dispatch Video Metadata Vault Telemetry (`reports/154-feat-auto-dispatch-video-metadata-vault.md`).
+- **155** — LUT Selector & Custom Import Accessibility Polish (`reports/155-feat-a11y-lut-selector-polish.md`).
+- **156** — Custom Export Directory Feature (`reports/156-feat-custom-export-directory.md`).
+- **157** — Clean BuildContext Async Warnings & Add Batch LUT Indicator (`reports/157-chore-fix-warnings-and-batch-ui.md`).
+- **158** — Dynamic Memory Budget & Complexity Scoring System (`reports/158-feat-dynamic-memory-budget.md`).
+- **159** — Custom User Presets Persistence & UI (`reports/159-feat-custom-user-presets.md`).
+- **160** — Release v1.1.0+6 Final Release & Production APK Build (`reports/160-release-v1.1.0.md`).
+- **161** — Bypass OOM Guard for 1080p Resolution (`reports/161-fix-bypass-oom-for-1080p.md`).
+- **162** — Dynamic Theme Adaptation for ErrorScreen (`reports/162-fix-error-screen-theme.md`).
+- **163** — FFmpeg v7 Complex Filter Graphs, `fifo` Removal & Parameter Deduplication (`reports/163-fix-ffmpeg-complex-graphs.md`).
+- **164** — Context Re-map & Evidence Refresh (`reports/164-update-evidence-refresh.md`).
+
+See `0ai_context/findings.json` for the authoritative finding state and
+`0ai_context/index.json` for report→path mappings.

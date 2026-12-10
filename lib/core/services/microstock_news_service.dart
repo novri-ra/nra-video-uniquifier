@@ -176,7 +176,12 @@ class MicrostockNewsService {
         if (lastSync != null &&
             DateTime.now().difference(lastSync) > _cacheTtl) {
           unawaited(
-            fetchAndCacheNews().catchError((_) => <MicrostockNewsArticle>[]),
+            fetchAndCacheNews().catchError((e) {
+              debugPrint(
+                '[MicrostockNewsService] background fetch and cache failed: $e',
+              );
+              return <MicrostockNewsArticle>[];
+            }),
           );
         }
       }
@@ -188,7 +193,10 @@ class MicrostockNewsService {
       try {
         final online = await fetchAndCacheNews();
         if (online.isNotEmpty) return online;
-      } catch (_) {
+      } catch (e) {
+        debugPrint(
+          '[MicrostockNewsService] online fetch failed, falling back to cache: $e',
+        );
         if (cached.isNotEmpty) {
           triggerBackgroundDownload(cached);
           return cached;
@@ -238,7 +246,9 @@ class MicrostockNewsService {
         results.addAll(list);
       }
       results.sort((a, b) => b.publishedDate.compareTo(a.publishedDate));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[MicrostockNewsService] fetch hybrid feeds failed: $e');
+    }
     return results;
   }
 
@@ -253,7 +263,12 @@ class MicrostockNewsService {
           : await _defaultHttpGet(uri);
       if (raw.isEmpty) return [];
       return parseRssXmlFeed(raw, defaultSource: defaultSource);
-    } catch (_) {}
+    } catch (e) {
+      // Exception string may echo RSS feed snippets containing article titles/summaries.
+      debugPrint(
+        '[MicrostockNewsService] fetch RSS $url failed: ${e.runtimeType}',
+      );
+    }
     return [];
   }
 
@@ -267,7 +282,12 @@ class MicrostockNewsService {
           : await _defaultHttpGet(uri);
       if (raw.isEmpty) return [];
       return parseRssXmlFeed(raw, defaultSource: 'Google News Intel');
-    } catch (_) {}
+    } catch (e) {
+      // Exception string may echo feed snippets containing article titles/summaries.
+      debugPrint(
+        '[MicrostockNewsService] fetch Google News RSS failed: ${e.runtimeType}',
+      );
+    }
     return [];
   }
 
@@ -282,7 +302,12 @@ class MicrostockNewsService {
           : await _defaultHttpGet(uri);
       if (raw.isEmpty) return [];
       return parseRssXmlFeed(raw, defaultSource: 'Warta Microstock ID');
-    } catch (_) {}
+    } catch (e) {
+      // Exception string may echo feed snippets containing article titles/summaries.
+      debugPrint(
+        '[MicrostockNewsService] fetch Google News ID RSS failed: ${e.runtimeType}',
+      );
+    }
     return [];
   }
 
@@ -484,7 +509,9 @@ class MicrostockNewsService {
         final frag = html_parser.parseFragment(htmlContent);
         final src = frag.querySelector('img')?.attributes['src'];
         if (src != null && src.isNotEmpty) return src;
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[MicrostockNewsService] parse image url failed: $e');
+      }
     }
     return null;
   }
@@ -522,7 +549,12 @@ class MicrostockNewsService {
             .map((i) => _parseRssJsonItem(i as Map<String, dynamic>))
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      // FormatException echoes the JSON source prefix, which contains article title/summary.
+      debugPrint(
+        '[MicrostockNewsService] fetch RSS2JSON failed: ${e.runtimeType}',
+      );
+    }
     return [];
   }
 
@@ -586,7 +618,12 @@ class MicrostockNewsService {
             )
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      // FormatException echoes the JSON source prefix, which contains post titles/content.
+      debugPrint(
+        '[MicrostockNewsService] fetch Reddit r/$sub failed: ${e.runtimeType}',
+      );
+    }
     return [];
   }
 
@@ -650,7 +687,8 @@ class MicrostockNewsService {
       if (res.statusCode == 200) {
         return await res.transform(utf8.decoder).join();
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[MicrostockNewsService] HTTP GET $uri failed: $e');
     } finally {
       client.close();
     }
@@ -673,7 +711,10 @@ class MicrostockNewsService {
             )
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      // FormatException echoes the cached JSON prefix, which contains article title/summary.
+      debugPrint('[MicrostockNewsService] cache read failed: ${e.runtimeType}');
+    }
     return [];
   }
 
@@ -724,7 +765,9 @@ class MicrostockNewsService {
       final encoded = jsonEncode(cappedList.map((a) => a.toJson()).toList());
       await prefs.setString(_cacheKey, encoded);
       await prefs.setString(_lastFetchedKey, now.toIso8601String());
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[MicrostockNewsService] cache write failed: $e');
+    }
   }
 
   /// Gets timestamp of last successful news synchronization.
@@ -732,14 +775,20 @@ class MicrostockNewsService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString(_lastFetchedKey);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[MicrostockNewsService] get last sync time failed: $e');
       return null;
     }
   }
 
   /// Triggers non-blocking background image download and WebP conversion for articles with remote image URLs.
   static void triggerBackgroundDownload(List<MicrostockNewsArticle> articles) {
-    unawaited(_downloadImagesForArticles(articles).catchError((_) {}));
+    unawaited(
+      _downloadImagesForArticles(articles).catchError(
+        (Object e) =>
+            debugPrint('[MicrostockNewsService] image download failed: $e'),
+      ),
+    );
   }
 
   static Future<void> _downloadImagesForArticles(

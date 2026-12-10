@@ -46,6 +46,7 @@ class FfmpegCommandBuilder {
     double introTrimOffset = 0.5,
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
+    String? lutPath,
   }) {
     final vars =
         variations ??
@@ -53,15 +54,23 @@ class FfmpegCommandBuilder {
             ? VariationGenerator.generate()
             : VideoVariations.fallback);
     final buffer = StringBuffer('-y');
+    // `enableHardwareAcceleration` is intentionally ignored: input decoding is
+    // always software now (see writeInputOptions) because hardware decoders
+    // stall on heavy filter chains.
     writeInputOptions(
       buffer,
       inputPath,
-      enableHardwareAcceleration,
       enableAutoTrim,
       totalDurationMs,
       thermalThrottle,
       introTrimOffset,
     );
+
+    // Stability priority: keep a generous muxing queue so heavy 2K / Blur
+    // chains cannot overflow, but leave filter threading at FFmpeg's default.
+    // Sequential filter threading starved the encoder on heavy graphs and
+    // surfaced as "100 buffers queued in out_0_0".
+    buffer.write(' -max_muxing_queue_size 4096');
 
     // --- METADATA SANITIZATION & SPOOFING LOGIC ---
     if (removeMetadata) {
@@ -111,6 +120,7 @@ class FfmpegCommandBuilder {
       cropZoomScale: cropZoomScale,
       cropAnchor: cropAnchor,
       rotateAngle: rotateAngle,
+      lutPath: lutPath,
     );
 
     if (outputPath.toLowerCase().endsWith('.mp4')) {
@@ -121,17 +131,19 @@ class FfmpegCommandBuilder {
     return buffer.toString();
   }
 
-  /// Appends input, hardware acceleration, and auto-trim arguments.
+  /// Appends input, decoder, and auto-trim arguments.
   static void writeInputOptions(
     StringBuffer buffer,
     String inputPath,
-    bool hwAccel,
     bool autoTrim,
     int durationMs,
     bool thermalThrottle, [
     double introTrimOffset = 0.5,
   ]) {
-    if (hwAccel) buffer.write(' -hwaccel auto');
+    // Software decoding is locked in: MediaCodec / VAAPI hardware decode stalls
+    // ("100 buffers queued in out_0_0") when fed heavy filter chains, so the
+    // CPU decoder is the only deterministic path.
+    buffer.write(' -hwaccel none');
     buffer.write(thermalThrottle ? ' -threads 4' : ' -threads 0');
     if (autoTrim) {
       final ss = introTrimOffset.clamp(0.0, 3.0);
@@ -147,7 +159,18 @@ class FfmpegCommandBuilder {
     buffer.write(' -i "${escapePath(inputPath)}"');
   }
 
+  /// Returns `true` when [graph] is a self-contained complex graph that starts
+  /// at [inputLabel] (`[0:v]` / `[0:a]`) and therefore must not be wrapped
+  /// again. Simple chains never start with a stream label.
+  static bool _isComplexGraph(String graph, String inputLabel) =>
+      graph.startsWith(inputLabel);
+
   /// Appends complex filtergraph, video codecs, audio filters, and CFR flags.
+  ///
+  /// This method is the **single authority** for `-filter_complex` / `-map`,
+  /// codec selection, muxing queue depth, pixel format, color space tags, and
+  /// container flags. `FilterBuilders` returns raw graph strings only; all
+  /// FFmpeg flag decisions live here.
   static void writeFilterAndCodecOptions({
     required StringBuffer buffer,
     required bool modifyVisuals,
@@ -176,12 +199,17 @@ class FfmpegCommandBuilder {
     String cropAnchor = 'center',
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
+    String? lutPath,
   }) {
     final vars =
         variations ??
         (enableDeepAntiFingerprint
             ? VariationGenerator.generate()
             : VideoVariations.fallback);
+    final hasActiveEffects =
+        (activeVisualEffects ?? const <UnifiedVisualEffect>{}).any(
+          (effect) => effect != UnifiedVisualEffect.none,
+        );
     final hasVisual =
         modifyVisuals ||
         shouldUpscale ||
@@ -190,59 +218,117 @@ class FfmpegCommandBuilder {
         enableDynamicZoom ||
         enableMicroOverlay ||
         enableFrameSkip ||
-        enableChromaShift;
+        enableChromaShift ||
+        hasActiveEffects;
     final hasAudioProcess = modifyAudio || muteOriginalAudio;
-    final isHighRes =
-        targetResolution == TargetResolution.r2k ||
-        targetResolution == TargetResolution.r4k;
-    final effectiveFps = isHighRes ? 30 : (targetFps ?? 30);
+    final effectiveFps = targetFps ?? 30;
 
-    buffer.write(
-      FilterBuilders.buildVideoFilter(
-        hasVisual: hasVisual,
-        hasAudio: hasAudioProcess,
-        modifyVisuals: modifyVisuals,
-        upscale: shouldUpscale,
-        targetResolution: targetResolution,
-        upscaleEngine: upscaleEngine,
-        videoCodec: videoCodec,
-        enableEnhanceAndDenoise: enableEnhanceAndDenoise,
-        enableDeepAntiFingerprint: enableDeepAntiFingerprint,
-        enableHorizontalFlip: enableHorizontalFlip,
-        isPortrait: isPortrait,
-        enableBlurredCanvas: enableBlurredCanvas,
-        canvasScalePercent: canvasScalePercent,
-        enableDynamicZoom: enableDynamicZoom,
-        enableMicroOverlay: enableMicroOverlay,
-        enableFrameSkip: enableFrameSkip,
-        enableChromaShift: enableChromaShift,
-        variations: vars,
-        targetFps: effectiveFps,
-        saturationLevel: saturationLevel,
-        sharpeningLevel: sharpeningLevel,
-        cropZoomScale: cropZoomScale,
-        cropAnchor: cropAnchor,
-        rotateAngle: rotateAngle,
-        activeVisualEffects: activeVisualEffects,
-      ),
+    // --- Obtain raw filter graph strings from FilterBuilders ---------------
+    final videoGraph = FilterBuilders.buildVideoFilter(
+      hasVisual: hasVisual,
+      hasAudio: hasAudioProcess,
+      modifyVisuals: modifyVisuals,
+      upscale: shouldUpscale,
+      targetResolution: targetResolution,
+      upscaleEngine: upscaleEngine,
+      videoCodec: videoCodec,
+      enableEnhanceAndDenoise: enableEnhanceAndDenoise,
+      enableDeepAntiFingerprint: enableDeepAntiFingerprint,
+      enableHorizontalFlip: enableHorizontalFlip,
+      isPortrait: isPortrait,
+      enableBlurredCanvas: enableBlurredCanvas,
+      canvasScalePercent: canvasScalePercent,
+      enableDynamicZoom: enableDynamicZoom,
+      enableMicroOverlay: enableMicroOverlay,
+      enableFrameSkip: enableFrameSkip,
+      enableChromaShift: enableChromaShift,
+      variations: vars,
+      targetFps: effectiveFps,
+      saturationLevel: saturationLevel,
+      sharpeningLevel: sharpeningLevel,
+      cropZoomScale: cropZoomScale,
+      cropAnchor: cropAnchor,
+      rotateAngle: rotateAngle,
+      activeVisualEffects: activeVisualEffects,
+      lutPath: lutPath,
     );
-    buffer.write(
-      FilterBuilders.buildAudioFilter(
-        hasAudio: hasAudioProcess,
-        hasVisual: hasVisual,
-        modifyAudio: modifyAudio,
-        enableDeepAntiFingerprint: enableDeepAntiFingerprint,
-        enableAggressiveAudio: enableAggressiveAudio,
-        muteOriginalAudio: muteOriginalAudio,
-        variations: vars,
-      ),
+
+    final audioGraph = FilterBuilders.buildAudioFilter(
+      hasAudio: hasAudioProcess,
+      hasVisual: hasVisual,
+      modifyAudio: modifyAudio,
+      enableDeepAntiFingerprint: enableDeepAntiFingerprint,
+      enableAggressiveAudio: enableAggressiveAudio,
+      muteOriginalAudio: muteOriginalAudio,
+      variations: vars,
     );
-    final fpsStr = isHighRes
-        ? '30'
-        : (targetFps != null
-              ? '$targetFps'
-              : vars.outputFps.toStringAsFixed(2));
-    if (hasVisual) buffer.write(' -fps_mode cfr -r $fpsStr');
+
+    // Classify each graph: empty / copy / simple / complex (labeled).
+    final videoEmpty = videoGraph.isEmpty;
+    final audioEmpty = audioGraph.isEmpty;
+    final videoCopy = videoGraph == 'copy';
+    final audioCopy = audioGraph == 'copy';
+    final videoProcessed = !videoEmpty && !videoCopy;
+    final audioProcessed = !audioEmpty && !audioCopy;
+
+    // --- Emit one `-filter_complex` graph with deterministic labels --------
+    // FFmpeg v7+ rejects labeled graphs inside `-vf` / `-af`, so every
+    // processed stream goes through `-filter_complex` and is mapped back
+    // explicitly. `FilterBuilders` guarantees `[0:v]...[vout]` for complex
+    // video graphs and `[0:a]...[aout]` for complex audio graphs.
+    if (videoProcessed || audioProcessed) {
+      final parts = <String>[];
+      if (videoProcessed) {
+        parts.add(
+          _isComplexGraph(videoGraph, '[0:v]')
+              ? videoGraph
+              : '[0:v]$videoGraph[vout]',
+        );
+      }
+      if (audioProcessed) {
+        parts.add(
+          _isComplexGraph(audioGraph, '[0:a]')
+              ? audioGraph
+              : '[0:a]$audioGraph[aout]',
+        );
+      }
+      buffer.write(' -filter_complex "${parts.join(';')}"');
+
+      buffer.write(videoProcessed ? ' -map "[vout]"' : ' -map 0:v');
+      if (audioProcessed) {
+        buffer.write(' -map "[aout]"');
+      } else {
+        buffer.write(' -map 0:a?');
+      }
+    }
+
+    // --- Codec arguments (single authority) ---------------------------------
+    if (videoProcessed) {
+      // Encoder policy comes from FilterBuilders so H.264/H.265 and the
+      // 2K/4K presets stay in one place.
+      buffer.write(
+        ' ${FilterBuilders.resolveVideoCodecArgs(videoCodec, targetResolution)}',
+      );
+      buffer.write(' -pix_fmt yuv420p');
+      buffer.write(
+        ' -colorspace bt709 -color_primaries bt709 -color_trc bt709'
+        ' -color_range tv -movflags +faststart',
+      );
+    } else if (videoCopy || hasVisual) {
+      buffer.write(' -c:v copy');
+    }
+
+    if (audioProcessed) {
+      buffer.write(' -c:a aac -b:a 192k -ar 44100 -ac 2');
+    } else if (audioCopy) {
+      buffer.write(' -c:a copy');
+    }
+
+    // --- Constant Frame Rate ------------------------------------------------
+    final fpsStr = targetFps != null
+        ? '$targetFps'
+        : vars.outputFps.toStringAsFixed(2);
+    if (videoProcessed) buffer.write(' -fps_mode cfr -r $fpsStr');
     if (!hasVisual && !hasAudioProcess) buffer.write(' -c copy');
   }
 }

@@ -1,15 +1,41 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import '../settings_service.dart';
 
 /// Helper responsible for FFmpeg file staging, target directory resolution, and export.
 class FfmpegFileHelper {
+  /// Resolves absolute file path for a bundled .cube LUT asset, extracting it to temp cache if needed.
+  static Future<String?> resolveLutPath(String? lutName) async {
+    if (lutName == null || lutName.isEmpty) return null;
+    if (lutName.endsWith('.cube') || lutName.startsWith('/')) {
+      return lutName;
+    }
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final lutsDir = Directory('${tempDir.path}/luts');
+      if (!await lutsDir.exists()) await lutsDir.create(recursive: true);
+      final target = File('${lutsDir.path}/$lutName.cube');
+      if (!await target.exists() || await target.length() == 0) {
+        final data = await rootBundle.load('assets/luts/$lutName.cube');
+        await target.writeAsBytes(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          flush: true,
+        );
+      }
+      return target.path;
+    } catch (e) {
+      debugPrint('[FfmpegFileHelper] resolveLutPath failed: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Safely copies an input video to app temp cache before feeding to native FFmpeg.
   static Future<File> stageInputFile(String inputPath) async {
     final inputFile = File(inputPath);
     if (!inputFile.existsSync() || inputFile.lengthSync() == 0) {
-      throw Exception(
-        'Source video file does not exist or is empty: $inputPath',
-      );
+      throw Exception('Source video file does not exist or is empty');
     }
     final tempDir = await getTemporaryDirectory();
     final ext = inputPath.contains('.') ? inputPath.split('.').last : 'mp4';
@@ -18,8 +44,25 @@ class FfmpegFileHelper {
     );
   }
 
-  /// Resolves the public target directory (/storage/emulated/0/Movies/Uniquifier).
+  /// Resolves the public target directory, prioritising any user-selected
+  /// custom export path stored in [SettingsService].
   static Future<Directory> resolveTargetDir() async {
+    // --- custom export directory (highest priority) ---
+    try {
+      final customPath = await SettingsService.getCustomOutputPath();
+      if (customPath != null && customPath.isNotEmpty) {
+        final customDir = Directory(customPath);
+        if (!await customDir.exists()) {
+          await customDir.create(recursive: true);
+        }
+        return customDir;
+      }
+    } catch (e) {
+      debugPrint(
+        '[FfmpegFileHelper] custom output path probe failed: ${e.runtimeType}',
+      );
+    }
+
     if (Platform.isAndroid) {
       final publicMovies = Directory('/storage/emulated/0/Movies/Uniquifier');
       try {
@@ -27,7 +70,11 @@ class FfmpegFileHelper {
           await publicMovies.create(recursive: true);
         }
         return publicMovies;
-      } catch (_) {
+      } catch (e) {
+        debugPrint(
+          '[FfmpegFileHelper] public target dir probe failed: '
+          '${e.runtimeType}',
+        );
         try {
           final dirs = await getExternalStorageDirectories(
             type: StorageDirectory.movies,
@@ -39,7 +86,11 @@ class FfmpegFileHelper {
             }
             return fallback;
           }
-        } catch (_) {}
+        } catch (e) {
+          debugPrint(
+            '[FfmpegFileHelper] external dirs probe failed: ${e.runtimeType}',
+          );
+        }
       }
     }
     final appDocs = await getApplicationDocumentsDirectory();
@@ -71,7 +122,8 @@ class FfmpegFileHelper {
       }
       await File(stagedPath).copy(destinationPath);
       return destinationPath;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[FfmpegFileHelper] export copy failed: ${e.runtimeType}');
       try {
         final dirs = await getExternalStorageDirectories(
           type: StorageDirectory.movies,
@@ -85,7 +137,10 @@ class FfmpegFileHelper {
             '${fallbackDir.path}/${destinationPath.split(RegExp(r"[/\\]")).last}';
         await File(stagedPath).copy(fallbackPath);
         return fallbackPath;
-      } catch (_) {
+      } catch (e) {
+        debugPrint(
+          '[FfmpegFileHelper] export fallback failed: ${e.runtimeType}',
+        );
         return stagedPath;
       }
     }
@@ -97,6 +152,10 @@ class FfmpegFileHelper {
       if (sourcePath != null && path == sourcePath) return;
       final file = File(path);
       if (file.existsSync()) file.deleteSync();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint(
+        '[FfmpegFileHelper] partial file delete failed: ${e.runtimeType}',
+      );
+    }
   }
 }

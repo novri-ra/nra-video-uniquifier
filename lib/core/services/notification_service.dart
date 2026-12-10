@@ -23,9 +23,9 @@ class NotificationService {
   static const int testNotificationId = 7777;
 
   static const String mainChannelId = 'nra_uniquifier_channel_v2';
-  static const String processChannelId = 'nra_progress_silent_channel'; // <-- ID BARU (SUNYI)
+  static const String processChannelId = 'nra_progress_silent_channel';
   static const String legacyProcessChannelId = 'nra_video_processing_channel';
-  static const String completeChannelId = 'nra_complete_alert_channel'; // <-- ID BARU (BERSUSUARA)
+  static const String completeChannelId = 'nra_complete_alert_channel';
 
   static int _lastProgressPercent = -1;
   static DateTime _lastProgressTime = DateTime.fromMillisecondsSinceEpoch(0);
@@ -62,14 +62,16 @@ class NotificationService {
     );
     try {
       await _plugin.cancel(id: 999);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] cancel ping failed: $e');
+    }
   }
 
   /// Registers official notification channels with Android OS.
-    static Future<void> _createNotificationChannels(
+  static Future<void> _createNotificationChannels(
     AndroidFlutterLocalNotificationsPlugin plugin,
   ) async {
-    // 1. Channel Progres (SUNYI, TANPA POP-UP)
+    // 1. Progress channel (silent, no popup)
     await plugin.createNotificationChannel(
       const AndroidNotificationChannel(
         processChannelId,
@@ -82,7 +84,7 @@ class NotificationService {
       ),
     );
 
-    // 2. Channel Selesai (BERSUSUARA, POP-UP)
+    // 2. Complete channel (alerting, popup)
     await plugin.createNotificationChannel(
       const AndroidNotificationChannel(
         completeChannelId,
@@ -95,7 +97,7 @@ class NotificationService {
       ),
     );
 
-    // Channel lama (biarkan saja untuk kompatibilitas)
+    // Legacy channel (retained for backward compatibility)
     await plugin.createNotificationChannel(
       const AndroidNotificationChannel(
         mainChannelId,
@@ -122,7 +124,8 @@ class NotificationService {
         await _createNotificationChannels(androidPlugin);
       }
       return true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[NotificationService] _tryInitialize failed: $e');
       return false;
     }
   }
@@ -153,7 +156,9 @@ class NotificationService {
             AndroidFlutterLocalNotificationsPlugin
           >();
       await android?.requestNotificationsPermission();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] permission request failed: $e');
+    }
   }
 
   /// Requests notification permission on Android 13+ (POST_NOTIFICATIONS).
@@ -169,7 +174,9 @@ class NotificationService {
         }
         return true;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] requestPermission failed: $e');
+    }
     return true;
   }
 
@@ -177,7 +184,7 @@ class NotificationService {
   @pragma('vm:entry-point')
   static Future<bool> requestNotificationsPermission() => requestPermission();
 
-    static AndroidNotificationDetails _buildProgressDetails({
+  static AndroidNotificationDetails _buildProgressDetails({
     required int progress,
     required int maxProgress,
   }) {
@@ -185,10 +192,10 @@ class NotificationService {
       processChannelId,
       'Video Processing Progress',
       channelDescription: 'Menampilkan progres rendering tanpa suara',
-      importance: Importance.low,     // <-- Ubah ke LOW
-      priority: Priority.low,         // <-- Ubah ke LOW
-      playSound: false,               // <-- MATIKAN SUARA
-      enableVibration: false,         // <-- MATIKAN GETARAN
+      importance: Importance.low, // <-- Ubah ke LOW
+      priority: Priority.low, // <-- Ubah ke LOW
+      playSound: false, // <-- MATIKAN SUARA
+      enableVibration: false, // <-- MATIKAN GETARAN
       icon: 'ic_notification',
       ticker: 'NRA Video Uniquifier',
       showProgress: true,
@@ -216,7 +223,10 @@ class NotificationService {
         body: body,
         notificationDetails: NotificationDetails(android: androidDetails),
       );
-    } catch (_) {
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] show notification failed, trying fallback: $e',
+      );
       try {
         final fallback = AndroidNotificationDetails(
           androidDetails.channelId,
@@ -241,7 +251,9 @@ class NotificationService {
           body: body,
           notificationDetails: NotificationDetails(android: fallback),
         );
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[NotificationService] show fallback failed: $e');
+      }
     }
   }
 
@@ -292,7 +304,9 @@ class NotificationService {
     if (!_canRun) return;
     try {
       await _plugin.cancel(id: id);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] cancel progress failed: $e');
+    }
   }
 
   /// Shows high-priority completion notification with sound and vibration alert.
@@ -319,7 +333,8 @@ class NotificationService {
       const AndroidNotificationChannel(
         completeChannelId, // <-- UBAH INI
         'Video Processing Complete', // <-- UBAH INI
-        description: 'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
+        description:
+            'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
         importance: Importance.high,
         playSound: true,
         enableVibration: true,
@@ -330,7 +345,9 @@ class NotificationService {
     bool playSound = true;
     try {
       playSound = await SettingsService.getNotificationSound();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] sound setting read failed: $e');
+    }
 
     final notificationId =
         id ??
@@ -339,7 +356,8 @@ class NotificationService {
     final androidDetails = AndroidNotificationDetails(
       completeChannelId, // <-- UBAH INI
       'Video Processing Complete', // <-- UBAH INI
-      channelDescription: 'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
+      channelDescription:
+          'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_notification',
@@ -374,7 +392,7 @@ class NotificationService {
 
   /// Instant test notification trigger for diagnostics and verification.
   @pragma('vm:entry-point')
-    static Future<void> showTestNotification({
+  static Future<void> showTestNotification({
     int? id,
     String title = 'NRA Video Uniquifier Test',
     String body = 'Sistem notifikasi dan channel Android aktif sempurna!',
@@ -391,7 +409,8 @@ class NotificationService {
       const AndroidNotificationChannel(
         completeChannelId, // <-- UBAH INI (sebelumnya 'video_processing_channel')
         'Video Processing Complete', // <-- UBAH INI
-        description: 'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
+        description:
+            'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
         importance: Importance.high,
         playSound: true,
         enableVibration: true,
@@ -406,7 +425,8 @@ class NotificationService {
     final androidDetails = AndroidNotificationDetails(
       completeChannelId, // <-- UBAH INI (sebelumnya 'video_processing_channel')
       'Video Processing Complete', // <-- UBAH INI
-      channelDescription: 'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
+      channelDescription:
+          'Pemberitahuan saat video selesai diproses', // <-- UBAH INI
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_notification',

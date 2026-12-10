@@ -120,6 +120,7 @@ class UniquifierProvider extends ChangeNotifier
       final satLvl = await SettingsService.getSaturationLevel();
       final rotAngle = await SettingsService.getRotateAngle();
       final tgtFps = await SettingsService.getTargetFps();
+      final lutName = await SettingsService.getLutName();
 
       internalSetModifiersFromSettings(
         targetResolution: targetRes,
@@ -147,6 +148,7 @@ class UniquifierProvider extends ChangeNotifier
         saturationLevel: satLvl,
         rotateAngle: rotAngle,
         targetFps: tgtFps,
+        lutName: lutName ?? '',
       );
 
       if (!_isDisposed) {
@@ -249,6 +251,13 @@ class UniquifierProvider extends ChangeNotifier
   }) {
     _previewDebounceTimer?.cancel();
 
+    if (_isHeavyPreviewEffect()) {
+      _renderedPreviewFramePath = null;
+      _isPreviewRendering = false;
+      notifyListeners();
+      return;
+    }
+
     final input = selectedFilePath;
     if (input == null || input.isEmpty) {
       _renderedPreviewFramePath = null;
@@ -273,6 +282,20 @@ class UniquifierProvider extends ChangeNotifier
     }
   }
 
+  static const Set<UnifiedVisualEffect> _heavyPreviewEffects = {
+    UnifiedVisualEffect.blurredCanvas,
+    UnifiedVisualEffect.motionEcho,
+    UnifiedVisualEffect.rgbSplit,
+    UnifiedVisualEffect.dreamyBloom,
+    UnifiedVisualEffect.dynamicGrain,
+  };
+
+  /// Heavy filtergraphs crash ARM swscale; let the Flutter simulation render.
+  bool _isHeavyPreviewEffect() {
+    if (enableBlurredCanvas) return true;
+    return activeVisualEffects.any(_heavyPreviewEffects.contains);
+  }
+
   Future<void> _executePreviewRender({
     required String inputPath,
     required double timestampSeconds,
@@ -282,7 +305,33 @@ class UniquifierProvider extends ChangeNotifier
     _isPreviewRendering = true;
     notifyListeners();
 
+    // 🛡️ OOM guard: skip heavy preview renders on low-tier devices
+    final specs = await DeviceCapabilityService.getSpecs();
+    final is4k = targetFps >= 30; // simplified 4K check
+    final hasHeavyEffects =
+        enableBlurredCanvas ||
+        activeVisualEffects.any(
+          (e) => [
+            UnifiedVisualEffect.motionEcho,
+            UnifiedVisualEffect.rgbSplit,
+            UnifiedVisualEffect.dreamyBloom,
+            UnifiedVisualEffect.dynamicGrain,
+          ].contains(e),
+        );
+
+    if (specs.tier == DeviceTier.entry && (is4k || hasHeavyEffects)) {
+      _renderedPreviewFramePath = null;
+      _isPreviewRendering = false;
+      notifyListeners();
+      return;
+    }
+
+    if (specs.tier == DeviceTier.mid && (is4k && hasHeavyEffects)) {
+      // Allow but mark for lower-fidelity preview
+    }
+
     try {
+      final resolvedLutPath = await FfmpegFileHelper.resolveLutPath(lutName);
       final filter =
           customFilter ??
           FilterBuilders.buildPreviewFilterChain(
@@ -296,12 +345,14 @@ class UniquifierProvider extends ChangeNotifier
             effect: selectedVisualEffect,
             activeEffects: _activeVisualEffects,
             motionEchoDelay: _motionEchoDelay,
+            lutPath: resolvedLutPath,
           );
 
       final resultPath = await FfmpegService.renderFilteredPreviewFrame(
         inputPath: inputPath,
         filterComplex: filter,
         timestampSeconds: timestampSeconds,
+        lutPath: resolvedLutPath,
       );
 
       if (!_isDisposed) {

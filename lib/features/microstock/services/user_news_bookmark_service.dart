@@ -22,8 +22,12 @@ class UserNewsBookmarkService {
       _cachedIds.addAll(list);
       bookmarkedIdsNotifier.value = Set.unmodifiable(_cachedIds);
       _initialized = true;
-    } catch (_) {
+    } catch (e) {
       // Offline fallback: keep in-memory set
+      // $e from SharedPreferences can carry plugin channel noise.
+      debugPrint(
+        '[UserNewsBookmarkService] bookmark init failed: ${e.runtimeType}',
+      );
       _initialized = true;
     }
   }
@@ -52,7 +56,11 @@ class UserNewsBookmarkService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_bookmarkKey, _cachedIds.toList());
-    } catch (_) {}
+    } catch (e) {
+      debugPrint(
+        '[UserNewsBookmarkService] bookmark save failed: ${e.runtimeType}',
+      );
+    }
   }
 
   /// Returns list of all bookmarked article IDs.

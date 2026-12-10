@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.1.1] - 2026-12-10
+
+### Fixed
+- Filter chain: normalize PTS after decimate before fps (fixes decimate
+  VFR causing fps filter to drop frames or fail)
+- Filter chain: collapse duplicate noise filter emission when
+  modifyVisuals and enableMicroOverlay are both enabled
+- Filter chain: apply LUT after effect stages in complex graphs, not
+  before (previously LUT was applied to base chain, not final output)
+- Filter chain: restore drawbox anti-fingerprint watermark in blurred
+  canvas chain (was only present in the linear chain)
+
+### Changed
+- Removed all resolution-based render guards: every feature now runs at
+  every resolution without advisory blocking
+- Added resolution-matrix regression tests locking in guard removal
+
+## [1.1.0+6] - 2026-11-15
+
+### Added
+- Full 3D LUT (Color Grading) support with custom .cube import.
+- Google Sheets Webhook Telemetry & Video Metadata Vault auto-dispatch.
+- Custom Export Directory via File Picker.
+- Custom User Presets (Save/Load modifier configurations).
+
+### Improved
+- Dynamic Memory Budget & Complexity Scoring to prevent OOM on low-end devices.
+- Accessibility (a11y) touch targets and semantics for LUT UI.
+- Batch Processing now displays active LUT indicator.
+
+### Fixed
+- Resolved all P3 findings and achieved zero active issues.
+- Fixed use_build_context_synchronously warnings.
+
 ## [Unreleased]
 
 ### Added
@@ -17,6 +51,10 @@
 - **FFmpeg Preview Crash**: Fixed a native crash when previewing temporal effects (Echo, RGB Split) by changing `-vframes 1` to `-t 0.2 -update 1` in the preview renderer.
 - **R8/ProGuard**: Added `raw/keep.xml` and ProGuard rules to prevent notification icons and classes from being stripped in release builds.
 - **Unit Tests**: Updated test assertions for the new hardened evasion parameters and removed deprecated connectivity mocks.
+
+## [v1.0.5]
+
+- Format gate pass, 89 empty catches resolved across 23 files (reports 88-102), commit aeb233b. New audit baseline.
 
 ## [1.0.4] - 2026-11-06
 

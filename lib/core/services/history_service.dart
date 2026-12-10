@@ -59,12 +59,16 @@ class HistoryService {
             dirs.add(Directory('${dir.path}/Uniquifier'));
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[HistoryService] external dirs probe failed: $e');
+      }
     }
     try {
       final appDocs = await getApplicationDocumentsDirectory();
       dirs.add(Directory('${appDocs.path}/Movies/Uniquifier'));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[HistoryService] app docs dir probe failed: $e');
+    }
     return dirs;
   }
 
@@ -96,7 +100,10 @@ class HistoryService {
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      // FileSystemException echoes the absolute directory path; type only.
+      debugPrint('[HistoryService] scan directory failed: ${e.runtimeType}');
+    }
     return results;
   }
 
@@ -133,7 +140,9 @@ class HistoryService {
         final ver = int.tryParse(verMatch.group(1) ?? '');
         if (ver != null) return ver >= 11;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[HistoryService] android 11 check failed: $e');
+    }
     return true; // Default to true on modern Android
   }
 
@@ -143,7 +152,8 @@ class HistoryService {
     try {
       final androidInfo = await DeviceInfoPlugin().androidInfo;
       return androidInfo.version.sdkInt;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[HistoryService] device info sdk probe failed: $e');
       try {
         final osVersion = Platform.operatingSystemVersion;
         final apiMatch = RegExp(
@@ -153,7 +163,9 @@ class HistoryService {
         if (apiMatch != null) {
           return int.tryParse(apiMatch.group(1) ?? '') ?? 30;
         }
-      } catch (_) {}
+      } catch (innerError) {
+        debugPrint('[HistoryService] sdk version probe failed: $innerError');
+      }
       return 30;
     }
   }
@@ -169,7 +181,11 @@ class HistoryService {
       } else {
         return await Permission.storage.isGranted;
       }
-    } catch (_) {
+    } catch (e) {
+      // permission_handler errors may echo the permission name.
+      debugPrint(
+        '[HistoryService] storage permission check failed: ${e.runtimeType}',
+      );
       return true;
     }
   }
@@ -186,7 +202,11 @@ class HistoryService {
         final status = await Permission.storage.request();
         return status.isGranted;
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint(
+        '[HistoryService] storage permission request failed: '
+        '${e.runtimeType}',
+      );
       return false;
     }
   }
@@ -227,7 +247,8 @@ class HistoryService {
       }
     } catch (e) {
       debugPrint(
-        '[HistoryService] Thumbnail cleanup skipped for ${videoFile.path}: $e',
+        '[HistoryService] Thumbnail cleanup skipped for '
+        '${videoFile.path.split(RegExp(r'[/\\]')).last}: ${e.runtimeType}',
       );
     }
   }
@@ -240,7 +261,8 @@ class HistoryService {
         // Strict post-delete verification: confirm physical removal from disk
         if (await target.exists()) {
           debugPrint(
-            '[HistoryService] Physical delete failed, file still exists: ${file.path}',
+            '[HistoryService] Physical delete failed, file still exists: '
+            '${file.path.split(RegExp(r'[/\\]')).last}',
           );
           return false;
         }
@@ -251,7 +273,9 @@ class HistoryService {
       return true; // Successfully deleted from disk and verified, or already gone
     } catch (e, stackTrace) {
       debugPrint(
-        '[HistoryService] Failed to delete file ${file.path}: $e\n$stackTrace',
+        '[HistoryService] Failed to delete file '
+        '${file.path.split(RegExp(r'[/\\]')).last}: ${e.runtimeType}\n'
+        '$stackTrace',
       );
       return false;
     }
@@ -289,7 +313,8 @@ class HistoryService {
             await _cleanupThumbnail(f);
           } else {
             debugPrint(
-              '[HistoryService] Physical delete failed, file still exists: ${item.file.path}',
+              '[HistoryService] Physical delete failed, file still exists: '
+              '${item.file.path.split(RegExp(r'[/\\]')).last}',
             );
           }
         } else {
@@ -297,7 +322,10 @@ class HistoryService {
           deletedPaths.add(item.file.path);
         }
       } catch (e) {
-        debugPrint('Failed to delete file: ${item.file.path}, err:$e');
+        debugPrint(
+          '[HistoryService] Failed to delete file '
+          '${item.file.path.split(RegExp(r'[/\\]')).last}: ${e.runtimeType}',
+        );
       }
     }
     return deletedPaths;
@@ -309,7 +337,8 @@ class HistoryService {
         fractionDigits: 1,
         lowOnSpaceThreshold: 1024 * 1024 * 500,
       );
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[HistoryService] device storage probe failed: $e');
       return null;
     }
   }

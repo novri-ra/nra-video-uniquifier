@@ -1,59 +1,36 @@
-# Skills & Tools Inventory
+---
+generator: prompt-pemetaan-v3.1
+schema_version: 3.1
+mode_created: MIGRATE-LEGACY
+mode_last_update: UPDATE
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
+---
 
-## 1. Snapshot Metadata
-- Timestamp: 2026-11-04T00:00:00Z
-- Detected Skills Count: 34
-- Status: Fully enumerated from local runtime
+# Skills & MCP Usage Matrix
 
-## 2. Installed Skills
-- `flutter-expert`: Flutter architecture, widgets, platform channels, state management.
-- `clean-code`: Clean code principles, minimal abstractions, pragmatic AI coding standards.
-- `karpathy-guidelines`: Surgical code edits, no speculation, goal-driven execution.
-- `git-commit-helper`: Conventional commit generator and git history analysis.
-- `codebase-memory`: Knowledge graph navigation, symbol queries, trace path.
-- `code-reviewer`: In-depth code review, AST static analysis, best practice checks.
-- `security-audit`: Vulnerability research, safety checks, pen-test guidelines.
-- `senior-qa`: Test plan design, coverage verification, smoke tests.
-- `systematic-debugging`: Root cause diagnosis, reproducer testing before fixing.
-- `ui-craft`: Modern UI polish, layout composition, anti-slop guidelines.
-- `ui-ux-pro-max`: Multi-stack UI design system and token management.
-- `ponytail`: Lazy senior dev mode, minimal code changes, YAGNI enforcement.
-- `docker-expert`: Multi-stage Docker builds, container optimization.
-- `senior-architect`: High-level system design, dependency structure.
-- `senior-devops`: CI/CD automation, environment configuration.
-- `web-performance-optimization`: Web performance tuning, bundle profiling.
+## Mandatory Skills
+1. `senior-architect`
+2. `clean-code`
+3. `systematic-debugging`
+4. `senior-qa`
 
-## 3. Built-in Agents
-- `main`: Primary orchestration agent for multi-step task execution.
-- `explore`: Fast codebase exploration, glob and pattern discovery.
-- `reviewer`: Code review, bug inspection, security diagnostics.
-- `codebase-memory-scout`: Fast positive knowledge graph lookups.
-- `codebase-memory`: Task-directed graph verification with coverage checking.
-- `codebase-memory-auditor`: Bounded-scope graph audit.
+## Per-Stack Skills
+- Flutter / Dart: `flutter-expert`, `mobile-design`, `mobile-native` (touch targets, platform conventions).
+- UI passes for `lib/features/**`: `ui-craft`, `a11y-audit`, `polish`.
 
-## 4. Behavior Rules
-- Behavior rules are harness constraints, not callable skills. They govern communication style (e.g., Terse Caveman) and coding discipline (Karpathy Guidelines, Ponytail lazy development).
+## MCP Usage Matrix (codebase-memory-mcp)
 
-## 5. MCP Servers
-- `codebase-memory-mcp`: Knowledge graph server exposing tools `get_graph_schema`, `get_architecture`, `search_graph`, `trace_path`, `query_graph`, `check_index_coverage`, `get_code_snippet`.
+| Task | Primary | Fallback |
+|---|---|---|
+| Mapping | `get_file_outline`, `search_graph` | path:line reads |
+| Dead-code | `search_graph` with `max_degree:0` + `trace_path` inbound | grep + manual confirm |
+| Dependency | `get_architecture(aspects=["dependencies"])` | `get_graph_schema` + import grep |
+| Impact analysis | `trace_path` (inbound/outbound) | reverse grep |
+| Change impact | `detect_changes` | `git diff` + grep |
 
-## 6. Recommended Skills to Install
-- None currently missing for Flutter desktop and mobile workflow.
-
-## 7. Selection Protocol
-1. Determine task domain (e.g. Flutter code change -> `flutter-expert`, `clean-code`).
-2. Load required skills explicitly via `skill(...)`.
-3. Query knowledge graph for structural discovery before editing.
-4. Apply surgical edits with unit test verification.
-5. Review diff against anti-patterns.
-
-## 8. Permission Surface
-- Read filesystem: Unrestricted.
-- Write filesystem: Restricted to workspace root and `0ai_context/`.
-- Network: Local test suite and offline tools only.
-
-## 9. Archive Policy
-- Append-only updates across runs.
-
-## 10. Change Log
-- 2026-11-04: Initial baseline skills documentation generated.
+Notes:
+- `search_graph` requires at least one filter (`query`, `label`, `name_pattern`, `file_pattern`, `semantic_query`).
+- No `fan_in`/`fan_out` in this graph; use incoming-edge aggregation and mark results unverified.
+- `query_graph` accepts only a subset of openCypher; `count(*)` and `AS` are unreliable.

@@ -9,10 +9,101 @@ import '../../../../shared/widgets/interactive_preview_slider.dart';
 import '../../../../shared/widgets/setting_fps_selector_row.dart';
 import '../../../../shared/widgets/setting_toggle_row.dart';
 import 'studio_custom_sliders_card.dart';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
-class PresetChipRow extends StatelessWidget {
+class PresetChipRow extends StatefulWidget {
   final UniquifierProvider provider;
   const PresetChipRow({super.key, required this.provider});
+
+  @override
+  State<PresetChipRow> createState() => _PresetChipRowState();
+}
+
+class _PresetChipRowState extends State<PresetChipRow> {
+  List<String> _customPresetNames = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCustomPresets();
+  }
+
+  @override
+  void didUpdateWidget(covariant PresetChipRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.provider.activePreset != widget.provider.activePreset) {
+      _loadCustomPresets();
+    }
+  }
+
+  Future<void> _loadCustomPresets() async {
+    final list = await SettingsService.getCustomPresets();
+    if (mounted) {
+      setState(() {
+        _customPresetNames = list
+            .map((e) => e['name'] as String? ?? '')
+            .where((n) => n.isNotEmpty)
+            .toList();
+      });
+    }
+  }
+
+  Future<void> _showSavePresetDialog(BuildContext context) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark
+              ? AppColors.surfaceContainerLow
+              : Colors.white,
+          title: const Text(
+            'Save Custom Preset',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            style: TextStyle(
+              color: isDark ? AppColors.onSurface : AppColors.lightOnSurface,
+            ),
+            decoration: const InputDecoration(
+              hintText: 'Enter preset name...',
+              labelText: 'Preset Name',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final trimmed = controller.text.trim();
+                if (trimmed.isNotEmpty) {
+                  Navigator.of(ctx).pop(trimmed);
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!context.mounted) return;
+    if (name != null && name.isNotEmpty) {
+      await widget.provider.saveCurrentAsPreset(name);
+      await _loadCustomPresets();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Preset "$name" berhasil disimpan!')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,39 +113,50 @@ class PresetChipRow extends StatelessWidget {
         children: [
           _PresetChip(
             label: 'TikTok Extreme',
-            isSelected: provider.activePreset == 'TikTok Extreme',
-            onTap: () => provider.applyPreset(
+            isSelected: widget.provider.activePreset == 'TikTok Extreme',
+            onTap: () => widget.provider.applyPreset(
               removeMetadata: true,
               modifyAudio: true,
               modifyVisuals: true,
               upscale1080p: false,
               upscaleTarget: '1080p',
+
+              // Maximum evasion stack
               enableEnhanceAndDenoise: false,
-              enableDeepAntiFingerprint: true,
-              enableHorizontalFlip: true,
-              enableAutoTrim: true,
-              enableDynamicZoom: true,
-              enableChromaShift: true,
-              enableMicroOverlay: true,
-              enableAggressiveAudio: true,
-              enableBlurredCanvas: false,
+              enableDeepAntiFingerprint:
+                  true, // (Crop 8-12%, Speed Warp, Pitch Shift)
+              enableHorizontalFlip: true, // (Mirroring)
+              enableAutoTrim: true, // (Trim first/last frames)
+              // Blurred canvas (required for TikTok aesthetic)
+              enableBlurredCanvas: true,
+              canvasScalePercent: 90.0, // 90% scale (more aggressive than 95%)
+              // Additional filters
+              enableChromaShift: true, // (Color shift)
+              enableMicroOverlay: true, // (Extra noise)
+              enableAggressiveAudio: true, // (Pink noise)
+              // Heavy filters (kept off to prevent phone overheating)
+              enableDynamicZoom: false,
+              enableFrameSkip: false,
+
               targetFps: 30,
               presetName: 'TikTok Extreme',
             ),
           ),
           const SizedBox(width: 6),
-          // --- TAMBAHKAN PRESET MICROSTOCK DI SINI ---
+          // --- ADD MICROSTOCK PRESET HERE ---
           _PresetChip(
             label: 'Microstock 4K',
-            isSelected: provider.activePreset == 'Microstock 4K',
-            onTap: () => provider.applyPreset(
-              removeMetadata: true,        // Wajib bersih dari EXIF/GPS
-              modifyAudio: false,          // Audio asli tidak diubah
-              modifyVisuals: false,        // Tidak ada crop atau speed warp
-              upscale1080p: true,          // Nyalakan upscaler
-              upscaleTarget: '4k',         // Target 4K (kualitas tertinggi untuk agensi)
-              enableEnhanceAndDenoise: true, // Beri sentuhan jernih (Unsharp mask)
-              enableDeepAntiFingerprint: false, // Matikan (tidak perlu evasi)
+            isSelected: widget.provider.activePreset == 'Microstock 4K',
+            onTap: () => widget.provider.applyPreset(
+              removeMetadata: true, // Must be clean of EXIF/GPS
+              modifyAudio: false, // Original audio unchanged
+              modifyVisuals: false, // No crop or speed warp
+              upscale1080p: true, // Enable upscaler
+              upscaleTarget:
+                  '4k', // 4K target (highest quality tier for agencies)
+              enableEnhanceAndDenoise:
+                  true, // Adds a clarity pass (unsharp mask)
+              enableDeepAntiFingerprint: false, // Off (no evasion needed)
               enableHorizontalFlip: false,
               enableAutoTrim: false,
               enableDynamicZoom: false,
@@ -65,12 +167,11 @@ class PresetChipRow extends StatelessWidget {
               presetName: 'Microstock 4K',
             ),
           ),
-          // ------------------------------------------
           const SizedBox(width: 6),
           _PresetChip(
             label: 'TikTok / Reels',
-            isSelected: provider.activePreset == 'TikTok / Reels',
-            onTap: () => provider.applyPreset(
+            isSelected: widget.provider.activePreset == 'TikTok / Reels',
+            onTap: () => widget.provider.applyPreset(
               removeMetadata: true,
               modifyAudio: true,
               modifyVisuals: true,
@@ -90,8 +191,8 @@ class PresetChipRow extends StatelessWidget {
           const SizedBox(width: 6),
           _PresetChip(
             label: 'Cinematic 2K/4K',
-            isSelected: provider.activePreset == 'Cinematic 2K/4K',
-            onTap: () => provider.applyPreset(
+            isSelected: widget.provider.activePreset == 'Cinematic 2K/4K',
+            onTap: () => widget.provider.applyPreset(
               removeMetadata: true,
               modifyAudio: true,
               modifyVisuals: true,
@@ -107,8 +208,8 @@ class PresetChipRow extends StatelessWidget {
           const SizedBox(width: 6),
           _PresetChip(
             label: 'Quick Export',
-            isSelected: provider.activePreset == 'Quick Export',
-            onTap: () => provider.applyPreset(
+            isSelected: widget.provider.activePreset == 'Quick Export',
+            onTap: () => widget.provider.applyPreset(
               removeMetadata: true,
               modifyAudio: false,
               modifyVisuals: false,
@@ -119,6 +220,36 @@ class PresetChipRow extends StatelessWidget {
               enableHorizontalFlip: false,
               enableBlurredCanvas: false,
               presetName: 'Quick Export',
+            ),
+          ),
+          for (final customName in _customPresetNames) ...[
+            const SizedBox(width: 6),
+            _PresetChip(
+              label: customName,
+              isSelected: widget.provider.activePreset == customName,
+              onTap: () => widget.provider.loadCustomPreset(customName),
+            ),
+          ],
+          const SizedBox(width: 6),
+          Semantics(
+            button: true,
+            label: 'Simpan preset kustom',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              child: Center(
+                child: ActionChip(
+                  avatar: const Icon(Icons.bookmark_add_outlined, size: 16),
+                  label: const Text(
+                    '+ Save Preset',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                  onPressed: () => _showSavePresetDialog(context),
+                ),
+              ),
             ),
           ),
         ],
@@ -152,20 +283,32 @@ class _PresetChip extends StatelessWidget {
         ? activeBg
         : (isDark ? AppColors.outlineVariant : AppColors.lightOutlineVariant);
 
-    return ActionChip(
-      label: Text(
-        label,
-        style: TextStyle(
-          color: isSelected ? activeText : inactiveText,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'monospace',
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: 'Pilih LUT: $label',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Center(
+          child: ActionChip(
+            label: Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? activeText : inactiveText,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'monospace',
+              ),
+            ),
+            backgroundColor: isSelected ? activeBg : inactiveBg,
+            side: BorderSide(color: borderColor),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+            onPressed: onTap,
+          ),
         ),
       ),
-      backgroundColor: isSelected ? activeBg : inactiveBg,
-      side: BorderSide(color: borderColor),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      onPressed: onTap,
     );
   }
 }
@@ -242,6 +385,7 @@ class ModifiersCard extends StatelessWidget {
             (provider.enableBlurredCanvas ? 1 : 0) +
             (provider.enableChromaShift ? 1 : 0) +
             (provider.enableMicroOverlay ? 1 : 0) +
+            (provider.lutName.isNotEmpty ? 1 : 0) +
             (provider.sharpeningLevel != 1.0 ? 1 : 0) +
             (provider.saturationLevel != 1.0 ? 1 : 0);
 
@@ -381,7 +525,7 @@ class ModifiersCard extends StatelessWidget {
               title: 'FRAMING & TEXTURE',
               icon: Icons.auto_awesome_mosaic,
               activeCount: textureActive,
-              totalCount: 5,
+              totalCount: 6,
               initiallyExpanded: true,
               children: [
                 SettingToggleRow(
@@ -443,6 +587,18 @@ class ModifiersCard extends StatelessWidget {
                   value: provider.enableMicroOverlay,
                   onChanged: provider.toggleMicroOverlay,
                 ),
+                const Divider(
+                  color: AppColors.surfaceContainerHighest,
+                  height: 1,
+                ),
+                _LutSelectorRow(
+                  selectedLut: provider.lutName,
+                  onChanged: (val) {
+                    provider.lutName = val;
+                    provider.requestFilteredPreviewDebounced(immediate: true);
+                  },
+                  provider: provider,
+                ),
 
                 // --- PROGRESSIVE DISCLOSURE: SHARPENING ---
                 if (provider.enableEnhanceAndDenoise) ...[
@@ -467,13 +623,16 @@ class ModifiersCard extends StatelessWidget {
                       effect: PreviewEffect.sharpening,
                       thumbnailPath: provider.thumbnailPath,
                       isPreviewRendering: provider.isPreviewRendering,
-                      renderedPreviewFramePath: provider.renderedPreviewFramePath,
+                      renderedPreviewFramePath:
+                          provider.renderedPreviewFramePath,
                       onChanged: (val) {
                         provider.setSharpeningLevel(val);
                         provider.requestFilteredPreviewDebounced();
                       },
                       onChangeEnd: (_) {
-                        provider.requestFilteredPreviewDebounced(immediate: true);
+                        provider.requestFilteredPreviewDebounced(
+                          immediate: true,
+                        );
                       },
                     ),
                   ),
@@ -502,13 +661,16 @@ class ModifiersCard extends StatelessWidget {
                       effect: PreviewEffect.saturation,
                       thumbnailPath: provider.thumbnailPath,
                       isPreviewRendering: provider.isPreviewRendering,
-                      renderedPreviewFramePath: provider.renderedPreviewFramePath,
+                      renderedPreviewFramePath:
+                          provider.renderedPreviewFramePath,
                       onChanged: (val) {
                         provider.setSaturationLevel(val);
                         provider.requestFilteredPreviewDebounced();
                       },
                       onChangeEnd: (_) {
-                        provider.requestFilteredPreviewDebounced(immediate: true);
+                        provider.requestFilteredPreviewDebounced(
+                          immediate: true,
+                        );
                       },
                     ),
                   ),
@@ -557,6 +719,223 @@ class ModifiersCard extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _LutSelectorRow extends StatelessWidget {
+  final String selectedLut;
+  final ValueChanged<String> onChanged;
+  final UniquifierProvider provider;
+
+  const _LutSelectorRow({
+    required this.selectedLut,
+    required this.onChanged,
+    required this.provider,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? AppColors.onSurface : AppColors.lightOnSurface;
+    final subColor = isDark
+        ? AppColors.outline
+        : AppColors.lightOnSurfaceVariant;
+    final iconColor = isDark ? AppColors.mintSage : AppColors.forestDeep;
+
+    final basePresets = [
+      ('', 'None'),
+      ('cinematic_warm', 'Cinematic Warm'),
+      ('moody_teal', 'Moody Teal'),
+      ('vintage_film', 'Vintage Film'),
+      ('high_contrast_bw', 'High Contrast B&W'),
+    ];
+
+    String? customLabel;
+    if (selectedLut.isNotEmpty &&
+        (selectedLut.endsWith('.cube') || selectedLut.startsWith('/'))) {
+      if (!basePresets.any((p) => p.$1 == selectedLut)) {
+        final fileName = selectedLut
+            .split(Platform.pathSeparator)
+            .last
+            .replaceAll('.cube', '');
+        customLabel = fileName.length > 15
+            ? '${fileName.substring(0, 12)}...'
+            : fileName;
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.color_lens_outlined, color: iconColor, size: 18),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Color Grading LUT',
+                      style: TextStyle(
+                        color: titleColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '3D LUT color filter preset (.cube)',
+                      style: TextStyle(color: subColor, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ...basePresets.map((preset) {
+                  final key = preset.$1;
+                  final label = preset.$2;
+                  final isSelected = selectedLut == key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: _PresetChip(
+                      label: label,
+                      isSelected: isSelected,
+                      onTap: () => onChanged(key),
+                    ),
+                  );
+                }),
+                if (customLabel != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: _PresetChip(
+                      label: 'Custom: $customLabel',
+                      isSelected: true,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Semantics(
+                    button: true,
+                    label: 'Impor file LUT kustom',
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: 48,
+                        minWidth: 48,
+                      ),
+                      child: Center(
+                        child: ActionChip(
+                          label: const Text(
+                            '+ Import Custom LUT...',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          onPressed: () async {
+                            try {
+                              final result = await FilePicker.platform
+                                  .pickFiles(
+                                    type: FileType.custom,
+                                    allowedExtensions: ['cube'],
+                                  );
+                              if (!context.mounted) return;
+                              if (result == null ||
+                                  result.files.single.path == null) {
+                                return;
+                              }
+                              final absPath = result.files.single.path!;
+                              // Validasi ukuran file maksimal 5MB
+                              final fileSize = await File(absPath).length();
+                              if (fileSize > 5 * 1024 * 1024) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'File terlalu besar (maksimal 5MB). Ukuran: ${(fileSize / 1024 / 1024).toStringAsFixed(1)}MB',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+                              // Validasi header LUT (.cube) - baca 100 byte pertama
+                              final allBytes = await File(
+                                absPath,
+                              ).readAsBytes();
+                              final header = String.fromCharCodes(
+                                allBytes.sublist(0, 100),
+                              );
+                              if (!header.contains('LUT_3D_SIZE') &&
+                                  !header.contains('TITLE')) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'File LUT tidak valid. Header .cube tidak ditemukan (harus berisi LUT_3D_SIZE atau TITLE).',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+                              final docsDir =
+                                  await getApplicationDocumentsDirectory();
+                              final customDir = Directory(
+                                '${docsDir.path}/custom_luts',
+                              );
+                              if (!await customDir.exists()) {
+                                await customDir.create(recursive: true);
+                              }
+                              final fileName = absPath
+                                  .split(Platform.pathSeparator)
+                                  .last;
+                              final savedFile = await File(
+                                absPath,
+                              ).copy('${customDir.path}/$fileName');
+                              provider.lutName = savedFile.path;
+                              provider.requestFilteredPreviewDebounced(
+                                immediate: true,
+                              );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'LUT kustom berhasil diimport!',
+                                  ),
+                                ),
+                              );
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Gagal mengimpor LUT: ${e.toString()}',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'connectivity_service.dart';
 import 'microstock_news_service.dart';
 
 /// Internal data container for decayed affinity scores with timestamps.
@@ -65,7 +67,9 @@ class UserInterestService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_webhookKey, url);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[UserInterestService] webhook url save failed: $e');
+    }
   }
 
   /// Retrieves active webhook URL from memory or preferences.
@@ -74,7 +78,8 @@ class UserInterestService {
     try {
       final prefs = await SharedPreferences.getInstance();
       _configuredWebhookUrl = prefs.getString(_webhookKey) ?? defaultWebhookUrl;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[UserInterestService] get webhook url failed: $e');
       _configuredWebhookUrl = defaultWebhookUrl;
     }
     return _configuredWebhookUrl ?? defaultWebhookUrl;
@@ -259,7 +264,12 @@ class UserInterestService {
           );
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      // FormatException echoes the corrupted JSON, whose keys are user queries.
+      debugPrint(
+        '[UserInterestService] affinity load failed: ${e.runtimeType}',
+      );
+    }
   }
 
   static Future<void> _saveAffinity() async {
@@ -270,15 +280,40 @@ class UserInterestService {
           entry.key: entry.value.toJson(),
       };
       await prefs.setString(_affinityKeyV2, jsonEncode(map));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[UserInterestService] affinity save failed: $e');
+    }
   }
 
-  /// Strictly offline-first telemetry dispatch. Invokes mockDispatcher in test environments.
+  /// Dispatches telemetry payload to Google Sheets webhook if online. Invokes mockDispatcher in test environments.
   static Future<void> _dispatchTelemetry(Map<String, dynamic> payload) async {
     if (mockDispatcher != null) {
       await mockDispatcher!(payload);
+      return;
     }
-    // Strictly offline-first: 0 external network requests in production.
+
+    if (!ConnectivityService.instance.isOnline.value) {
+      return;
+    }
+
+    try {
+      final urlStr = await getWebhookUrl();
+      final url = Uri.parse(urlStr);
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 5);
+
+      try {
+        final request = await client.postUrl(url);
+        request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
+        request.add(utf8.encode(jsonEncode(payload)));
+        final response = await request.close();
+        await response.drain();
+      } finally {
+        client.close();
+      }
+    } catch (e) {
+      debugPrint('[UserInterestService] telemetry dispatch failed: $e');
+    }
   }
 
   /// Retained for test compatibility; performs no external network calls.

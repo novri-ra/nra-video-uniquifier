@@ -36,32 +36,35 @@ void main() {
         modifyVisuals: false,
         upscale1080p: false,
       );
-      expect(cmd, contains('-y -threads 0 -i "/path/input.mp4"'));
+      expect(cmd, contains('-y -hwaccel none -threads 0 -i "/path/input.mp4"'));
       expect(cmd, contains('-map_metadata -1 -map_chapters -1 -bitexact'));
       expect(cmd, contains('-c copy'));
       expect(cmd, contains('"/path/output.mp4"'));
     });
 
-    test('Active visual effects inject effect filters into video filtergraph', () {
-      final cmd = FfmpegService.buildCommand(
-        inputPath: 'input.mp4',
-        outputPath: 'output.mp4',
-        activeVisualEffects: {UnifiedVisualEffect.motionEcho},
-      );
-      // Memastikan parameter activeVisualEffects benar-benar merangkai filter
-      // motionEcho (biasanya menggunakan tmix atau sejenisnya)
-      expect(
-        cmd,
-        isNot(
-          equals(
-            FfmpegService.buildCommand(
-              inputPath: 'input.mp4',
-              outputPath: 'output.mp4',
+    test(
+      'Active visual effects inject effect filters into video filtergraph',
+      () {
+        final cmd = FfmpegService.buildCommand(
+          inputPath: 'input.mp4',
+          outputPath: 'output.mp4',
+          activeVisualEffects: {UnifiedVisualEffect.motionEcho},
+        );
+        // Memastikan parameter activeVisualEffects benar-benar merangkai filter
+        // motionEcho (biasanya menggunakan tmix atau sejenisnya)
+        expect(
+          cmd,
+          isNot(
+            equals(
+              FfmpegService.buildCommand(
+                inputPath: 'input.mp4',
+                outputPath: 'output.mp4',
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('Rotate angle injects rotate filter into spatial stage', () {
       final cmd = FfmpegService.buildCommand(
@@ -431,11 +434,11 @@ void main() {
         modifyAudio: true,
         enableAggressiveAudio: true,
       );
-      expect(cmd, contains('anoisesrc=d=7200:c=pink:a=0.003[noise]'));
+      expect(cmd, contains('anoisesrc=d=60:c=pink:a=0.003[noise]'));
       expect(
         cmd,
         contains(
-          '[noise][subliminal]amix=inputs=2:duration=first:weights=0.5 0.5[dither];[a0][dither]amix=inputs=2:duration=first:weights=1 0.001[out]',
+          '[noise][subliminal]amix=inputs=2:duration=first:weights=0.5 0.5[dither];[a0][dither]amix=inputs=2:duration=first:weights=1 0.001[aout]',
         ),
       );
       expect(cmd, contains('atempo='));
@@ -563,7 +566,7 @@ void main() {
       },
     );
 
-        test(
+    test(
       'TikTok Hardened Evasion Validation: crop >= 8%, rotation >= 0.8 deg, noise >= 4, speed warp 1.02-1.05x, smartphone metadata',
       () {
         final cropRegex = RegExp(
@@ -653,7 +656,7 @@ void main() {
               '-metadata:s:a:0 handler_name="${vars.deviceProfile.audioHandler}"',
             ),
           );
-          expect(cmd, contains('anoisesrc=d=7200:c=pink:a=0.0015'));
+          expect(cmd, contains('anoisesrc=d=60:c=pink:a=0.0015'));
           expect(cmd, contains('-r ${vars.outputFps.toStringAsFixed(2)}'));
         }
       },
@@ -823,7 +826,16 @@ void main() {
         expect(cmd, contains("curves=r='0/0"));
         expect(cmd, contains(":g='0/0"));
         expect(cmd, contains(":b='0/0"));
-        expect(cmd, contains('noise=alls=5:allf=t+u'));
+        // microOverlay grain is merged into the modifyVisuals noise filter
+        // (Phase 2.B3), so one filter at max(strength, 5) is expected.
+        final noiseMatches = RegExp(
+          r'noise=alls=([0-9]+):allf=t\+u',
+        ).allMatches(cmd).toList();
+        expect(noiseMatches.length, equals(1));
+        expect(
+          int.parse(noiseMatches.single.group(1)!),
+          greaterThanOrEqualTo(5),
+        );
       },
     );
 
@@ -866,7 +878,7 @@ void main() {
       expect(
         cmd,
         contains('decimate=cycle=25'),
-      ); // 6. frameSkip on 1080p (disabled on 2K/4K)
+      ); // 6. frameSkip now runs at every resolution (Phase 2.C)
       // 7. upscale active, so hqdn3d is bypassed to retain crisp textures
       expect(cmd, isNot(contains('hqdn3d=1.5:1.5:4:4')));
       expect(
@@ -875,7 +887,12 @@ void main() {
       ); // pre-scale edge sharpness
       expect(cmd, contains("curves=r='0/0")); // 8. chromaShift
       expect(cmd, contains('noise=alls=')); // 9. modifyVisuals grain
-      expect(cmd, contains('noise=alls=5:allf=t+u')); // 10. microOverlay
+      // 10. microOverlay grain is merged into the single noise filter (Phase 2.B3).
+      expect(
+        RegExp(r'noise=alls=').allMatches(cmd).length,
+        equals(1),
+        reason: 'microOverlay grain must reuse the modifyVisuals noise filter',
+      );
       expect(cmd, contains('format=yuv420p')); // color parity
       expect(cmd, contains('-c:v libx265')); // videoCodec
       expect(cmd, contains('-tag:v hvc1')); // hvc1 tag
@@ -889,7 +906,7 @@ void main() {
       final idxCanvas = cmd.indexOf('overlay=');
       final idxZoom = cmd.indexOf('zoompan=');
       final idxCurves = cmd.indexOf('curves=');
-      final idxNoise = cmd.indexOf('noise=alls=5');
+      final idxNoise = cmd.indexOf('noise=alls=');
       final idxDecimate = cmd.indexOf('decimate=cycle=25');
       final idxFormat = cmd.indexOf('format=yuv420p');
 
@@ -1006,14 +1023,15 @@ void main() {
     );
 
     test(
-      'D1-02: buildCommand emits -hwaccel auto when enableHardwareAcceleration is true',
+      'D1-02: buildCommand locks software decoding (-hwaccel none) regardless of enableHardwareAcceleration',
       () {
         final cmd = FfmpegService.buildCommand(
           inputPath: '/input.mp4',
           outputPath: '/output.mp4',
           enableHardwareAcceleration: true,
         );
-        expect(cmd, contains('-y -hwaccel auto -threads 0 -i "/input.mp4"'));
+        expect(cmd, contains('-y -hwaccel none -threads 0 -i "/input.mp4"'));
+        expect(cmd, isNot(contains('-hwaccel auto')));
       },
     );
 
@@ -1141,6 +1159,268 @@ void main() {
         expect(satMatch, isNotNull);
         final satVal = double.parse(satMatch!.group(1)!);
         expect((satVal - 1.15).abs(), lessThan(0.03));
+      },
+    );
+  });
+
+  group('Command string structural diagnostics', () {
+    String build({
+      bool zoom = false,
+      bool frameSkip = false,
+      bool denoise = false,
+      bool microOverlay = false,
+    }) {
+      return FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        removeMetadata: false,
+        modifyAudio: false,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        targetFps: 30,
+        enableDynamicZoom: zoom,
+        enableFrameSkip: frameSkip,
+        enableEnhanceAndDenoise: denoise,
+        enableMicroOverlay: microOverlay,
+      );
+    }
+
+    int countOf(String command, String token) =>
+        RegExp(RegExp.escape(token)).allMatches(command).length;
+
+    String extractFilterComplex(String cmd) {
+      const marker = '-filter_complex "';
+      final start = cmd.indexOf(marker);
+      expect(start, greaterThanOrEqualTo(0), reason: 'filter_complex missing');
+      final from = start + marker.length;
+      var end = from;
+      while (end < cmd.length && !(cmd[end] == '"' && cmd[end - 1] != '\\')) {
+        end++;
+      }
+      return cmd.substring(from, end);
+    }
+
+    test('D1 zoom only: exactly one zoompan, fps occurrences documented', () {
+      final cmd = build(zoom: true);
+      final zoomCount = countOf(cmd, 'zoompan=');
+      final fpsCount = countOf(cmd, 'fps=');
+
+      expect(zoomCount, equals(1), reason: 'zoompan= count: $zoomCount');
+      // Diagnostic only: two `fps=` occurrences mean the zoompan `fps=30`
+      // parameter plus the single chain-level fps filter. Not asserted as a bug.
+      expect(
+        fpsCount,
+        greaterThanOrEqualTo(1),
+        reason:
+            'fps= count: $fpsCount '
+            '(1 inside zoompan args + 1 chain filter = expected 2)',
+      );
+    });
+
+    test('D2 frame skip only: decimate output normalized before fps', () {
+      final cmd = build(frameSkip: true);
+      final decimateIndex = cmd.indexOf('decimate=');
+      final fpsIndex = cmd.indexOf('fps=', decimateIndex + 1);
+
+      expect(decimateIndex, greaterThanOrEqualTo(0));
+      expect(fpsIndex, greaterThan(decimateIndex));
+
+      final between = cmd.substring(decimateIndex, fpsIndex);
+      final hasNormalizer =
+          between.contains('PTS-STARTPTS') ||
+          RegExp(r'N/FRAME_RATE/TB').hasMatch(between);
+
+      // Fixed in Phase 2.B2: setpts=N/FRAME_RATE/TB now precedes fps.
+      expect(
+        hasNormalizer,
+        isTrue,
+        reason: 'decimate output must be normalized before fps',
+      );
+    });
+
+    test('D3 denoise only: hqdn3d and unsharp counts documented', () {
+      final cmd = build(denoise: true);
+      final denoiseCount = countOf(cmd, 'hqdn3d=');
+      final unsharpCount = countOf(cmd, 'unsharp=');
+
+      expect(denoiseCount, equals(1), reason: 'hqdn3d= count: $denoiseCount');
+      expect(unsharpCount, equals(1), reason: 'unsharp= count: $unsharpCount');
+    });
+
+    test('D4 all three: noise and fps counts documented', () {
+      final cmd = build(zoom: true, frameSkip: true, denoise: true);
+      final noiseCount = countOf(cmd, 'noise=');
+      final fpsCount = countOf(cmd, 'fps=');
+
+      expect(
+        fpsCount,
+        greaterThanOrEqualTo(1),
+        reason: 'fps= count with zoom+skip+denoise: $fpsCount',
+      );
+      expect(
+        noiseCount,
+        equals(1),
+        reason: 'noise= count with microOverlay off: $noiseCount',
+      );
+
+      // Collapsed in Phase 2.B3: modifyVisuals + microOverlay share one filter.
+      final withOverlay = build(
+        zoom: true,
+        frameSkip: true,
+        denoise: true,
+        microOverlay: true,
+      );
+      final overlayNoiseCount = countOf(withOverlay, 'noise=');
+
+      expect(
+        overlayNoiseCount,
+        equals(1),
+        reason:
+            'noise filters must be collapsed when modifyVisuals and '
+            'microOverlay are both on (count: $overlayNoiseCount)',
+      );
+    });
+
+    test('D5 LUT applied after effects in complex graphs', () {
+      final cmd = FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        removeMetadata: false,
+        modifyAudio: false,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        targetFps: 30,
+        enableEnhanceAndDenoise: true,
+        enableDynamicZoom: true,
+        // A real effect stage forces the labelled complex graph
+        // (`[0:v]base[v0];[v0]effect[vout]`), which is where the LUT was
+        // previously injected before the effects.
+        activeVisualEffects: {UnifiedVisualEffect.motionEcho},
+        lutPath: '/tmp/test.cube',
+      );
+
+      final graph = extractFilterComplex(cmd);
+
+      final lutIndex = graph.indexOf('lut3d=');
+      final zoomIndex = graph.indexOf('zoompan=');
+      final denoiseIndex = graph.indexOf('hqdn3d=');
+
+      expect(zoomIndex, greaterThanOrEqualTo(0), reason: 'zoompan missing');
+      expect(denoiseIndex, greaterThanOrEqualTo(0), reason: 'hqdn3d missing');
+      expect(
+        lutIndex,
+        greaterThan(zoomIndex),
+        reason: 'LUT must be applied after all effect stages',
+      );
+      expect(
+        lutIndex,
+        greaterThan(denoiseIndex),
+        reason: 'LUT must be applied after all effect stages',
+      );
+      expect(
+        graph,
+        contains('[vout_prelut]'),
+        reason: 'LUT must be parked on its own pre-LUT label',
+      );
+      expect(
+        graph.endsWith('[vout]'),
+        isTrue,
+        reason: 'LUT stage must terminate the graph with [vout]',
+      );
+    });
+
+    test('D6 drawbox in canvas chain', () {
+      final cmd = FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        removeMetadata: false,
+        modifyAudio: false,
+        enableBlurredCanvas: true,
+        canvasScalePercent: 90.0,
+      );
+
+      final graph = extractFilterComplex(cmd);
+
+      expect(
+        graph,
+        contains('drawbox=x=iw-20'),
+        reason: 'canvas chain must emit anti-fingerprint watermark',
+      );
+    });
+
+    test(
+      'D7 resolution matrix: frame skip emits decimate and normalizer at every resolution',
+      () {
+        for (final res in [
+          TargetResolution.r1080p,
+          TargetResolution.r2k,
+          TargetResolution.r4k,
+        ]) {
+          final cmd = FfmpegCommandBuilder.buildCommand(
+            inputPath: '/tmp/in.mp4',
+            outputPath: '/tmp/out.mp4',
+            targetResolution: res,
+            isPortrait: true,
+            removeMetadata: false,
+            modifyAudio: false,
+            modifyVisuals: true,
+            enableDeepAntiFingerprint: false,
+            targetFps: 30,
+            enableFrameSkip: true,
+          );
+          final graph = extractFilterComplex(cmd);
+
+          expect(
+            graph,
+            contains('decimate=cycle=25'),
+            reason: 'decimate must emit at ${res.name} after Phase 2.C',
+          );
+          expect(
+            graph,
+            contains('setpts=N/FRAME_RATE/TB'),
+            reason: 'PTS normalizer must emit at ${res.name}',
+          );
+        }
+      },
+    );
+
+    test(
+      'D8 resolution matrix: custom targetFps honored at every resolution',
+      () {
+        for (final res in [
+          TargetResolution.r1080p,
+          TargetResolution.r2k,
+          TargetResolution.r4k,
+        ]) {
+          final cmd = FfmpegCommandBuilder.buildCommand(
+            inputPath: '/tmp/in.mp4',
+            outputPath: '/tmp/out.mp4',
+            targetResolution: res,
+            isPortrait: true,
+            removeMetadata: false,
+            modifyAudio: false,
+            modifyVisuals: true,
+            enableDeepAntiFingerprint: false,
+            targetFps: 60,
+            enableDynamicZoom: false,
+          );
+          final graph = extractFilterComplex(cmd);
+
+          expect(
+            graph,
+            contains('fps=60'),
+            reason:
+                'custom targetFps must reach the filter chain at ${res.name}',
+          );
+        }
       },
     );
   });

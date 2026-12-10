@@ -1,58 +1,123 @@
-# Repository Seed — nra_video_uniquifier
+---
+generator: prompt-pemetaan-v3.1
+schema_version: 3.1
+mode_created: MIGRATE-LEGACY
+mode_last_update: UPDATE
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
+---
 
-## 1. Executive Summary
-NRA Video Uniquifier is an offline-first video processing Flutter application designed to modify video characteristics and metadata to evade automated digital fingerprinting. It supports hardware-accelerated transformations, AI upscaling, and batch processing. The project is currently in an active and verified production baseline state.
+# Project Seed — nra_video_uniquifier
 
-## 2. Core Architecture & Stack
-- Framework: Flutter 3.47.8 / Dart 3.13.7
-- State management: Provider (`ChangeNotifier`)
-- Data layer: Local filesystem, `shared_preferences`
-- Runtime: Flutter Engine (Android, iOS, Windows, macOS, Linux)
+## §0 Reading Guide
+Read SEED first; cite E-NN or path:line; write `reports/NN-slug.md`; update STATE after session.
+MCP project key: `nra_video_uniquifier`. Never trust model memory over `0ai_context/`.
 
-## 3. Build, Run & Verification
-- Analyze: `dart analyze`
-- Test: `flutter test`
-- Format: `dart format --set-exit-if-changed .`
+<!-- 0AI_CONTEXT:HYBRID:id=identity:start -->
+<!-- 0AI_CONTEXT:human-line -->## §1 Project Identity
+<!-- 0AI_CONTEXT:auto-line -->High-performance Flutter video uniquifier and anti-fingerprint suite with advanced FFmpeg integration, software-locked H.264 rendering pipeline (`libx264`), and robust privacy controls.
+- Stack: Flutter 3.47.8 / Dart 3.13.7 (pubspec sdk `>=3.10.0 <4.0.0`)
+- App Version: 1.1.1+7
+- Scale: 100 Dart files under `lib/`, 27 test files under `test/`
+<!-- 0AI_CONTEXT:HYBRID:id=identity:end -->
+
+<!-- 0AI_CONTEXT:AUTO:id=cmd:start -->
+## §2 Command Cheat Sheet
+- Install: `flutter pub get`
 - Run: `flutter run`
+- Test: `flutter test` (27 suites, 237 tests at last green run)
+- Lint / static analysis: `flutter analyze` (0 issues at last green run)
+- Format: `dart format --output=none --set-exit-if-changed lib test`
+- Build (Android): `flutter build apk --release`
+- Build (iOS/macOS/Windows/Linux/Web): `flutter build <platform>`
+- Gen l10n: `flutter gen-l10n` (config in `l10n.yaml`)
+- Codegen icons: `dart run flutter_launcher_icons`
+<!-- 0AI_CONTEXT:AUTO:id=cmd:end -->
 
-## 4. High-Level Dependency Graph
-- Entry & Presentation Layer: `lib/main.dart` -> `lib/features/**`
-- State Orchestration Layer: `lib/core/providers/**` (`UniquifierProvider`, `BatchQueueProvider`, `LocaleProvider`, `ThemeProvider`)
-- Core Business Logic & Engine: `lib/core/services/**` (`FfmpegService`, `AiSuperResolutionService`, `DeviceCapabilityService`)
-- Shared & Design System: `lib/core/theme/**` (`AppColors`), `lib/shared/widgets/**`, `lib/l10n/**`
+<!-- 0AI_CONTEXT:AUTO:id=arch:start -->
+## §3 High-Level Architecture
+Entry point `lib/main.dart` → `VideoUniquifierApp` (E-01, E-02). Feature-first layout: `lib/core/` (models, providers, services, theme, utils), `lib/features/` (batch, dashboard, history, microstock, navigation, process, profile, settings), `lib/shared/widgets/`, `lib/l10n/`.
 
-## 5. Entry Points
-- `lib/main.dart` — `main()` — App startup, initializes bindings, configures Providers, mounts root MaterialApp.
+- **Pipeline**: `UniquifierProvider` (+ `uniquifier_media`, `_modifiers`, `_preset`, `_progress` mixins) → `FfmpegService` (E-08) → `ffmpeg/ffmpeg_command_builder.dart`, `filter_builders.dart`, `ffmpeg_file_helper.dart`, `ffmpeg_metadata_builder.dart`, `media_probe_helper.dart` → FFmpegKit (`ffmpeg_kit_flutter_new`).
+- **Rendering**: software encoding only (`-hwaccel none`), locked for Android 15+ stability. `FilterBuilders` emits **raw filtergraph strings only**; `FfmpegCommandBuilder` is the single authority that wraps them in one `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"` (FFmpeg v7 rejects labelled graphs in `-vf`/`-af`). The `fifo` filter was removed upstream and must never be re-added; queue depth is set once by `-max_muxing_queue_size 4096`. Encoder policy (H.264/H.265, 2K/4K) lives in `FilterBuilders.resolveVideoCodecArgs`.
+- **Render pipeline (stabilized v1.1.1)**: no resolution-based guards remain — every effect combination runs at 1080p, 2K, and 4K. `FilterBuilders` inserts `setpts=N/FRAME_RATE/TB` after `decimate`, collapses duplicate `noise=` emission, applies the LUT after all effect stages, and emits the `drawbox` watermark in both the linear and blurred-canvas chains. `DeviceCapabilityService.getResolutionWarning` is UI-advisory only and never blocks a render.
+- **Color grading (LUT)**: `lutName` persists via `SettingsService` (`app_lut_name`) → modifiers mixin → restored at startup → forwarded in single, batch (`BatchQueueProvider`) and live preview (`FilterBuilders.buildPreviewFilterChain`). `FfmpegFileHelper.resolveLutPath()` handles bundled `.cube` assets (extracted via `rootBundle`) and user-imported files (`file_picker` → `<documents>/custom_luts/`), with 5 MB cap and `LUT_3D_SIZE`/`TITLE` header validation.
+- **Telemetry**: `UserInterestService._dispatchTelemetry` POSTs to a Google Apps Script webhook when `ConnectivityService.instance.isOnline.value` is true (5 s timeout, silent offline fallback). `UniquifierProgressMixin.setLastProcessedResult()` auto-dispatches to the `Video_Metadata_Vault` sheet after export.
+- **AI upscale**: `ai_super_resolution_service.dart` + native `android/app/src/main/cpp/ncnn_sr_jni.cpp` (Real-ESRGAN ncnn/Vulkan).
+- **Accessibility**: LUT selector chips carry `Semantics` labels and 48x48dp minimum tap targets.
+<!-- 0AI_CONTEXT:AUTO:id=arch:end -->
 
-## 6. Module Inventory
-- `core/providers` (`lib/core/providers/`) — State management for processing, batch queue, localization, and theme.
-- `core/services` (`lib/core/services/`) — Low-level services for FFmpeg orchestration, AI super-resolution, device capability detection, and notifications.
-- `core/theme` (`lib/core/theme/`) — Design tokens, color system, and typography constants.
-- `features/dashboard` (`lib/features/dashboard/`) — Dashboard views, metrics, and live telemetry widgets.
-- `features/process` (`lib/features/process/`) — Main processing workflow screens, log viewer, and stage trackers.
-- `features/history` (`lib/features/history/`) — History screen and media export item components.
-- `features/settings` (`lib/features/settings/`) — Application and engine configuration settings.
-- `features/microstock` (`lib/features/microstock/`) — Microstock trends, articles, and RSS feed views.
+<!-- 0AI_CONTEXT:AUTO:id=deps:start -->
+## §4 Module Dependency Map
+Top runtime deps (`pubspec.yaml`): `provider`, `path_provider`, `shared_preferences`, `file_picker`, `ffmpeg_kit_flutter_new`, `flutter_local_notifications`, `connectivity_plus`, `device_info_plus`, `image`, `html`, `share_plus`, `open_filex`, `permission_handler`, `flutter_svg`, `storage_space`, `url_launcher`, `intl`.
+Folder-level import edges (count, source → target):
+- 16 `lib/features/process` → `lib/core/services`
+- 11 `lib/features/microstock` → `lib/core/services`
+- 11 `lib/core/providers` → `lib/core/services`
+- 9 `lib/features/settings` → `lib/core`
+- 7 each: `lib/features/{microstock,dashboard,process}` → `lib/core/theme`; `lib/features/process` → `lib/core/providers`
+- 6 `lib/features/process` → `lib/shared/widgets`; 6 `lib/shared/widgets` → `lib/core/theme`
+Asset flow: `assets/luts/*.cube` or imported `.cube` → `FfmpegFileHelper.resolveLutPath` → `FilterBuilders.lutPath` → `lut3d` filter.
+Findings source of truth: `0ai_context/findings.json` only.
+<!-- 0AI_CONTEXT:AUTO:id=deps:end -->
 
-## 7. External Integrations & I/O
-- FFmpegKit — Bidirectional — Video transcoding, filtering, and metadata scrubbing.
-- Local Storage — Bidirectional — Persisting settings, processing history, and cached models.
-- Connectivity / RSS — Inbound — Microstock news feed sync (gracefully disabled when offline).
+<!-- 0AI_CONTEXT:AUTO:id=entities:start -->
+## §5 Core Entities / Data Model
+- `UniquifyJob`: queue item tracking input path, modifiers, output destination, progress, status.
+- `HistoryItem`: persistent record of processed video tasks.
+- `MicrostockNewsItem`: cached news articles for microstock trends.
+- `AppSettings` (via `SettingsService`): persisted prefs — LUT name, custom presets JSON, custom export path, locale, toggles.
+<!-- 0AI_CONTEXT:AUTO:id=entities:end -->
 
-## 8. Data Models & Persistence
-- `BatchVideoItem` — id, path, status, progress, targetResolution — In-memory queue state.
-- `VideoExportItem` — id, originalPath, outputPath, timestamp, size — SharedPreferences and filesystem.
-- `MicrostockNewsArticle` — id, title, content, publishedAt, category — Local cache in SharedPreferences.
+<!-- 0AI_CONTEXT:AUTO:id=tree:start -->
+## §6 File Structure Map
+```text
+lib/
+├ main.dart
+├ core/
+│  ├ models/  providers/ (uniquifier/ mixins)  services/ (ffmpeg/ subsystem)
+│  ├ theme/   utils/
+├ features/
+│  ├ batch/screens
+│  ├ dashboard/{helpers,screens,widgets}
+│  ├ history/{screens,widgets}
+│  ├ microstock/{screens,services,utils,widgets}
+│  ├ navigation/screens
+│  ├ process/{screens,widgets, widgets/success}
+│  ├ profile/screens
+│  └ settings/{screens,widgets}
+├ shared/widgets/
+└ l10n/
+test/           27 suites
+assets/{models,luts}   android/ ios/ macos/ linux/ windows/ web/
+ui/              docs/           0ai_context/
+```
+<!-- 0AI_CONTEXT:AUTO:id=tree:end -->
 
-## 9. Key Constraints
-- Offline-first execution: Video processing strictly operates without network requirements.
-- Zero telemetry leakage: No sensitive user video data or paths transmitted externally.
-- Non-destructive execution: Original input video files are never mutated directly.
+<!-- 0AI_CONTEXT:AUTO:id=continuation:start -->
+## §7 Continuation Guide
+Template: `Acknowledged SEED v3.1. Current STATE: <branch>@<sha>. Next: <task-id>.`
 
-## 10. Link Map
-| ID | Target | Description |
-|----|--------|-------------|
-| L-01 | `0ai_context/HANDOFF.md` | Self-contained briefing for AI chat |
-| L-02 | `0ai_context/STATE.md` | Current project state |
-| L-03 | `0ai_context/SKILLS.md` | Available tools |
-| L-04 | `0ai_context/reports/01-audit.md` | Findings |
+Current: main (v1.1.1). Context files synchronized for the v1.1.1 release. Zero active findings. The dead-code candidate was removed. Next: Task 164 — validate the 1080p export on a Realme 3 Pro.
+<!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
+
+<!-- 0AI_CONTEXT:HYBRID:id=glossary:start -->
+<!-- 0AI_CONTEXT:human-line -->## §8 Glossary
+<!-- 0AI_CONTEXT:auto-line -->- **Uniquifier**: algorithmic video transformation engine modifying metadata, bitrate, watermarks and frames to defeat platform fingerprint matching.
+- **H.264 Software Lock**: forcing `libx264` encoding to prevent hardware encoder crashes.
+- **PTS Normalizer**: `setpts=N/FRAME_RATE/TB` inserted immediately after `decimate` so VFR output is monotonic before the `fps` filter consumes it.
+- **LUT**: 3D `.cube` colour lookup table applied through the `lut3d` filter.
+<!-- 0AI_CONTEXT:HYBRID:id=glossary:end -->
+
+<!-- 0AI_CONTEXT:AUTO:id=evidence-index:start -->
+## §9 MCP Evidence Index
+- [E-01] `get_architecture(aspects=overview)`: node/edge/language/package/entry-point inventory.
+- [E-02] `get_file_outline(lib/main.dart)`: entry point `main`, `VideoUniquifierApp`.
+- [E-03] `get_graph_schema`: 14 node labels, 19 edge types.
+- [E-04] `index_repository(mode=moderate)`: 3364 nodes / 8130 edges.
+- [E-05] `index_status(diagnostics=summary)`: indexed_at 2026-12-10T01:32:04Z, 5 parse-partial files (native glue only).
+- [E-06] `search_graph(label=Class, max_degree=0)`: zero-degree classes → dead-code candidates.
+- [E-07] `search_graph(label=Function, max_degree=0)`: zero-degree functions (build scripts only).
+- [E-08] `search_graph(name_pattern=FfmpegService)`: service location anchor.
+<!-- 0AI_CONTEXT:AUTO:id=evidence-index:end -->

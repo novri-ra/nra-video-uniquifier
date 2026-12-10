@@ -1,18 +1,18 @@
-# Session Reports Policy
+---
+generator: prompt-pemetaan-v3.1
+schema_version: 3.1
+mode_created: MIGRATE-LEGACY
+mode_last_update: UPDATE
+generated_at: 2026-12-10T01:36:00Z
+evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
+parent_report: 164-update-evidence-refresh.md
+---
 
-## 1. Naming Convention
-- All session reports must follow the format: `NN-[task-slug].md`
-- `NN` is a zero-padded, strictly sequential integer: `01-`, `02-`, `21-`, etc.
-- No dates or timestamps in report filenames (timestamps belong inside the report header).
-- Never rename existing past reports, to preserve historical citations and git history.
+# Reports Directory
 
-## 2. Archival Policy
-- Reports correspond to the current development cycle.
-- Upon major releases or version tags (e.g. `archive/v1.0/`), reports may be archived into version subfolders if necessary, while preserving sequential numbering.
-
-## 3. Mandatory MCP Evidence Appendix
-Every session report MUST end with an `MCP Evidence` appendix with:
-- Exact MCP tool called (e.g. `codebase-memory-mcp:search_graph`)
-- Input arguments/filters used
-- Exact result count returned
-- Explicit verification: `verified` or `unverified`
+## Naming Convention
+- Format: `NN-slug.md` (zero-padded integer, no dates, e.g., `163-fix-ffmpeg-complex-graphs.md`).
+- Next free integer is tracked in `index.json` (`next_report_number`) and `INDEX.md`.
+- Each report must end with an "MCP Evidence" appendix.
+- Archive completed reports into version subfolders under `reports/archive/`.
+- Reports over 800 lines split into `NN-slug.md` + `NN-slug-part2.md`, cross-referencing each other.
