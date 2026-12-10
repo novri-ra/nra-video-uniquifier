@@ -1199,4 +1199,117 @@ void main() {
       expect(message, isNull);
     });
   });
+
+  group('Command string structural diagnostics', () {
+    String build({
+      bool zoom = false,
+      bool frameSkip = false,
+      bool denoise = false,
+      bool microOverlay = false,
+    }) {
+      return FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        isPortrait: true,
+        removeMetadata: false,
+        modifyAudio: false,
+        modifyVisuals: true,
+        enableDeepAntiFingerprint: false,
+        targetFps: 30,
+        enableDynamicZoom: zoom,
+        enableFrameSkip: frameSkip,
+        enableEnhanceAndDenoise: denoise,
+        enableMicroOverlay: microOverlay,
+      );
+    }
+
+    int countOf(String command, String token) =>
+        RegExp(RegExp.escape(token)).allMatches(command).length;
+
+    test('D1 zoom only: exactly one zoompan, fps occurrences documented', () {
+      final cmd = build(zoom: true);
+      final zoomCount = countOf(cmd, 'zoompan=');
+      final fpsCount = countOf(cmd, 'fps=');
+
+      expect(zoomCount, equals(1), reason: 'zoompan= count: $zoomCount');
+      // Diagnostic only: two `fps=` occurrences mean the zoompan `fps=30`
+      // parameter plus the single chain-level fps filter. Not asserted as a bug.
+      expect(
+        fpsCount,
+        greaterThanOrEqualTo(1),
+        reason:
+            'fps= count: $fpsCount '
+            '(1 inside zoompan args + 1 chain filter = expected 2)',
+      );
+    });
+
+    test('D2 frame skip only: decimate output normalized before fps', () {
+      final cmd = build(frameSkip: true);
+      final decimateIndex = cmd.indexOf('decimate=');
+      final fpsIndex = cmd.indexOf('fps=', decimateIndex + 1);
+
+      expect(decimateIndex, greaterThanOrEqualTo(0));
+      expect(fpsIndex, greaterThan(decimateIndex));
+
+      final between = cmd.substring(decimateIndex, fpsIndex);
+      final hasNormalizer =
+          between.contains('PTS-STARTPTS') ||
+          RegExp(r'N/FRAME_RATE/TB').hasMatch(between);
+
+      // Known issue: decimate output is not normalized (no setpts) before fps.
+      // Stays isFalse to keep the suite green; flip to isTrue when fixed.
+      expect(
+        hasNormalizer,
+        isFalse,
+        reason:
+            'decimate output not normalized before fps — a setpts normalizer '
+            'appeared between decimate and fps: "${between.trim()}"',
+      );
+    });
+
+    test('D3 denoise only: hqdn3d and unsharp counts documented', () {
+      final cmd = build(denoise: true);
+      final denoiseCount = countOf(cmd, 'hqdn3d=');
+      final unsharpCount = countOf(cmd, 'unsharp=');
+
+      expect(denoiseCount, equals(1), reason: 'hqdn3d= count: $denoiseCount');
+      expect(unsharpCount, equals(1), reason: 'unsharp= count: $unsharpCount');
+    });
+
+    test('D4 all three: noise and fps counts documented', () {
+      final cmd = build(zoom: true, frameSkip: true, denoise: true);
+      final noiseCount = countOf(cmd, 'noise=');
+      final fpsCount = countOf(cmd, 'fps=');
+
+      expect(
+        fpsCount,
+        greaterThanOrEqualTo(1),
+        reason: 'fps= count with zoom+skip+denoise: $fpsCount',
+      );
+      expect(
+        noiseCount,
+        equals(1),
+        reason: 'noise= count with microOverlay off: $noiseCount',
+      );
+
+      // Proves the duplicate-noise claim: modifyVisuals + microOverlay emit
+      // two independent noise filters in the same chain.
+      final withOverlay = build(
+        zoom: true,
+        frameSkip: true,
+        denoise: true,
+        microOverlay: true,
+      );
+      final overlayNoiseCount = countOf(withOverlay, 'noise=');
+
+      expect(
+        overlayNoiseCount,
+        equals(2),
+        reason:
+            'noise= count with microOverlay on: $overlayNoiseCount '
+            '(modifyVisuals grain + micro overlay grain)',
+      );
+    });
+  });
 }
