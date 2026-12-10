@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.1] - 2026-12-10
+
+### Fixed
+- Filter chain: normalize PTS after decimate before fps (fixes decimate
+  VFR causing fps filter to drop frames or fail)
+- Filter chain: collapse duplicate noise filter emission when
+  modifyVisuals and enableMicroOverlay are both enabled
+- Filter chain: apply LUT after effect stages in complex graphs, not
+  before (previously LUT was applied to base chain, not final output)
+- Filter chain: restore drawbox anti-fingerprint watermark in blurred
+  canvas chain (was only present in the linear chain)
+
+### Changed
+- Removed all resolution-based render guards: every feature now runs at
+  every resolution without advisory blocking
+- Added resolution-matrix regression tests locking in guard removal
+
 ## [1.1.0+6] - 2026-11-15
 
 ### Added
