@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/providers/uniquifier_provider.dart';
 import '../../../../core/services/settings_service.dart';
@@ -723,7 +724,7 @@ class ModifiersCard extends StatelessWidget {
   }
 }
 
-class _LutSelectorRow extends StatelessWidget {
+class _LutSelectorRow extends StatefulWidget {
   final String selectedLut;
   final ValueChanged<String> onChanged;
   final UniquifierProvider provider;
@@ -735,6 +736,49 @@ class _LutSelectorRow extends StatelessWidget {
   });
 
   @override
+  State<_LutSelectorRow> createState() => _LutSelectorRowState();
+}
+
+class _LutSelectorRowState extends State<_LutSelectorRow> {
+  late final Future<List<String>> _bundledLuts = _loadBundledLuts();
+
+  /// Discovers every bundled `.cube` under `assets/luts/` from the asset
+  /// manifest so newly dropped LUT files appear without code changes.
+  static Future<List<String>> _loadBundledLuts() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      return manifest
+          .listAssets()
+          .where(
+            (asset) =>
+                asset.startsWith('assets/luts/') &&
+                asset.toLowerCase().endsWith('.cube'),
+          )
+          .map(
+            (asset) =>
+                asset.substring('assets/luts/'.length, asset.length - 5),
+          )
+          .toList()
+        ..sort();
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  static String _displayName(String key) {
+    final spaced = key.replaceAll(RegExp(r'[_\-]+'), ' ').trim();
+    if (spaced.isEmpty) return key;
+    return spaced
+        .split(' ')
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleColor = isDark ? AppColors.onSurface : AppColors.lightOnSurface;
@@ -743,199 +787,190 @@ class _LutSelectorRow extends StatelessWidget {
         : AppColors.lightOnSurfaceVariant;
     final iconColor = isDark ? AppColors.mintSage : AppColors.forestDeep;
 
-    final basePresets = [
-      ('', 'None'),
-      ('cinematic_warm', 'Cinematic Warm'),
-      ('moody_teal', 'Moody Teal'),
-      ('vintage_film', 'Vintage Film'),
-      ('high_contrast_bw', 'High Contrast B&W'),
-    ];
+    return FutureBuilder<List<String>>(
+      future: _bundledLuts,
+      builder: (context, snapshot) {
+        final bundled = snapshot.data ?? const <String>[];
+        final selected = widget.selectedLut;
+        final isCustomSelection =
+            selected.isNotEmpty && !bundled.contains(selected);
+        final options = <String>['', ...bundled];
+        if (isCustomSelection && !options.contains(selected)) {
+          options.add(selected);
+        }
+        final selectedValue = options.contains(selected) ? selected : '';
 
-    String? customLabel;
-    if (selectedLut.isNotEmpty &&
-        (selectedLut.endsWith('.cube') || selectedLut.startsWith('/'))) {
-      if (!basePresets.any((p) => p.$1 == selectedLut)) {
-        final fileName = selectedLut
-            .split(Platform.pathSeparator)
-            .last
-            .replaceAll('.cube', '');
-        customLabel = fileName.length > 15
-            ? '${fileName.substring(0, 12)}...'
-            : fileName;
-      }
-    }
+        String labelFor(String key) {
+          if (key.isEmpty) return 'None';
+          if (key == selected && isCustomSelection) {
+            return 'Custom: ${key.split(Platform.pathSeparator).last}';
+          }
+          return _displayName(key);
+        }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.color_lens_outlined, color: iconColor, size: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Color Grading LUT',
-                      style: TextStyle(
-                        color: titleColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+              Row(
+                children: [
+                  Icon(Icons.color_lens_outlined, color: iconColor, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Color Grading LUT',
+                          style: TextStyle(
+                            color: titleColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '3D LUT color filter preset (.cube)',
+                          style: TextStyle(color: subColor, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              InputDecorator(
+                decoration: const InputDecoration(
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  border: OutlineInputBorder(),
+                ),
+                child: snapshot.connectionState == ConnectionState.waiting
+                    ? const SizedBox(
+                        height: 24,
+                        child: Center(
+                          child: SizedBox(
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    : DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedValue,
+                          isExpanded: true,
+                          isDense: true,
+                          menuMaxHeight: 320,
+                          style: TextStyle(color: titleColor, fontSize: 13),
+                          items: options
+                              .map(
+                                (key) => DropdownMenuItem<String>(
+                                  value: key,
+                                  child: Text(
+                                    labelFor(key),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) =>
+                              widget.onChanged(value ?? ''),
+                        ),
                       ),
+              ),
+              const SizedBox(height: 10),
+              Semantics(
+                button: true,
+                label: 'Impor file LUT kustom',
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 48,
+                    minWidth: 48,
+                  ),
+                  child: Center(
+                    child: ActionChip(
+                      avatar: const Icon(Icons.upload_file, size: 16),
+                      label: const Text(
+                        '+ Import Custom LUT...',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                      onPressed: () => _importCustomLut(context),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '3D LUT color filter preset (.cube)',
-                      style: TextStyle(color: subColor, fontSize: 11),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ...basePresets.map((preset) {
-                  final key = preset.$1;
-                  final label = preset.$2;
-                  final isSelected = selectedLut == key;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _PresetChip(
-                      label: label,
-                      isSelected: isSelected,
-                      onTap: () => onChanged(key),
-                    ),
-                  );
-                }),
-                if (customLabel != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _PresetChip(
-                      label: 'Custom: $customLabel',
-                      isSelected: true,
-                      onTap: () {},
-                    ),
-                  ),
-                ],
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: Semantics(
-                    button: true,
-                    label: 'Impor file LUT kustom',
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: 48,
-                        minWidth: 48,
-                      ),
-                      child: Center(
-                        child: ActionChip(
-                          label: const Text(
-                            '+ Import Custom LUT...',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                          onPressed: () async {
-                            try {
-                              final result = await FilePicker.platform
-                                  .pickFiles(
-                                    type: FileType.custom,
-                                    allowedExtensions: ['cube'],
-                                  );
-                              if (!context.mounted) return;
-                              if (result == null ||
-                                  result.files.single.path == null) {
-                                return;
-                              }
-                              final absPath = result.files.single.path!;
-                              // Validasi ukuran file maksimal 5MB
-                              final fileSize = await File(absPath).length();
-                              if (fileSize > 5 * 1024 * 1024) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'File terlalu besar (maksimal 5MB). Ukuran: ${(fileSize / 1024 / 1024).toStringAsFixed(1)}MB',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              // Validasi header LUT (.cube) - baca 100 byte pertama
-                              final allBytes = await File(
-                                absPath,
-                              ).readAsBytes();
-                              final header = String.fromCharCodes(
-                                allBytes.sublist(0, 100),
-                              );
-                              if (!header.contains('LUT_3D_SIZE') &&
-                                  !header.contains('TITLE')) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'File LUT tidak valid. Header .cube tidak ditemukan (harus berisi LUT_3D_SIZE atau TITLE).',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              final docsDir =
-                                  await getApplicationDocumentsDirectory();
-                              final customDir = Directory(
-                                '${docsDir.path}/custom_luts',
-                              );
-                              if (!await customDir.exists()) {
-                                await customDir.create(recursive: true);
-                              }
-                              final fileName = absPath
-                                  .split(Platform.pathSeparator)
-                                  .last;
-                              final savedFile = await File(
-                                absPath,
-                              ).copy('${customDir.path}/$fileName');
-                              provider.lutName = savedFile.path;
-                              provider.requestFilteredPreviewDebounced(
-                                immediate: true,
-                              );
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'LUT kustom berhasil diimport!',
-                                  ),
-                                ),
-                              );
-                            } catch (e) {
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Gagal mengimpor LUT: ${e.toString()}',
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+        );
+      },
+    );
+  }
+
+  Future<void> _importCustomLut(BuildContext context) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['cube'],
+      );
+      if (!context.mounted) return;
+      if (result == null || result.files.single.path == null) {
+        return;
+      }
+      final absPath = result.files.single.path!;
+      // Validasi ukuran file maksimal 5MB
+      final fileSize = await File(absPath).length();
+      if (fileSize > 5 * 1024 * 1024) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'File terlalu besar (maksimal 5MB). Ukuran: ${(fileSize / 1024 / 1024).toStringAsFixed(1)}MB',
             ),
           ),
-        ],
-      ),
-    );
+        );
+        return;
+      }
+      // Validasi header LUT (.cube) - baca 100 byte pertama
+      final allBytes = await File(absPath).readAsBytes();
+      final header = String.fromCharCodes(allBytes.sublist(0, 100));
+      if (!header.contains('LUT_3D_SIZE') && !header.contains('TITLE')) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'File LUT tidak valid. Header .cube tidak ditemukan (harus berisi LUT_3D_SIZE atau TITLE).',
+            ),
+          ),
+        );
+        return;
+      }
+      final docsDir = await getApplicationDocumentsDirectory();
+      final customDir = Directory('${docsDir.path}/custom_luts');
+      if (!await customDir.exists()) {
+        await customDir.create(recursive: true);
+      }
+      final fileName = absPath.split(Platform.pathSeparator).last;
+      final savedFile = await File(absPath).copy('${customDir.path}/$fileName');
+      widget.provider.lutName = savedFile.path;
+      widget.provider.requestFilteredPreviewDebounced(immediate: true);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('LUT kustom berhasil diimport!')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengimpor LUT: ${e.toString()}')),
+      );
+    }
   }
 }
