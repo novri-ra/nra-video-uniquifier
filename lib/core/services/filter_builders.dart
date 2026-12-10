@@ -83,8 +83,8 @@ class FilterBuilders {
         'colorchannelmixer=rr=0.994:rg=0.003:rb=0.003:gg=0.995:gr=0.003:gb=0.002:bb=0.994:br=0.003:bg=0.003',
       if (enableChromaShift) 'curves=${vars.curves}',
       if (modifyVisuals) 'eq=gamma=1.015:contrast=1.02:saturation=$satStr',
-      if (modifyVisuals) 'noise=alls=${vars.noiseStrength}:allf=t+u',
-      if (enableMicroOverlay) 'noise=alls=5:allf=t+u',
+      if (modifyVisuals || enableMicroOverlay)
+        'noise=alls=${_resolveNoiseStrength(modifyVisuals, enableMicroOverlay, vars.noiseStrength)}:allf=t+u',
       if (allowFrameSkip) 'decimate=cycle=25',
       if (allowFrameSkip) 'setpts=N/FRAME_RATE/TB',
       if (upscale)
@@ -252,8 +252,8 @@ class FilterBuilders {
         'colorchannelmixer=rr=0.994:rg=0.003:rb=0.003:gg=0.995:gr=0.003:gb=0.002:bb=0.994:br=0.003:bg=0.003',
       if (enableChromaShift) 'curves=${vars.curves}',
       if (modifyVisuals) 'eq=gamma=1.015:contrast=1.02:saturation=$satStr',
-      if (modifyVisuals) 'noise=alls=${vars.noiseStrength}:allf=t+u',
-      if (enableMicroOverlay) 'noise=alls=5:allf=t+u',
+      if (modifyVisuals || enableMicroOverlay)
+        'noise=alls=${_resolveNoiseStrength(modifyVisuals, enableMicroOverlay, vars.noiseStrength)}:allf=t+u',
       if (allowFrameSkip) 'decimate=cycle=25',
       if (allowFrameSkip) 'setpts=N/FRAME_RATE/TB',
       if (upscale)
@@ -275,6 +275,23 @@ class FilterBuilders {
       'drawbox=x=iw-20:y=ih-20:w=10:h=10:color=white@0.05:t=fill',
       'format=yuv420p',
     ];
+  }
+
+  /// Picks a single noise strength for the combined grain stage.
+  ///
+  /// Emitting two `noise` filters (visuals grain + micro overlay grain)
+  /// doubles the intermediate buffer and produces dirtier texture than either
+  /// filter alone, so the stronger of the two wins.
+  static int _resolveNoiseStrength(
+    bool modifyVisuals,
+    bool enableMicroOverlay,
+    int baseStrength,
+  ) {
+    if (modifyVisuals && enableMicroOverlay) {
+      return baseStrength > 5 ? baseStrength : 5;
+    }
+    if (modifyVisuals) return baseStrength;
+    return 5;
   }
 
   static String _fallbackVideoFilter({

@@ -827,7 +827,16 @@ void main() {
         expect(cmd, contains("curves=r='0/0"));
         expect(cmd, contains(":g='0/0"));
         expect(cmd, contains(":b='0/0"));
-        expect(cmd, contains('noise=alls=5:allf=t+u'));
+        // microOverlay grain is merged into the modifyVisuals noise filter
+        // (Phase 2.B3), so one filter at max(strength, 5) is expected.
+        final noiseMatches = RegExp(
+          r'noise=alls=([0-9]+):allf=t\+u',
+        ).allMatches(cmd).toList();
+        expect(noiseMatches.length, equals(1));
+        expect(
+          int.parse(noiseMatches.single.group(1)!),
+          greaterThanOrEqualTo(5),
+        );
       },
     );
 
@@ -879,7 +888,12 @@ void main() {
       ); // pre-scale edge sharpness
       expect(cmd, contains("curves=r='0/0")); // 8. chromaShift
       expect(cmd, contains('noise=alls=')); // 9. modifyVisuals grain
-      expect(cmd, contains('noise=alls=5:allf=t+u')); // 10. microOverlay
+      // 10. microOverlay grain is merged into the single noise filter (Phase 2.B3).
+      expect(
+        RegExp(r'noise=alls=').allMatches(cmd).length,
+        equals(1),
+        reason: 'microOverlay grain must reuse the modifyVisuals noise filter',
+      );
       expect(cmd, contains('format=yuv420p')); // color parity
       expect(cmd, contains('-c:v libx265')); // videoCodec
       expect(cmd, contains('-tag:v hvc1')); // hvc1 tag
@@ -893,7 +907,7 @@ void main() {
       final idxCanvas = cmd.indexOf('overlay=');
       final idxZoom = cmd.indexOf('zoompan=');
       final idxCurves = cmd.indexOf('curves=');
-      final idxNoise = cmd.indexOf('noise=alls=5');
+      final idxNoise = cmd.indexOf('noise=alls=');
       final idxDecimate = cmd.indexOf('decimate=cycle=25');
       final idxFormat = cmd.indexOf('format=yuv420p');
 
@@ -1290,8 +1304,7 @@ void main() {
         reason: 'noise= count with microOverlay off: $noiseCount',
       );
 
-      // Proves the duplicate-noise claim: modifyVisuals + microOverlay emit
-      // two independent noise filters in the same chain.
+      // Collapsed in Phase 2.B3: modifyVisuals + microOverlay share one filter.
       final withOverlay = build(
         zoom: true,
         frameSkip: true,
@@ -1302,10 +1315,10 @@ void main() {
 
       expect(
         overlayNoiseCount,
-        equals(2),
+        equals(1),
         reason:
-            'noise= count with microOverlay on: $overlayNoiseCount '
-            '(modifyVisuals grain + micro overlay grain)',
+            'noise filters must be collapsed when modifyVisuals and '
+            'microOverlay are both on (count: $overlayNoiseCount)',
       );
     });
   });
