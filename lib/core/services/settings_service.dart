@@ -133,6 +133,7 @@ class SettingsService {
   static const String keyTargetFps = 'app_target_fps';
   static const String keyAppLocale = 'app_language_code';
   static const String keyLutName = 'app_lut_name';
+  static const String keyLutOpacity = 'app_lut_opacity';
   static const String keyAppTheme = 'app_theme_mode';
 
   static Future<bool> _getBool(String key, bool fallback) async =>
@@ -427,6 +428,16 @@ class SettingsService {
   static Future<void> setLutName(String? val) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(keyLutName, val ?? '');
+  }
+
+  static Future<double> getLutOpacity() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getDouble(keyLutOpacity) ?? 1.0).clamp(0.0, 1.0);
+  }
+
+  static Future<void> setLutOpacity(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(keyLutOpacity, val.clamp(0.0, 1.0));
   }
 
   static Future<String?> getCustomOutputPath() async {

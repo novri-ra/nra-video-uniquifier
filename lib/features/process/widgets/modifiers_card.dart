@@ -883,7 +883,46 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
                         ),
                       ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'LUT Intensity',
+                      style: TextStyle(
+                        color: titleColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${(widget.provider.lutOpacity * 100).round()}%',
+                    style: TextStyle(
+                      color: iconColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: widget.provider.lutOpacity,
+                min: 0.0,
+                max: 1.0,
+                divisions: 20,
+                label: '${(widget.provider.lutOpacity * 100).round()}%',
+                onChanged: selected.isEmpty
+                    ? null
+                    : widget.provider.setLutOpacity,
+                onChangeEnd: selected.isEmpty
+                    ? null
+                    : (_) => widget.provider.requestFilteredPreviewDebounced(
+                        immediate: true,
+                      ),
+              ),
+              const SizedBox(height: 2),
               Semantics(
                 button: true,
                 label: 'Impor file LUT kustom',

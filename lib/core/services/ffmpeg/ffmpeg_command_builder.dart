@@ -47,6 +47,7 @@ class FfmpegCommandBuilder {
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) {
     final vars =
         variations ??
@@ -121,6 +122,7 @@ class FfmpegCommandBuilder {
       cropAnchor: cropAnchor,
       rotateAngle: rotateAngle,
       lutPath: lutPath,
+      lutOpacity: lutOpacity,
     );
 
     if (outputPath.toLowerCase().endsWith('.mp4')) {
@@ -200,6 +202,7 @@ class FfmpegCommandBuilder {
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) {
     final vars =
         variations ??
@@ -255,6 +258,7 @@ class FfmpegCommandBuilder {
       rotateAngle: rotateAngle,
       activeVisualEffects: activeVisualEffects,
       lutPath: lutPath,
+      lutOpacity: lutOpacity,
     );
 
     final audioGraph = FilterBuilders.buildAudioFilter(

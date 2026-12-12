@@ -306,6 +306,7 @@ class FilterBuilders {
     double? saturationLevel,
     double? sharpeningLevel,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) {
     final graph = buildVideoFilter(
       hasVisual: hasVisual,
@@ -329,7 +330,7 @@ class FilterBuilders {
       saturationLevel: saturationLevel,
       sharpeningLevel: sharpeningLevel,
     );
-    return _applyLut(graph, lutPath);
+    return _applyLut(graph, lutPath, lutOpacity: lutOpacity);
   }
 
   /// Builds video filtergraph chain as a raw graph string.
@@ -370,6 +371,7 @@ class FilterBuilders {
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) {
     // A LUT needs the filtergraph even when no other visual stage is active.
     if (!hasVisual && (lutPath == null || lutPath.isEmpty)) {
@@ -453,7 +455,7 @@ class FilterBuilders {
         graph = baseFilters.join(',');
       }
 
-      return _applyLut(graph, lutPath);
+      return _applyLut(graph, lutPath, lutOpacity: lutOpacity);
     } catch (e, st) {
       debugPrint('[FilterBuilders] fallback triggered: $e');
       debugPrintStack(stackTrace: st, maxFrames: 8);
@@ -472,6 +474,7 @@ class FilterBuilders {
         saturationLevel: saturationLevel,
         sharpeningLevel: sharpeningLevel,
         lutPath: lutPath,
+        lutOpacity: lutOpacity,
       );
     }
   }
@@ -507,9 +510,20 @@ class FilterBuilders {
   ///
   /// Backslashes are normalised to `/` because Android's FFmpeg build resolves
   /// `lut3d` through a POSIX path parser.
-  static String _applyLut(String graph, String? lutPath) {
+  static String _applyLut(
+    String graph,
+    String? lutPath, {
+    double lutOpacity = 1.0,
+  }) {
     if (lutPath == null || lutPath.isEmpty) return graph;
     final lutFilter = "lut3d='${lutPath.replaceAll('\\', '/')}'";
+    final opacity = lutOpacity.clamp(0.0, 1.0);
+    if (opacity >= 0.999) return _applyAbsoluteLut(graph, lutFilter);
+    return _applyBlendedLut(graph, lutFilter, opacity);
+  }
+
+  /// Full-strength LUT: injects `lut3d` before the pixel format conversion.
+  static String _applyAbsoluteLut(String graph, String lutFilter) {
     if (graph.endsWith('[vout]')) {
       final body = graph.substring(0, graph.length - '[vout]'.length);
       return '$body[vout_prelut];'
@@ -519,6 +533,43 @@ class FilterBuilders {
       return graph.replaceFirst('format=yuv420p', '$lutFilter,format=yuv420p');
     }
     return graph.isEmpty ? lutFilter : '$graph,$lutFilter';
+  }
+
+  /// Partial-strength LUT: grades a copy of the stream, then blends it back
+  /// over the untouched base at [opacity] so the original colours survive.
+  static String _applyBlendedLut(
+    String graph,
+    String lutFilter,
+    double opacity,
+  ) {
+    final blend =
+        'blend=all_mode=normal:all_opacity=${opacity.toStringAsFixed(2)}';
+    // Complex graphs are contractually terminated by `[vout]`; re-label the
+    // tail so the graded copy can be recombined with `blend`.
+    if (graph.endsWith('[vout]')) {
+      final head = graph.substring(0, graph.length - '[vout]'.length);
+      return '$head[vlut_in];'
+          '[vlut_in]split=2[vlut_base][vlut_src];'
+          '[vlut_src]$lutFilter[vlut_out];'
+          '[vlut_base][vlut_out]$blend,format=yuv420p[vout]';
+    }
+    // Any other labelled graph would need pad surgery; keep it at full
+    // strength rather than emitting an invalid filtergraph.
+    if (graph.startsWith('[0:v]')) return _applyAbsoluteLut(graph, lutFilter);
+    final chain = _stripPixelFormatStage(graph);
+    final head = chain.isEmpty ? '' : '$chain,';
+    return '[0:v]$head'
+        'format=yuv420p,split=2[vlut_base][vlut_src];'
+        '[vlut_src]$lutFilter[vlut_out];'
+        '[vlut_base][vlut_out]$blend,format=yuv420p[vout]';
+  }
+
+  /// Removes the trailing pixel-format conversion so the blend stage can own
+  /// it (a blend needs both inputs in the same pixel format).
+  static String _stripPixelFormatStage(String graph) {
+    var chain = graph.replaceAll(RegExp(r',?format=yuv420p'), '');
+    chain = chain.replaceAll(RegExp(r'^[,\s]+|[,\s]+$'), '');
+    return chain;
   }
 
   /// Builds audio filtergraph chain as a raw graph string.
@@ -729,6 +780,7 @@ class FilterBuilders {
     Set<UnifiedVisualEffect>? activeEffects,
     double motionEchoDelay = 0.15,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) {
     final filters = <String>[];
 
@@ -769,7 +821,8 @@ class FilterBuilders {
       effectiveSet = {UnifiedVisualEffect.none};
     }
 
-    String finalize(String res) => _applyLut(res, lutPath);
+    String finalize(String res) =>
+        _applyLut(res, lutPath, lutOpacity: lutOpacity);
 
     final orderedEffects = orderEffectsByStage(effectiveSet);
 

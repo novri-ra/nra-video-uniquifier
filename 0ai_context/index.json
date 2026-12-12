@@ -1,5 +1,5 @@
 {
-  "next_report_number": 174,
+  "next_report_number": 175,
   "reports": [
     {
       "number": 103,
@@ -295,6 +295,11 @@
       "number": 173,
       "type": "release",
       "path": "reports/173-final-deployment-sync.md"
+    },
+    {
+      "number": 174,
+      "type": "audit",
+      "path": "reports/174-audit-navigation-and-lut-opacity.md"
     }
   ]
 }

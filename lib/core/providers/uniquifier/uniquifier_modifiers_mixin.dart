@@ -23,6 +23,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       _saturationLevel = 1.0,
       _rotateAngle = 0.0;
   String _cropAnchor = 'top', _activePreset = 'TikTok Fast', _lutName = '';
+  double _lutOpacity = 1.0;
   bool _thermalThrottle = false, _hardwareAcceleration = true;
   int _targetFps = 30, _currentTabIndex = 0;
   TargetResolution _targetResolution = TargetResolution.r1080p;
@@ -67,6 +68,20 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     notifyListeners();
   }
 
+  /// Strength of the selected 3D LUT, from `0.0` (bypass) to `1.0` (full).
+  double get lutOpacity => _lutOpacity;
+  void setLutOpacity(double val) {
+    final clamped = val.clamp(0.0, 1.0);
+    if (clamped == _lutOpacity) return;
+    _lutOpacity = clamped;
+    try {
+      SettingsService.setLutOpacity(clamped);
+    } catch (e) {
+      debugPrint('[UniquifierModifiersMixin] lutOpacity persist failed: $e');
+    }
+    notifyListeners();
+  }
+
   TargetResolution get targetResolution => _targetResolution;
   UpscaleEngine get upscaleEngine => _upscaleEngine;
   VideoCodec get videoCodec => _videoCodec;
@@ -103,6 +118,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     double rotateAngle = 0.0,
     required int targetFps,
     String lutName = '',
+    double lutOpacity = 1.0,
   }) {
     _targetResolution = targetResolution;
     _upscaleEngine = upscaleEngine;
@@ -130,6 +146,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     _rotateAngle = rotateAngle;
     _targetFps = targetFps;
     _lutName = lutName;
+    _lutOpacity = lutOpacity.clamp(0.0, 1.0);
   }
 
   void internalSetTargetResolution(TargetResolution resolution) {

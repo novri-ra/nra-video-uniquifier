@@ -173,6 +173,7 @@ class BatchQueueProvider extends ChangeNotifier {
       rotateAngle: config.rotateAngle,
       activeVisualEffects: config.activeVisualEffects,
       lutName: config.lutName,
+      lutOpacity: config.lutOpacity,
       onProgress: (p, speed, timeMs) =>
           _handleBatchProgress(i, p, speed, timeMs, current, config),
     );

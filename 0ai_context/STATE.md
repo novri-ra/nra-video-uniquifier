@@ -94,6 +94,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-12-12] Device validation passed on Realme 3 Pro. v1.1.1 is Production Ready (Report 171).
 - [2026-12-12] Fixed RenderFlex overflow in ModifiersCard for small screens; test suite now 238/238 (Report 172).
 - [2026-12-12] Synced branches, pushed to origin, rebuilt, and installed v1.1.1 on Realme 3 Pro (Report 173).
+- [2026-12-12] Audited navigation/settings (2 P1 tab-index bugs, inert toggles) and added LUT opacity slider with FFmpeg blend (Report 174). 238/238 tests, 0 analyze issues.
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

@@ -121,6 +121,7 @@ class UniquifierProvider extends ChangeNotifier
       final rotAngle = await SettingsService.getRotateAngle();
       final tgtFps = await SettingsService.getTargetFps();
       final lutName = await SettingsService.getLutName();
+      final lutOpacity = await SettingsService.getLutOpacity();
 
       internalSetModifiersFromSettings(
         targetResolution: targetRes,
@@ -149,6 +150,7 @@ class UniquifierProvider extends ChangeNotifier
         rotateAngle: rotAngle,
         targetFps: tgtFps,
         lutName: lutName ?? '',
+        lutOpacity: lutOpacity,
       );
 
       if (!_isDisposed) {
@@ -346,6 +348,7 @@ class UniquifierProvider extends ChangeNotifier
             activeEffects: _activeVisualEffects,
             motionEchoDelay: _motionEchoDelay,
             lutPath: resolvedLutPath,
+            lutOpacity: lutOpacity,
           );
 
       final resultPath = await FfmpegService.renderFilteredPreviewFrame(

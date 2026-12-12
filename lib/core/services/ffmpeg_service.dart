@@ -72,6 +72,7 @@ class FfmpegService {
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutPath,
+    double lutOpacity = 1.0,
   }) => FfmpegCommandBuilder.buildCommand(
     inputPath: inputPath,
     outputPath: outputPath,
@@ -109,6 +110,7 @@ class FfmpegService {
     rotateAngle: rotateAngle,
     activeVisualEffects: activeVisualEffects,
     lutPath: lutPath,
+    lutOpacity: lutOpacity,
   );
 
   /// Cancels any currently running FFmpeg operations.
@@ -347,6 +349,7 @@ class FfmpegService {
     double? rotateAngle,
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutName,
+    double lutOpacity = 1.0,
   }) async {
     if (!await StorageService.hasEnoughSpace()) {
       throw Exception(
@@ -401,6 +404,7 @@ class FfmpegService {
       rotateAngle: rotateAngle,
       activeVisualEffects: activeVisualEffects,
       lutPath: resolvedLutPath,
+      lutOpacity: lutOpacity,
     );
 
     _setupCallbacks(
