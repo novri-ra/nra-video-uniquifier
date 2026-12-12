@@ -210,6 +210,9 @@ class FfmpegCommandBuilder {
         (activeVisualEffects ?? const <UnifiedVisualEffect>{}).any(
           (effect) => effect != UnifiedVisualEffect.none,
         );
+    // A selected LUT is a visual stage on its own: without this, a LUT-only
+    // export falls through to `-c:v copy` and silently loses the grade.
+    final hasLut = lutPath != null && lutPath.isNotEmpty;
     final hasVisual =
         modifyVisuals ||
         shouldUpscale ||
@@ -219,7 +222,8 @@ class FfmpegCommandBuilder {
         enableMicroOverlay ||
         enableFrameSkip ||
         enableChromaShift ||
-        hasActiveEffects;
+        hasActiveEffects ||
+        hasLut;
     final hasAudioProcess = modifyAudio || muteOriginalAudio;
     final effectiveFps = targetFps ?? 30;
 

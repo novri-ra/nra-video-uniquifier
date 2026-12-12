@@ -1333,6 +1333,33 @@ void main() {
       );
     });
 
+    test('D5b LUT-only export never falls back to -c:v copy', () {
+      final cmd = FfmpegCommandBuilder.buildCommand(
+        inputPath: '/tmp/in.mp4',
+        outputPath: '/tmp/out.mp4',
+        targetResolution: TargetResolution.r1080p,
+        removeMetadata: false,
+        modifyAudio: false,
+        // The "Modify Visuals" toggle is off, yet a LUT is selected: the LUT
+        // must still force a filtergraph instead of a stream copy.
+        modifyVisuals: false,
+        enableDeepAntiFingerprint: false,
+        enableEnhanceAndDenoise: false,
+        lutPath: '/test.cube',
+      );
+
+      expect(
+        cmd,
+        contains('lut3d='),
+        reason: 'a selected LUT must reach -filter_complex on its own',
+      );
+      expect(
+        cmd,
+        isNot(contains('-c:v copy')),
+        reason: 'stream copy would silently drop the LUT',
+      );
+    });
+
     test('D6 drawbox in canvas chain', () {
       final cmd = FfmpegCommandBuilder.buildCommand(
         inputPath: '/tmp/in.mp4',

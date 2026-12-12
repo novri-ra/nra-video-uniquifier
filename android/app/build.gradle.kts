@@ -18,6 +18,12 @@ android {
         keystoreProperties.load(FileInputStream(keystorePropertiesFile))
     }
 
+    androidResources {
+        // Keep .cube LUTs stored, not deflated, so native lut3d reads stay
+        // cheap and never depend on a decompression warm-up.
+        noCompress += "cube"
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17

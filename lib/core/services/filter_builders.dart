@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/unified_effect_preset.dart';
 import '../utils/variation_generator.dart';
 import 'settings_service.dart';
@@ -303,8 +305,9 @@ class FilterBuilders {
     int targetFps = 30,
     double? saturationLevel,
     double? sharpeningLevel,
+    String? lutPath,
   }) {
-    return buildVideoFilter(
+    final graph = buildVideoFilter(
       hasVisual: hasVisual,
       hasAudio: hasAudio,
       modifyVisuals: modifyVisuals,
@@ -326,6 +329,7 @@ class FilterBuilders {
       saturationLevel: saturationLevel,
       sharpeningLevel: sharpeningLevel,
     );
+    return _applyLut(graph, lutPath);
   }
 
   /// Builds video filtergraph chain as a raw graph string.
@@ -367,7 +371,10 @@ class FilterBuilders {
     Set<UnifiedVisualEffect>? activeVisualEffects,
     String? lutPath,
   }) {
-    if (!hasVisual) return hasAudio ? 'copy' : '';
+    // A LUT needs the filtergraph even when no other visual stage is active.
+    if (!hasVisual && (lutPath == null || lutPath.isEmpty)) {
+      return hasAudio ? 'copy' : '';
+    }
     try {
       final vars =
           variations ??
@@ -447,7 +454,9 @@ class FilterBuilders {
       }
 
       return _applyLut(graph, lutPath);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('[FilterBuilders] fallback triggered: $e');
+      debugPrintStack(stackTrace: st, maxFrames: 8);
       return _fallbackVideoFilter(
         hasVisual: hasVisual,
         hasAudio: hasAudio,
@@ -462,6 +471,7 @@ class FilterBuilders {
         targetFps: targetFps,
         saturationLevel: saturationLevel,
         sharpeningLevel: sharpeningLevel,
+        lutPath: lutPath,
       );
     }
   }

@@ -27,7 +27,7 @@ class FfmpegFileHelper {
       return target.path;
     } catch (e) {
       debugPrint('[FfmpegFileHelper] resolveLutPath failed: ${e.runtimeType}');
-      return null;
+      throw Exception('Failed to resolve LUT: $e');
     }
   }
 
