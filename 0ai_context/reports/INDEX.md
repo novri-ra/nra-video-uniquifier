@@ -44,6 +44,8 @@ moved into the current phase folder once that phase closes.
 - **162** — Dynamic Theme Adaptation for ErrorScreen (`reports/162-fix-error-screen-theme.md`).
 - **163** — FFmpeg v7 Complex Filter Graphs, `fifo` Removal & Parameter Deduplication (`reports/163-fix-ffmpeg-complex-graphs.md`).
 - **164** — Context Re-map & Evidence Refresh (`reports/164-update-evidence-refresh.md`).
+- **169** — Forensic Audit: Effect/LUT Pipeline UI → FFmpeg (`reports/169-audit-effect-pipeline.md`).
+- **170** — Fix P0: LUT Pipeline (`hasVisual`, fallback pass-through, `noCompress`) (`reports/170-fix-p0-lut-pipeline.md`).
 
 See `0ai_context/findings.json` for the authoritative finding state and
 `0ai_context/index.json` for report→path mappings.

@@ -90,6 +90,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-12-10] Context re-map under schema 3.1 (Report 164): re-indexed with MCP (3364 nodes / 8130 edges, indexed_at 2026-12-10T01:32:04Z), corrected SEED §4/§6 to the real feature-first layout (`lib/core|features|shared|l10n`), refreshed dependency and evidence sections, flagged dead-code candidate `lib/features/microstock/screens/microstock_ai_screen.dart`, verified `.gitignore` needs no change, and corrected the MCP tool names in `SKILLS.md` (`file_outline`→`get_file_outline`, `search_symbols`→`search_graph`, `find_references`→`trace_path`/incoming edges, `get_dependency_graph`→`get_architecture`).
 - [2026-12-10] Release v1.1.1 (final sync): filter chain stabilized with PTS normalization after `decimate`, duplicate `noise` collapse, LUT applied after effect stages, and `drawbox` restored in the blurred-canvas chain; all resolution-based render guards removed and locked by a 1080p/2K/4K resolution matrix. 237/237 tests, 0 analyze issues, format clean; APK 233.4 MB; tag `v1.1.1` at `6fb1774`, merged to `main` and `development`.
 - [2026-12-10] Archived reports 143-163 into `0ai_context/reports/archive/phase8-v1.1.1/` (Report 166).
+- [2026-12-12] Fixed P0 LUT pipeline (hasVisual logic, fallback LUT, noCompress) and verified 32 .cube assets stored uncompressed (Report 170).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

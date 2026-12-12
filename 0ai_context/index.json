@@ -1,5 +1,5 @@
 {
-  "next_report_number": 168,
+  "next_report_number": 171,
   "reports": [
     {
       "number": 103,
@@ -270,6 +270,16 @@
       "number": 167,
       "type": "chore",
       "path": "reports/167-final-docs-commit.md"
+    },
+    {
+      "number": 169,
+      "type": "audit",
+      "path": "reports/169-audit-effect-pipeline.md"
+    },
+    {
+      "number": 170,
+      "type": "fix",
+      "path": "reports/170-fix-p0-lut-pipeline.md"
     }
   ]
 }

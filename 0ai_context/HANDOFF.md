@@ -20,6 +20,7 @@
 - Video engine: software encoding only (`-hwaccel none`); encoder policy is owned by `FilterBuilders.resolveVideoCodecArgs` (H.264 default `preset fast` / `crf 22` at 1080p, `preset faster` / `crf 17` at 2K/4K; H.265 opt-in with `-tag:v hvc1`). Hardware acceleration stays disabled.
 - Filtergraph: every processed stream is emitted through a single `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"`; `-vf` / `-af` are no longer used for rendering.
 - Filtergraph stability (v1.1.1): `setpts=N/FRAME_RATE/TB` follows `decimate` before `fps`; duplicate `noise` emission is collapsed; the LUT runs after all effect stages; and the `drawbox` watermark is emitted by both the linear and blurred-canvas chains. No resolution-based render guards remain.
+- Android build enforces `noCompress` for `.cube` assets to guarantee FFmpeg readability.
 
 ## 4. Current Environment & Health
 - Git status: clean on `main`; v1.1.1 tagged at `6fb1774` and merged from `stabilize-v1.1.1`. Baseline `baseline-pre-stabilize` tagged at `dd27dd4`.
