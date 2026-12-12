@@ -32,7 +32,7 @@ class BatchQueueTabScreen extends StatelessWidget {
         child: queue.items.isEmpty
             ? _EmptyBatchQueueView(
                 isDark: isDark,
-                onJumpToStudio: () => config.setTabIndex(2),
+                onJumpToStudio: () => config.setTabIndex(1),
               )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),

@@ -1,5 +1,5 @@
 {
-  "next_report_number": 175,
+  "next_report_number": 176,
   "reports": [
     {
       "number": 103,
@@ -300,6 +300,11 @@
       "number": 174,
       "type": "audit",
       "path": "reports/174-audit-navigation-and-lut-opacity.md"
+    },
+    {
+      "number": 175,
+      "type": "fix",
+      "path": "reports/175-fix-nav-bugs-and-render-hang.md"
     }
   ]
 }

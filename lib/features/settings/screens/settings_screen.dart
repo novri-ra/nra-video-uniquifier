@@ -32,7 +32,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   int _cacheSizeBytes = 0;
   bool _notificationSound = true;
-  bool _backgroundProcessing = true;
   String? _customOutputPath;
 
   @override
@@ -44,13 +43,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadSettings() async {
     final bytes = await SettingsService.getTempCacheSize();
     final sound = await SettingsService.getNotificationSound();
-    final bg = await SettingsService.getBackgroundProcessing();
     final customPath = await SettingsService.getCustomOutputPath();
     if (mounted) {
       setState(() {
         _cacheSizeBytes = bytes;
         _notificationSound = sound;
-        _backgroundProcessing = bg;
         _customOutputPath = (customPath != null && customPath.isNotEmpty)
             ? customPath
             : null;
@@ -119,11 +116,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _toggleSound(bool val) async {
     await SettingsService.setNotificationSound(val);
     if (mounted) setState(() => _notificationSound = val);
-  }
-
-  Future<void> _toggleBackground(bool val) async {
-    await SettingsService.setBackgroundProcessing(val);
-    if (mounted) setState(() => _backgroundProcessing = val);
   }
 
   @override
@@ -260,20 +252,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         subtitle: 'MediaCodec / OpenGL shader pipeline',
       ),
       const SizedBox(height: 8),
-      HardwareAccelerationCard(
-        enabled: provider.hardwareAcceleration,
-        onToggle: provider.toggleHardwareAcceleration,
-      ),
+      const HardwareAccelerationCard(),
       const SizedBox(height: 16),
       const _SettingsSectionHeader(
         title: 'BACKGROUND & ALERTS',
-        subtitle: 'Background processing & notification chime',
+        subtitle: 'Background rendering is not available yet',
+      ),
+      const SizedBox(height: 8),
+      _BackgroundProcessingNotice(
+        isDark: Theme.of(context).brightness == Brightness.dark,
       ),
       const SizedBox(height: 8),
       _AlertsSettingsCard(
-        backgroundProcessing: _backgroundProcessing,
         notificationSound: _notificationSound,
-        onToggleBackground: _toggleBackground,
         onToggleSound: _toggleSound,
       ),
       const SizedBox(height: 16),
@@ -338,13 +329,11 @@ class _SettingsSectionHeader extends StatelessWidget {
 }
 
 class _AlertsSettingsCard extends StatelessWidget {
-  final bool backgroundProcessing, notificationSound;
-  final ValueChanged<bool> onToggleBackground, onToggleSound;
+  final bool notificationSound;
+  final ValueChanged<bool> onToggleSound;
 
   const _AlertsSettingsCard({
-    required this.backgroundProcessing,
     required this.notificationSound,
-    required this.onToggleBackground,
     required this.onToggleSound,
   });
 
@@ -371,19 +360,6 @@ class _AlertsSettingsCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          SettingToggleRow(
-            icon: Icons.work_outline,
-            title: 'Background Processing',
-            subtitle: 'Keep rendering active when minimized',
-            value: backgroundProcessing,
-            onChanged: onToggleBackground,
-          ),
-          Divider(
-            height: 1,
-            color: isDark
-                ? AppColors.surfaceContainerHighest
-                : AppColors.lightOutlineVariant,
-          ),
           SettingToggleRow(
             icon: Icons.volume_up_outlined,
             title: 'Notification Sound',
@@ -700,6 +676,75 @@ class _CacheMaintenanceCard extends StatelessWidget {
             label: const Text(
               'Purge Cache',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Explains that background rendering is not implemented yet, without
+/// showing a toggle the user could flip to no effect (Report 175, SET-01).
+class _BackgroundProcessingNotice extends StatelessWidget {
+  final bool isDark;
+  const _BackgroundProcessingNotice({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    final titleColor = isDark ? AppColors.onSurface : AppColors.lightOnSurface;
+    final subColor = isDark
+        ? AppColors.onSurfaceVariant
+        : AppColors.lightOnSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.surfaceContainerLow : Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isDark
+              ? AppColors.surfaceContainerHighest
+              : AppColors.lightOutlineVariant,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.work_outline, size: 18, color: subColor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Background Processing',
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Coming soon - rendering runs only while the app is open',
+                  style: TextStyle(color: subColor, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              border: Border.all(color: subColor),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              'SOON',
+              style: TextStyle(
+                color: subColor,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

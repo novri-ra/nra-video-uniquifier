@@ -7,6 +7,22 @@ class MediaScannerService {
     'id.novrira.videouniquifier/media_scanner',
   );
 
+  /// Rejects a render that produced no data before it reaches MediaStore.
+  ///
+  /// A 0-byte file means FFmpeg was killed (usually OOM). Syncing it would
+  /// hang the export at 99% and leave an unplayable gallery entry, so callers
+  /// must fail fast instead.
+  static void ensureRenderable(String filePath) {
+    final file = File(filePath);
+    if (!file.existsSync() || file.lengthSync() == 0) {
+      throw Exception(
+        'Render failed: Output file is empty (OOM/Error). '
+        'Coba turunkan resolusi, kurangi efek visual, atau set LUT '
+        'Intensity ke 100% lalu render ulang.',
+      );
+    }
+  }
+
   /// Requests Android MediaScanner to index the file so it shows in Gallery immediately,
   /// or purge the entry from MediaStore if the file has been deleted.
   static Future<bool> scanFile(String filePath) async {

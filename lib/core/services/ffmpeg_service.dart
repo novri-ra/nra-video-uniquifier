@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/unified_effect_preset.dart';
 import '../utils/variation_generator.dart';
+import 'device_capability_service.dart';
 import 'ffmpeg/ffmpeg_command_builder.dart';
 import 'ffmpeg/ffmpeg_file_helper.dart';
 import 'ffmpeg/media_probe_helper.dart';
@@ -357,6 +358,18 @@ class FfmpegService {
       );
     }
 
+    final guardMessage = await _memoryGuardMessage(
+      targetResolution: targetResolution,
+      enableDynamicZoom: enableDynamicZoom,
+      enableBlurredCanvas: enableBlurredCanvas,
+      enableChromaShift: enableChromaShift,
+      activeVisualEffects: activeVisualEffects,
+      enableDeepAntiFingerprint: enableDeepAntiFingerprint,
+      enableEnhanceAndDenoise: enableEnhanceAndDenoise,
+      lutOpacity: lutOpacity,
+    );
+    if (guardMessage != null) throw Exception(guardMessage);
+
     final meta = await _resolveInputMeta(
       inputPath,
       isPortrait,
@@ -544,6 +557,54 @@ class FfmpegService {
     );
   }
 
+  /// Guards heavy filter chains against device RAM exhaustion.
+  ///
+  /// 1080p keeps its historical bypass for light chains, but a blended LUT or
+  /// a spatial-heavy chain (zoompan / boxblur / curves and other effects) is
+  /// scored against the device budget first. 2K/4K are always scored.
+  static Future<String?> _memoryGuardMessage({
+    required TargetResolution targetResolution,
+    required bool enableDynamicZoom,
+    required bool enableBlurredCanvas,
+    required bool enableChromaShift,
+    required Set<UnifiedVisualEffect>? activeVisualEffects,
+    required bool enableDeepAntiFingerprint,
+    required bool enableEnhanceAndDenoise,
+    required double lutOpacity,
+  }) async {
+    final effects = activeVisualEffects ?? const <UnifiedVisualEffect>{};
+    final effectCount = effects
+        .where((effect) => effect != UnifiedVisualEffect.none)
+        .length;
+    final isLutBlend = lutOpacity < 0.999;
+    final isHeavy =
+        enableDynamicZoom ||
+        enableBlurredCanvas ||
+        enableChromaShift ||
+        effectCount > 0 ||
+        isLutBlend;
+    if (targetResolution == TargetResolution.r1080p && !isHeavy) return null;
+
+    final specs = await DeviceCapabilityService.getSpecs();
+    final score =
+        DeviceCapabilityService.calculateComplexityScore(
+          res: targetResolution,
+          activeEffectsCount: effectCount,
+          enableBlurredCanvas: enableBlurredCanvas,
+          enableDeepAntiFingerprint: enableDeepAntiFingerprint,
+          enableEnhanceAndDenoise: enableEnhanceAndDenoise,
+        ) +
+        (enableDynamicZoom ? 15 : 0) +
+        (enableChromaShift ? 10 : 0) +
+        (isLutBlend ? 10 : 0);
+    final limit = specs.maxComplexityScore;
+    if (score <= limit) return null;
+    return 'RAM perangkat tidak cukup untuk rantai filter ini '
+        '(skor $score, batas $limit). '
+        'Kurangi efek visual, matikan Dynamic Zoom / Blurred Canvas, '
+        'atau set LUT Intensity ke 100%, lalu coba lagi.';
+  }
+
   static String _stageDescription(int percent) {
     if (percent < 15) return 'Initializing & base filters...';
     if (percent < 40) return 'Visual transforms & anti-fingerprint...';
@@ -622,6 +683,7 @@ class FfmpegService {
             sourcePath: effectiveInput,
           ),
         );
+    MediaScannerService.ensureRenderable(exportedPath);
     await MediaScannerService.scanFile(exportedPath);
     if (exportedPath != stagedOutputPath) {
       FfmpegFileHelper.deletePartialFile(
@@ -823,7 +885,12 @@ class FfmpegService {
       }
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
-      if (ReturnCode.isSuccess(returnCode)) return outputPath;
+      if (ReturnCode.isSuccess(returnCode)) {
+        // A success exit code with 0 bytes means the encoder died silently
+        // (OOM killer). Fail here instead of hanging at 99% in MediaStore.
+        MediaScannerService.ensureRenderable(outputPath);
+        return outputPath;
+      }
       FfmpegFileHelper.deletePartialFile(outputPath, sourcePath: sourcePath);
       if (ReturnCode.isCancel(returnCode)) {
         throw Exception('FFmpeg execution was canceled');

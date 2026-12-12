@@ -21,7 +21,7 @@ class DashboardScreen extends StatelessWidget {
   }
 
   void _openStudioTab(BuildContext context) {
-    context.read<UniquifierProvider>().setTabIndex(2);
+    context.read<UniquifierProvider>().setTabIndex(1);
   }
 
   @override

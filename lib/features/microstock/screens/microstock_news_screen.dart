@@ -167,6 +167,7 @@ class _MicrostockNewsScreenState extends State<MicrostockNewsScreen> {
     return Scaffold(
       appBar: TopAppBar(
         title: 'MICROSTOCK INTEL & NEWS',
+        showBackButton: true,
         onSettingsTap: () => _openSettings(context),
       ),
       body: RefreshIndicator(

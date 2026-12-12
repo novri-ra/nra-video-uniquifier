@@ -82,7 +82,7 @@ class _BentoMetricGridState extends State<BentoMetricGrid> {
         codec: provider.videoCodec.key == 'h265' ? 'H.265' : 'H.264',
         hardwareAcc: provider.hardwareAcceleration,
         isDark: isDark,
-        onTap: () => context.read<UniquifierProvider>().setTabIndex(2),
+        onTap: () => context.read<UniquifierProvider>().setTabIndex(1),
       ),
       BentoCards.buildStorageCard(
         title: l10n?.storageBuffer ?? 'Storage Safe Buffer',
