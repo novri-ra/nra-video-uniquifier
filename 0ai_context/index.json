@@ -1,5 +1,5 @@
 {
-  "next_report_number": 176,
+  "next_report_number": 178,
   "reports": [
     {
       "number": 103,
@@ -305,6 +305,11 @@
       "number": 175,
       "type": "fix",
       "path": "reports/175-fix-nav-bugs-and-render-hang.md"
+    },
+    {
+      "number": 177,
+      "type": "feat",
+      "path": "reports/177-feat-lut-opacity-preview.md"
     }
   ]
 }

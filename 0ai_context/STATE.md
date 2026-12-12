@@ -96,6 +96,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-12-12] Synced branches, pushed to origin, rebuilt, and installed v1.1.1 on Realme 3 Pro (Report 173).
 - [2026-12-12] Audited navigation/settings (2 P1 tab-index bugs, inert toggles) and added LUT opacity slider with FFmpeg blend (Report 174). 238/238 tests, 0 analyze issues.
 - [2026-12-12] Fixed NAV-01..04, disabled inert settings toggles, and added 0-byte + OOM guards for the 99% export hang (Report 175). 238/238 tests, 0 analyze issues.
+- [2026-12-12] Added debounced real-time LUT opacity preview with an in-place preview strip under the slider (Report 177). 238/238 tests, 0 analyze issues.
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

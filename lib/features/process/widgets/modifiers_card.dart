@@ -755,8 +755,7 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
                 asset.toLowerCase().endsWith('.cube'),
           )
           .map(
-            (asset) =>
-                asset.substring('assets/luts/'.length, asset.length - 5),
+            (asset) => asset.substring('assets/luts/'.length, asset.length - 5),
           )
           .toList()
         ..sort();
@@ -878,8 +877,7 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
                                 ),
                               )
                               .toList(),
-                          onChanged: (value) =>
-                              widget.onChanged(value ?? ''),
+                          onChanged: (value) => widget.onChanged(value ?? ''),
                         ),
                       ),
               ),
@@ -915,13 +913,20 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
                 label: '${(widget.provider.lutOpacity * 100).round()}%',
                 onChanged: selected.isEmpty
                     ? null
-                    : widget.provider.setLutOpacity,
+                    : (value) {
+                        widget.provider.setLutOpacity(value);
+                        // Debounced (300 ms) so a drag only renders one frame
+                        // after the user pauses, never once per tick.
+                        widget.provider.requestFilteredPreviewDebounced();
+                      },
                 onChangeEnd: selected.isEmpty
                     ? null
                     : (_) => widget.provider.requestFilteredPreviewDebounced(
                         immediate: true,
                       ),
               ),
+              if (selected.isNotEmpty)
+                _LutOpacityPreview(provider: widget.provider),
               const SizedBox(height: 2),
               Semantics(
                 button: true,
@@ -1011,5 +1016,49 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
         SnackBar(content: Text('Gagal mengimpor LUT: ${e.toString()}')),
       );
     }
+  }
+}
+
+/// Live single-frame preview shown under the LUT Intensity slider.
+///
+/// The provider renders the frame through [FilterBuilders] using the current
+/// LUT opacity; binding it here makes the intensity change visible in place
+/// instead of only inside other parameter cards (Report 177).
+class _LutOpacityPreview extends StatelessWidget {
+  final UniquifierProvider provider;
+  const _LutOpacityPreview({required this.provider});
+
+  @override
+  Widget build(BuildContext context) {
+    final path = provider.renderedPreviewFramePath;
+    if (path == null || !File(path).existsSync()) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 2),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Image.file(
+              File(path),
+              key: ValueKey<String>(path),
+              height: 96,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+            if (provider.isPreviewRendering)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
