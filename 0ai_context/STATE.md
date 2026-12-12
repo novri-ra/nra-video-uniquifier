@@ -92,6 +92,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-12-10] Archived reports 143-163 into `0ai_context/reports/archive/phase8-v1.1.1/` (Report 166).
 - [2026-12-12] Fixed P0 LUT pipeline (hasVisual logic, fallback LUT, noCompress) and verified 32 .cube assets stored uncompressed (Report 170).
 - [2026-12-12] Device validation passed on Realme 3 Pro. v1.1.1 is Production Ready (Report 171).
+- [2026-12-12] Fixed RenderFlex overflow in ModifiersCard for small screens; test suite now 238/238 (Report 172).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

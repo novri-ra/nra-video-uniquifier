@@ -143,6 +143,10 @@ void main() {
     testWidgets(
       'ModifiersCard displays dynamic title and subtitle for resolution state',
       (tester) async {
+        tester.view.physicalSize = const Size(320, 480);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
         final testProvider = UniquifierProvider();
 
         await tester.pumpWidget(
@@ -150,9 +154,14 @@ void main() {
             value: testProvider,
             child: MaterialApp(
               home: Scaffold(
-                body: ModifiersCard(
-                  provider: testProvider,
-                  onOpenAdvanced: () {},
+                // Production mounts this card inside a scrollable
+                // (`process_screen.dart:125`); mirror that here so the card's
+                // natural height never becomes a RenderFlex overflow.
+                body: SingleChildScrollView(
+                  child: ModifiersCard(
+                    provider: testProvider,
+                    onOpenAdvanced: () {},
+                  ),
                 ),
               ),
             ),
