@@ -1,5 +1,5 @@
 {
-  "next_report_number": 173,
+  "next_report_number": 174,
   "reports": [
     {
       "number": 103,
@@ -290,6 +290,11 @@
       "number": 172,
       "type": "fix",
       "path": "reports/172-fix-widget-test-overflow.md"
+    },
+    {
+      "number": 173,
+      "type": "release",
+      "path": "reports/173-final-deployment-sync.md"
     }
   ]
 }
