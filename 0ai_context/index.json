@@ -1,5 +1,5 @@
 {
-  "next_report_number": 171,
+  "next_report_number": 172,
   "reports": [
     {
       "number": 103,
@@ -280,6 +280,11 @@
       "number": 170,
       "type": "fix",
       "path": "reports/170-fix-p0-lut-pipeline.md"
+    },
+    {
+      "number": 171,
+      "type": "release",
+      "path": "reports/171-final-device-validation.md"
     }
   ]
 }

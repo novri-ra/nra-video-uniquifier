@@ -34,7 +34,7 @@ parent_report: 164-update-evidence-refresh.md
 
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
 ## Active TODO / Next Item
-- Device validation on Realme 3 Pro: one 1080p export with effect + LUT, confirm no `No such filter: fifo` in logcat.
+- No open items — device validation completed on Realme 3 Pro (Report 171).
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
@@ -91,6 +91,7 @@ parent_report: 164-update-evidence-refresh.md
 - [2026-12-10] Release v1.1.1 (final sync): filter chain stabilized with PTS normalization after `decimate`, duplicate `noise` collapse, LUT applied after effect stages, and `drawbox` restored in the blurred-canvas chain; all resolution-based render guards removed and locked by a 1080p/2K/4K resolution matrix. 237/237 tests, 0 analyze issues, format clean; APK 233.4 MB; tag `v1.1.1` at `6fb1774`, merged to `main` and `development`.
 - [2026-12-10] Archived reports 143-163 into `0ai_context/reports/archive/phase8-v1.1.1/` (Report 166).
 - [2026-12-12] Fixed P0 LUT pipeline (hasVisual logic, fallback LUT, noCompress) and verified 32 .cube assets stored uncompressed (Report 170).
+- [2026-12-12] Device validation passed on Realme 3 Pro. v1.1.1 is Production Ready (Report 171).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

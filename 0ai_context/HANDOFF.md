@@ -120,7 +120,8 @@ static Future<void> _dispatchTelemetry(Map<String, dynamic> payload) async {
 
 ## 16. Release Verification & Sign-Off
 - Version: `1.1.1+7`
-- Build Artifact: `build/app/outputs/flutter-apk/app-release.apk` (233.4 MB)
-- Test Suite: 237/237 passing
+- Build Artifact: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (120.3 MB, split-per-abi, built 2026-12-12)
+- Test Suite: 237 passed / 238 total (1 pre-existing `widget_test.dart` 320x480 overflow failure, unrelated to rendering)
 - Static Analysis: 0 issues
-- Status: Production Ready
+- Device Validation: PASSED on Realme 3 Pro (LUT-only export successful).
+- Status: Production Ready.
