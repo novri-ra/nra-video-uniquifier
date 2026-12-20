@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:html/parser.dart' as html_parser;
+import '../../../core/utils/path_redactor.dart';
 
 /// Extracted article content from on-demand web scraping.
 class ExtractedArticleContent {
@@ -41,7 +42,9 @@ class ArticleReaderExtractor {
       if (html == null || html.isEmpty) return null;
       return _parseHtml(html);
     } catch (e) {
-      debugPrint('[ArticleReaderExtractor] extract failed: $e');
+      debugPrint(
+        '[ArticleReaderExtractor] extract failed: ${redactException(e)}',
+      );
       return null;
     }
   }
@@ -89,7 +92,9 @@ class ArticleReaderExtractor {
       final body = await response.transform(utf8.decoder).join();
       return body;
     } catch (e) {
-      debugPrint('[ArticleReaderExtractor] _fetchHtml failed: $e');
+      debugPrint(
+        '[ArticleReaderExtractor] _fetchHtml failed: ${redactException(e)}',
+      );
       return null;
     } finally {
       client.close(force: true);
@@ -211,7 +216,9 @@ class ArticleReaderExtractor {
       }
       return null;
     } catch (e) {
-      debugPrint('[ArticleReaderExtractor] _resolveGoogleNewsUrl failed: $e');
+      debugPrint(
+        '[ArticleReaderExtractor] _resolveGoogleNewsUrl failed: ${redactException(e)}',
+      );
       return null;
     } finally {
       client.close(force: true);

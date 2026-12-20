@@ -190,7 +190,7 @@
     "severity": "P2",
     "category": "privacy",
     "description": "Raw $e exception interpolation reintroduced in lib after reports 114-116 closed AUDIT-20261108-030: 93 raw $e code sites (12 debugPrint calls in lib/features plus 81 in lib/core/other), while redactFileSystemPaths has only one call site (error_screen.dart:202). Exception text can expose absolute filesystem paths in debug logs and error messages, contrary to HANDOFF §14.",
-    "status": "active",
-    "resolved_by": null
+    "status": "resolved",
+    "resolved_by": "report 181"
   }
 ]

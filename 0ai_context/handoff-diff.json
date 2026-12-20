@@ -28,14 +28,16 @@
     "REPORT-178": "Context mapping sync: index.json 63 entries (next_report_number 179), fixed archived path for 148, added AUDIT-20261212-039..042, refreshed frontmatter and INDEX.md active reports 164-178.",
     "REPORT-179": "Deep read-only audit + registry cleanup (committed with Report 180): moved 86-94, 96-97 to archive/legacy-pre-103 and 164-167, 169-173 to archive/phase9-post-v1.1.1; index.json 228 entries with unique numbers (legacy decimal aliases), next_report_number 180; INDEX/README/STATE/HANDOFF/SEED/CHANGELOG/handoff-diff synced; added active P2 privacy finding AUDIT-20261220-043 (93 raw $e code sites); initial stop on literal catch (_) verification gate (4 vs expected 0).",
     "REPORT-180": "Resolved the catch-gate discrepancy: gate corrected to empty-body catches catch\\s*\\([^)]*\\)\\s*\\{\\s*\\} in lib/ = 0 (matches Report 146 and resolved AUDIT-20261108-020); literal catch (_) = 4 documented non-empty fallbacks kept as inventory only, not a failure. Definition recorded in HANDOFF.md §14. Registered Report 180 (index.json 229 entries, next_report_number 181; reports/INDEX.md active 174-180), committed Reports 179-180 as chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180) on development (5 ahead of main, not pushed), clean tree; 238/238 tests, 0 analyze issues, format clean.",
-    "REPORT-180-COMMIT": "Committed Reports 179-180 on development (parent 4001eb5): Reports 179-180 sync chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180); clean tree; ahead_main 5; pushed no."
+    "REPORT-180-COMMIT": "Committed Reports 179-180 on development (parent 4001eb5): Reports 179-180 sync chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180); clean tree; ahead_main 5; pushed no.",
+    "REPORT-181": "Fixed AUDIT-20261220-043 (P2 privacy): added redactException(Object error) in lib/core/utils/path_redactor.dart built on redactFileSystemPaths; replaced 93 raw $e code sites across 24 files with ${redactException(e)}, wrapped 3 accompanying $stackTrace sites through the same helper, left the 2 comments and 68 safe ${e.runtimeType} lines untouched; added 4 tests in test/path_redactor_test.dart (12 in file, 242/242 suite); resolved finding 043 (24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (index 230 entries, next_report_number 182, reports/INDEX.md active 174-181); fixed README drift to 230 entries / next 182 / active 174-181; refreshed MCP graph to 4888 nodes / 11904 edges at 2026-12-20T11:52:51Z.",
+    "REPORT-181-COMMIT": "Committed Report 181 on development (parent f3970e8): fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043); clean tree; ahead_main 6; pushed no."
   },
   "health_change": {
     "analyze": "0 -> 0",
-    "test": "238/238 -> 238/238",
+    "test": "238/238 -> 242/242",
     "format": "No formatting issues",
-    "graph": "3364 nodes / 8130 edges (stale; indexed 2026-12-10T01:32:04Z, predates Reports 174-180)",
-    "findings": "0 active -> 1 active (AUDIT-20261220-043, P2 privacy); 22 resolved, 1 invalid",
-    "registry": "63 entries -> 229 entries; 164 unregistered -> 0; next_report_number 179 -> 181; silent-catch gate: empty-body catches = 0 (non-empty catch (_) inventory = 4, Report 146)"
+    "graph": "4888 nodes / 11904 edges (refreshed 2026-12-20T11:52:51Z, mode moderate)",
+    "findings": "1 active -> 0 active (AUDIT-20261220-043 resolved in report 181); 23 resolved, 1 invalid",
+    "registry": "229 entries -> 230 entries; next_report_number 181 -> 182; silent-catch gate: empty-body catches = 0 (non-empty catch (_) inventory = 4, Report 146); raw-$e gate: 93 -> 0 code sites"
   }
 }

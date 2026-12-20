@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nra_video_uniquifier/core/utils/path_redactor.dart';
 
@@ -56,6 +58,38 @@ void main() {
       expect(
         redactFileSystemPaths('<external storage>/...'),
         '<external storage>/...',
+      );
+    });
+  });
+
+  group('redactException', () {
+    test('redacts absolute paths in FileSystemException text', () {
+      const error = FileSystemException(
+        'Cannot open /storage/emulated/0/Movies/out.mp4',
+      );
+      final redacted = redactException(error);
+      expect(redacted, contains('Cannot open <external storage>/...'));
+      expect(redacted, isNot(contains('/storage/emulated/0')));
+    });
+
+    test('redacts Windows drive paths in exception text', () {
+      expect(
+        redactException(Exception(r'failed reading C:\Users\Admin\video.mp4')),
+        'Exception: failed reading <external storage>/...',
+      );
+    });
+
+    test('keeps plain FormatException text intact', () {
+      expect(
+        redactException(const FormatException('Unexpected character')),
+        'FormatException: Unexpected character',
+      );
+    });
+
+    test('keeps plain messages without paths intact', () {
+      expect(
+        redactException(Exception('network timeout')),
+        'Exception: network timeout',
       );
     });
   });

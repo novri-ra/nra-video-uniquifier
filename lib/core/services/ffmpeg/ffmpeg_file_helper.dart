@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import '../settings_service.dart';
+import '../../utils/path_redactor.dart';
 
 /// Helper responsible for FFmpeg file staging, target directory resolution, and export.
 class FfmpegFileHelper {
@@ -27,7 +28,7 @@ class FfmpegFileHelper {
       return target.path;
     } catch (e) {
       debugPrint('[FfmpegFileHelper] resolveLutPath failed: ${e.runtimeType}');
-      throw Exception('Failed to resolve LUT: $e');
+      throw Exception('Failed to resolve LUT: ${redactException(e)}');
     }
   }
 

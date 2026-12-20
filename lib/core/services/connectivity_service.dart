@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+import '../utils/path_redactor.dart';
 
 /// Lightweight real-time network connectivity monitor.
 /// Uses OS-level events instead of polling to save battery (0% idle drain).
@@ -26,7 +27,7 @@ class ConnectivityService {
     // 2. Dengarkan perubahan koneksi dari OS (Event-driven, bukan polling)
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
       _updateConnectionStatus,
-      onError: (e) => debugPrint('[Connectivity] Error: $e'),
+      onError: (e) => debugPrint('[Connectivity] Error: ${redactException(e)}'),
     );
   }
 
@@ -35,7 +36,9 @@ class ConnectivityService {
       final result = await _connectivity.checkConnectivity();
       _updateConnectionStatus(result);
     } catch (e) {
-      debugPrint('[ConnectivityService] check initial connectivity failed: $e');
+      debugPrint(
+        '[ConnectivityService] check initial connectivity failed: ${redactException(e)}',
+      );
       isOnline.value = false;
     }
   }

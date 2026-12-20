@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
+import '../utils/path_redactor.dart';
 
 /// Provider for dynamic application language switching and persistence.
 class LocaleProvider extends ChangeNotifier {
@@ -20,7 +21,9 @@ class LocaleProvider extends ChangeNotifier {
         notifyListeners();
       }
     } catch (e, stackTrace) {
-      debugPrint('[LocaleProvider] Failed to load locale: $e\n$stackTrace');
+      debugPrint(
+        '[LocaleProvider] Failed to load locale: ${redactException(e)}\n${redactException(stackTrace)}',
+      );
     }
   }
 
@@ -34,7 +37,7 @@ class LocaleProvider extends ChangeNotifier {
     } catch (e) {
       // Prefs-only surface: MissingPluginException/PlatformException carry the
       // key name, never the locale value.
-      debugPrint('[LocaleProvider] locale save failed: $e');
+      debugPrint('[LocaleProvider] locale save failed: ${redactException(e)}');
     }
   }
 }

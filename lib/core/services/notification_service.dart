@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'settings_service.dart';
+import '../utils/path_redactor.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
@@ -63,7 +64,9 @@ class NotificationService {
     try {
       await _plugin.cancel(id: 999);
     } catch (e) {
-      debugPrint('[NotificationService] cancel ping failed: $e');
+      debugPrint(
+        '[NotificationService] cancel ping failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -125,7 +128,9 @@ class NotificationService {
       }
       return true;
     } catch (e) {
-      debugPrint('[NotificationService] _tryInitialize failed: $e');
+      debugPrint(
+        '[NotificationService] _tryInitialize failed: ${redactException(e)}',
+      );
       return false;
     }
   }
@@ -157,7 +162,9 @@ class NotificationService {
           >();
       await android?.requestNotificationsPermission();
     } catch (e) {
-      debugPrint('[NotificationService] permission request failed: $e');
+      debugPrint(
+        '[NotificationService] permission request failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -175,7 +182,9 @@ class NotificationService {
         return true;
       }
     } catch (e) {
-      debugPrint('[NotificationService] requestPermission failed: $e');
+      debugPrint(
+        '[NotificationService] requestPermission failed: ${redactException(e)}',
+      );
     }
     return true;
   }
@@ -225,7 +234,7 @@ class NotificationService {
       );
     } catch (e) {
       debugPrint(
-        '[NotificationService] show notification failed, trying fallback: $e',
+        '[NotificationService] show notification failed, trying fallback: ${redactException(e)}',
       );
       try {
         final fallback = AndroidNotificationDetails(
@@ -252,7 +261,9 @@ class NotificationService {
           notificationDetails: NotificationDetails(android: fallback),
         );
       } catch (e) {
-        debugPrint('[NotificationService] show fallback failed: $e');
+        debugPrint(
+          '[NotificationService] show fallback failed: ${redactException(e)}',
+        );
       }
     }
   }
@@ -305,7 +316,9 @@ class NotificationService {
     try {
       await _plugin.cancel(id: id);
     } catch (e) {
-      debugPrint('[NotificationService] cancel progress failed: $e');
+      debugPrint(
+        '[NotificationService] cancel progress failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -346,7 +359,9 @@ class NotificationService {
     try {
       playSound = await SettingsService.getNotificationSound();
     } catch (e) {
-      debugPrint('[NotificationService] sound setting read failed: $e');
+      debugPrint(
+        '[NotificationService] sound setting read failed: ${redactException(e)}',
+      );
     }
 
     final notificationId =

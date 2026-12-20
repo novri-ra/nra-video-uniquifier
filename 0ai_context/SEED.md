@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-12-20T11:36:44Z
+generated_at: 2026-12-20T11:52:29Z
 evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
-parent_report: 180-resolve-catch-gate-and-commit-report-179.md
+parent_report: 181-fix-raw-e-interpolation-audit-043.md
 ---
 
 # Project Seed — nra_video_uniquifier
@@ -19,14 +19,14 @@ MCP project key: `nra_video_uniquifier`. Never trust model memory over `0ai_cont
 <!-- 0AI_CONTEXT:auto-line -->High-performance Flutter video uniquifier and anti-fingerprint suite with advanced FFmpeg integration, software-locked H.264 rendering pipeline (`libx264`), and robust privacy controls.
 - Stack: Flutter 3.47.8 / Dart 3.13.7 (pubspec sdk `>=3.10.0 <4.0.0`)
 - App Version: 1.1.1+7
-- Scale: 99 Dart files under `lib/`, 27 test files under `test/` (238 tests)
+- Scale: 99 Dart files under `lib/`, 27 test files under `test/` (242 tests)
 <!-- 0AI_CONTEXT:HYBRID:id=identity:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=cmd:start -->
 ## §2 Command Cheat Sheet
 - Install: `flutter pub get`
 - Run: `flutter run`
-- Test: `flutter test` (27 files, 238 tests at last green run)
+- Test: `flutter test` (27 files, 242 tests at last green run)
 - Lint / static analysis: `flutter analyze` (0 issues at last green run)
 - Format: `dart format --output=none --set-exit-if-changed lib test`
 - Build (Android): `flutter build apk --release`
@@ -47,6 +47,7 @@ Entry point `lib/main.dart` → `VideoUniquifierApp` (E-01, E-02). Feature-first
 - **Real-time preview**: `UniquifierProvider.requestFilteredPreviewDebounced()` (300 ms timer, `immediate: true` on `onChangeEnd`) renders `preview_<ts>.jpg`; the LUT slider calls it on `onChanged` and `onChangeEnd`, and `_LutOpacityPreview` shows the frame under the slider (96 px, spinner while rendering, `ValueKey(path)`).
 - **Navigation**: 4-tab `IndexedStack` in `root_navigation_screen.dart` — 0 Home, 1 Studio, 2 History, 3 Profile. Launch Studio, Batch Queue jump-to-studio and the Production Engine card target tab 1; `MicrostockNewsScreen` uses `TopAppBar(showBackButton: true)`.
 - **Telemetry**: `UserInterestService._dispatchTelemetry` POSTs to a Google Apps Script webhook when `ConnectivityService.instance.isOnline.value` is true (5 s timeout, silent offline fallback). `UniquifierProgressMixin.setLastProcessedResult()` auto-dispatches to the `Video_Metadata_Vault` sheet after export.
+- **Privacy redaction**: `lib/core/utils/path_redactor.dart` defines `redactFileSystemPaths` and `redactException(Object error)`; all raw `$e` exception interpolation in `lib/` (93 sites across 24 files) was replaced with `${redactException(e)}` in Report 181, with `$stackTrace` passed through the same helper.
 - **AI upscale**: `ai_super_resolution_service.dart` + native `android/app/src/main/cpp/ncnn_sr_jni.cpp` (Real-ESRGAN ncnn/Vulkan).
 - **Accessibility**: LUT selector chips carry `Semantics` labels and 48x48dp minimum tap targets.
 <!-- 0AI_CONTEXT:AUTO:id=arch:end -->
@@ -103,7 +104,7 @@ ui/              docs/           0ai_context/
 ## §7 Continuation Guide
 Template: `Acknowledged SEED v3.1. Current STATE: <branch>@<sha>. Next: <task-id>.`
 
-Current: development@Reports 179–180 sync commit `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` on parent 4001eb5 (5 commits ahead of main; code baseline 40aaa50; v1.1.1+7; clean tree). Reports 174–177 added LUT opacity + debounced preview, navigation fixes, and 0-byte/OOM guards. Reports 179–180 (committed together): read-only deep audit registered all report files (now 229 entries, unique numbers, `next_report_number: 181`), moved 86–94, 96–97 and 164–167, 169–173 into archive, filed 1 active P2 privacy finding `AUDIT-20261220-043` (raw `$e` at 93 code sites), and corrected the silent-catch gate to empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` = 0 (matching Report 146 / resolved `AUDIT-20261108-020`; the 4 literal `catch (_)` non-empty fallbacks are inventory only, not a gate). Ledger: 22 resolved, 1 invalid, 1 active. Next: fix `AUDIT-20261220-043`, install the arm64 APK on Realme 3 Pro and device-test the LUT preview slider + heavy export, re-run MCP `index_repository` for Reports 174–180 code, push when requested.
+Current: development@Report 181 fix commit `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` on parent f3970e8 (6 commits ahead of main; code baseline 40aaa50; v1.1.1+7; clean tree; MCP graph 4888 nodes / 11904 edges refreshed 2026-12-20T11:52:51Z). Reports 174–177 added LUT opacity + debounced preview, navigation fixes, and 0-byte/OOM guards. Reports 179–180 (committed together) registered reports (229 entries), moved 86–94, 96–97 and 164–167, 169–173 into archive, filed P2 privacy finding `AUDIT-20261220-043` (raw `$e` at 93 code sites), and corrected the silent-catch gate to empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` = 0 (matching Report 146 / resolved `AUDIT-20261108-020`; 4 literal `catch (_)` non-empty fallbacks are inventory only). Report 181 resolved `AUDIT-20261220-043`: added `redactException` over `redactFileSystemPaths`, wrapped all 93 raw `$e` sites across 24 files (plus 3 `$stackTrace` sites), kept the 2 comments and 68 `${e.runtimeType}` lines untouched, added 4 tests (242/242 total), registry now 230 entries with `next_report_number: 182`, active window 174–181, ledger 23 resolved / 1 invalid / 0 active, README drift fixed. Next: install the arm64 APK on Realme 3 Pro and device-test the LUT preview slider + heavy export; push development (6 ahead of main) when requested.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 <!-- 0AI_CONTEXT:HYBRID:id=glossary:start -->
@@ -119,8 +120,8 @@ Current: development@Reports 179–180 sync commit `chore(context): deep audit a
 - [E-01] `get_architecture(aspects=overview)`: node/edge/language/package/entry-point inventory.
 - [E-02] `get_file_outline(lib/main.dart)`: entry point `main`, `VideoUniquifierApp`.
 - [E-03] `get_graph_schema`: 14 node labels, 19 edge types.
-- [E-04] `index_repository(mode=moderate)`: 3364 nodes / 8130 edges (stale relative to Reports 174–180; 103 files not indexed).
-- [E-05] `index_status(diagnostics=summary)`: indexed_at 2026-12-10T01:32:04Z, 5 parse-partial files (native glue only).
+- [E-04] `index_repository(mode=moderate)`: 4888 nodes / 11904 edges (refreshed after Report 181 on 2026-12-20).
+- [E-05] `index_status(diagnostics=summary)`: indexed_at 2026-12-20T11:52:51Z, 5 parse-partial files / 7 ranges (native glue + archived report 169 line 198).
 - [E-06] `search_graph(label=Class, max_degree=0)`: zero-degree classes → dead-code candidates.
 - [E-07] `search_graph(label=Function, max_degree=0)`: zero-degree functions (build scripts only).
 - [E-08] `search_graph(name_pattern=FfmpegService)`: service location anchor.

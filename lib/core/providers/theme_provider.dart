@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
+import '../utils/path_redactor.dart';
 
 /// Provider for dynamic application theme mode switching and persistence.
 class ThemeProvider extends ChangeNotifier {
@@ -18,7 +19,9 @@ class ThemeProvider extends ChangeNotifier {
       _themeMode = _parseThemeMode(saved);
       notifyListeners();
     } catch (e) {
-      debugPrint('[ThemeProvider] theme mode load failed: $e');
+      debugPrint(
+        '[ThemeProvider] theme mode load failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -29,7 +32,9 @@ class ThemeProvider extends ChangeNotifier {
     try {
       await SettingsService.setThemeMode(_themeModeToString(mode));
     } catch (e) {
-      debugPrint('[ThemeProvider] theme mode save failed: $e');
+      debugPrint(
+        '[ThemeProvider] theme mode save failed: ${redactException(e)}',
+      );
     }
   }
 

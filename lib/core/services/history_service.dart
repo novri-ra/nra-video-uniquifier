@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:storage_space/storage_space.dart';
 import 'media_scanner_service.dart';
+import '../utils/path_redactor.dart';
 
 class VideoExportItem {
   final File file;
@@ -60,14 +61,18 @@ class HistoryService {
           }
         }
       } catch (e) {
-        debugPrint('[HistoryService] external dirs probe failed: $e');
+        debugPrint(
+          '[HistoryService] external dirs probe failed: ${redactException(e)}',
+        );
       }
     }
     try {
       final appDocs = await getApplicationDocumentsDirectory();
       dirs.add(Directory('${appDocs.path}/Movies/Uniquifier'));
     } catch (e) {
-      debugPrint('[HistoryService] app docs dir probe failed: $e');
+      debugPrint(
+        '[HistoryService] app docs dir probe failed: ${redactException(e)}',
+      );
     }
     return dirs;
   }
@@ -141,7 +146,9 @@ class HistoryService {
         if (ver != null) return ver >= 11;
       }
     } catch (e) {
-      debugPrint('[HistoryService] android 11 check failed: $e');
+      debugPrint(
+        '[HistoryService] android 11 check failed: ${redactException(e)}',
+      );
     }
     return true; // Default to true on modern Android
   }
@@ -153,7 +160,9 @@ class HistoryService {
       final androidInfo = await DeviceInfoPlugin().androidInfo;
       return androidInfo.version.sdkInt;
     } catch (e) {
-      debugPrint('[HistoryService] device info sdk probe failed: $e');
+      debugPrint(
+        '[HistoryService] device info sdk probe failed: ${redactException(e)}',
+      );
       try {
         final osVersion = Platform.operatingSystemVersion;
         final apiMatch = RegExp(
@@ -225,14 +234,18 @@ class HistoryService {
       );
       if (res == true) return;
     } catch (e) {
-      debugPrint('[HistoryService] Native storage intent channel failed: $e');
+      debugPrint(
+        '[HistoryService] Native storage intent channel failed: ${redactException(e)}',
+      );
     }
 
     // Fallback: permission_handler openAppSettings()
     try {
       await openAppSettings();
     } catch (e) {
-      debugPrint('[HistoryService] Fallback openAppSettings failed: $e');
+      debugPrint(
+        '[HistoryService] Fallback openAppSettings failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -338,7 +351,9 @@ class HistoryService {
         lowOnSpaceThreshold: 1024 * 1024 * 500,
       );
     } catch (e) {
-      debugPrint('[HistoryService] device storage probe failed: $e');
+      debugPrint(
+        '[HistoryService] device storage probe failed: ${redactException(e)}',
+      );
       return null;
     }
   }

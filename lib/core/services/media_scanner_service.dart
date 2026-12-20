@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../utils/path_redactor.dart';
 
 class MediaScannerService {
   static const MethodChannel _channel = MethodChannel(
@@ -33,7 +34,9 @@ class MediaScannerService {
       });
       return res ?? false;
     } catch (e) {
-      debugPrint('[MediaScannerService] scanFile failed: $e');
+      debugPrint(
+        '[MediaScannerService] scanFile failed: ${redactException(e)}',
+      );
       return false;
     }
   }
@@ -52,7 +55,9 @@ class MediaScannerService {
       });
       return res ?? false;
     } catch (e) {
-      debugPrint('[MediaScannerService] openGallery failed: $e');
+      debugPrint(
+        '[MediaScannerService] openGallery failed: ${redactException(e)}',
+      );
       return false;
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/settings_service.dart';
+import '../../utils/path_redactor.dart';
 
 /// Mixin managing 20+ modifier flags, numeric sliders, and persistence sync to SettingsService.
 mixin UniquifierModifiersMixin on ChangeNotifier {
@@ -63,7 +64,9 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     try {
       SettingsService.setLutName(val);
     } catch (e) {
-      debugPrint('[UniquifierModifiersMixin] lutName persist failed: $e');
+      debugPrint(
+        '[UniquifierModifiersMixin] lutName persist failed: ${redactException(e)}',
+      );
     }
     notifyListeners();
   }
@@ -77,7 +80,9 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     try {
       SettingsService.setLutOpacity(clamped);
     } catch (e) {
-      debugPrint('[UniquifierModifiersMixin] lutOpacity persist failed: $e');
+      debugPrint(
+        '[UniquifierModifiersMixin] lutOpacity persist failed: ${redactException(e)}',
+      );
     }
     notifyListeners();
   }
@@ -170,7 +175,9 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     try {
       SettingsService.setVideoCodec(codec);
     } catch (e) {
-      debugPrint('[UniquifierModifiersMixin] setVideoCodec persist failed: $e');
+      debugPrint(
+        '[UniquifierModifiersMixin] setVideoCodec persist failed: ${redactException(e)}',
+      );
     }
     notifyListeners();
   }
@@ -186,7 +193,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setRemoveMetadata(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleRemoveMetadata persist failed: $e',
+        '[UniquifierModifiersMixin] toggleRemoveMetadata persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -198,7 +205,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setModifyAudio(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleModifyAudio persist failed: $e',
+        '[UniquifierModifiersMixin] toggleModifyAudio persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -210,7 +217,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setModifyVisuals(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleModifyVisuals persist failed: $e',
+        '[UniquifierModifiersMixin] toggleModifyVisuals persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -222,7 +229,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setUpscale1080p(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleUpscale1080p persist failed: $e',
+        '[UniquifierModifiersMixin] toggleUpscale1080p persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -234,7 +241,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setEnhanceAndDenoise(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleEnhanceAndDenoise persist failed: $e',
+        '[UniquifierModifiersMixin] toggleEnhanceAndDenoise persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -246,7 +253,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setDeepAntiFingerprint(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleDeepAntiFingerprint persist failed: $e',
+        '[UniquifierModifiersMixin] toggleDeepAntiFingerprint persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -258,7 +265,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setHorizontalFlip(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleHorizontalFlip persist failed: $e',
+        '[UniquifierModifiersMixin] toggleHorizontalFlip persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -272,7 +279,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setAggressiveAudio(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleAggressiveAudio persist failed: $e',
+        '[UniquifierModifiersMixin] toggleAggressiveAudio persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -284,7 +291,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setAutoTrim(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleAutoTrim persist failed: $e',
+        '[UniquifierModifiersMixin] toggleAutoTrim persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -298,7 +305,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setBlurredCanvas(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleBlurredCanvas persist failed: $e',
+        '[UniquifierModifiersMixin] toggleBlurredCanvas persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -310,7 +317,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setMuteOriginalAudio(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleMuteOriginalAudio persist failed: $e',
+        '[UniquifierModifiersMixin] toggleMuteOriginalAudio persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -322,7 +329,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setDynamicZoom(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleDynamicZoom persist failed: $e',
+        '[UniquifierModifiersMixin] toggleDynamicZoom persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -334,7 +341,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setMicroOverlay(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleMicroOverlay persist failed: $e',
+        '[UniquifierModifiersMixin] toggleMicroOverlay persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -346,7 +353,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setFrameSkip(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleFrameSkip persist failed: $e',
+        '[UniquifierModifiersMixin] toggleFrameSkip persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -358,7 +365,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setChromaShift(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleChromaShift persist failed: $e',
+        '[UniquifierModifiersMixin] toggleChromaShift persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -370,7 +377,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setCanvasScalePercent(_canvasScalePercent);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setCanvasScalePercent persist failed: $e',
+        '[UniquifierModifiersMixin] setCanvasScalePercent persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -382,7 +389,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setThermalThrottle(val);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] toggleThermalThrottle persist failed: $e',
+        '[UniquifierModifiersMixin] toggleThermalThrottle persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -394,7 +401,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setSharpeningLevel(_sharpeningLevel);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setSharpeningLevel persist failed: $e',
+        '[UniquifierModifiersMixin] setSharpeningLevel persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -406,7 +413,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setSaturationLevel(_saturationLevel);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setSaturationLevel persist failed: $e',
+        '[UniquifierModifiersMixin] setSaturationLevel persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -418,7 +425,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setRotateAngle(_rotateAngle);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setRotateAngle persist failed: $e',
+        '[UniquifierModifiersMixin] setRotateAngle persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -429,7 +436,9 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
     try {
       SettingsService.setTargetFps(fps);
     } catch (e) {
-      debugPrint('[UniquifierModifiersMixin] setTargetFps persist failed: $e');
+      debugPrint(
+        '[UniquifierModifiersMixin] setTargetFps persist failed: ${redactException(e)}',
+      );
     }
     notifyListeners();
   }
@@ -457,7 +466,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setUpscaleResolution(_targetResolution);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setUpscaleTarget persist failed: $e',
+        '[UniquifierModifiersMixin] setUpscaleTarget persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -469,7 +478,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setUpscaleEngine(engine);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] setUpscaleEngine persist failed: $e',
+        '[UniquifierModifiersMixin] setUpscaleEngine persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();
@@ -508,7 +517,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
         SettingsService.setDefaultPreset(presetName);
       } catch (e) {
         debugPrint(
-          '[UniquifierModifiersMixin] applyPresetInternal preset persist failed: $e',
+          '[UniquifierModifiersMixin] applyPresetInternal preset persist failed: ${redactException(e)}',
         );
       }
     }
@@ -518,7 +527,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
         SettingsService.setTargetFps(targetFps);
       } catch (e) {
         debugPrint(
-          '[UniquifierModifiersMixin] applyPresetInternal fps persist failed: $e',
+          '[UniquifierModifiersMixin] applyPresetInternal fps persist failed: ${redactException(e)}',
         );
       }
     }
@@ -559,7 +568,7 @@ mixin UniquifierModifiersMixin on ChangeNotifier {
       SettingsService.setMuteOriginalAudio(_muteOriginalAudio);
     } catch (e) {
       debugPrint(
-        '[UniquifierModifiersMixin] applyPresetInternal bulk persist failed: $e',
+        '[UniquifierModifiersMixin] applyPresetInternal bulk persist failed: ${redactException(e)}',
       );
     }
     notifyListeners();

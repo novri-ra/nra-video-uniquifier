@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../services/user_news_bookmark_service.dart';
 import '../utils/html_sanitizer.dart';
 import 'microstock_article_sheet.dart';
+import '../../../core/utils/path_redactor.dart';
 
 /// News article card with inline auto-translation, source badges, and tag chips.
 class MicrostockNewsCard extends StatefulWidget {
@@ -62,7 +63,9 @@ class _MicrostockNewsCardState extends State<MicrostockNewsCard> {
         _isTranslating = false;
       });
     } catch (e) {
-      debugPrint('[MicrostockNewsCard] translation failed: $e');
+      debugPrint(
+        '[MicrostockNewsCard] translation failed: ${redactException(e)}',
+      );
       if (!mounted) return;
       setState(() => _isTranslating = false);
       ScaffoldMessenger.of(context).showSnackBar(

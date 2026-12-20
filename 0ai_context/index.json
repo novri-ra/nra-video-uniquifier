@@ -1,5 +1,5 @@
 {
-  "next_report_number": 181,
+  "next_report_number": 182,
   "reports": [
     {
       "number": 1,
@@ -1145,6 +1145,11 @@
       "number": 180,
       "type": "chore",
       "path": "reports/180-resolve-catch-gate-and-commit-report-179.md"
+    },
+    {
+      "number": 181,
+      "type": "fix",
+      "path": "reports/181-fix-raw-e-interpolation-audit-043.md"
     }
   ]
 }

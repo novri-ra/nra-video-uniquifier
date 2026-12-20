@@ -14,6 +14,7 @@ import '../../../shared/widgets/top_app_bar.dart';
 import '../../settings/screens/settings_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
+import '../../../core/utils/path_redactor.dart';
 
 class ProcessScreen extends StatefulWidget {
   const ProcessScreen({super.key});
@@ -44,7 +45,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
         if (validFiles.isNotEmpty) _applyPickedFiles(context, validFiles);
       }
     } catch (e) {
-      debugPrint('[ProcessScreen] pick video failed: $e');
+      debugPrint('[ProcessScreen] pick video failed: ${redactException(e)}');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

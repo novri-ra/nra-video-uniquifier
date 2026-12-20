@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
+import '../utils/path_redactor.dart';
 
 /// Diagnostic summary of rendered video metadata extracted via FFprobe.
 class RenderDiagnosticInfo {
@@ -89,7 +90,9 @@ class RenderDiagnosticService {
       debugPrint(info.summary);
       return info;
     } catch (e) {
-      debugPrint('[FFprobe Diagnostic] Failed to inspect $filePath: $e');
+      debugPrint(
+        '[FFprobe Diagnostic] Failed to inspect $filePath: ${redactException(e)}',
+      );
       return null;
     }
   }

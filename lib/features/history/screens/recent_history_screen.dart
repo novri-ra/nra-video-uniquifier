@@ -12,6 +12,7 @@ import '../../../shared/widgets/top_app_bar.dart';
 import '../widgets/history_empty_state.dart';
 import '../widgets/history_item_card.dart';
 import '../widgets/history_storage_bar.dart';
+import '../../../core/utils/path_redactor.dart';
 
 class RecentHistoryScreen extends StatefulWidget {
   const RecentHistoryScreen({super.key});
@@ -213,7 +214,9 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
         });
       }
     } catch (e) {
-      debugPrint('[RecentHistoryScreen] load history failed: $e');
+      debugPrint(
+        '[RecentHistoryScreen] load history failed: ${redactException(e)}',
+      );
       if (mounted) {
         setState(() {
           _error = '${e.runtimeType}';
@@ -332,7 +335,9 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
         }
       }
     } catch (e) {
-      debugPrint('[RecentHistoryScreen] delete multiple items failed: $e');
+      debugPrint(
+        '[RecentHistoryScreen] delete multiple items failed: ${redactException(e)}',
+      );
       if (mounted) {
         AppToast.show(
           context,
@@ -403,7 +408,9 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
         }
       }
     } catch (e) {
-      debugPrint('[RecentHistoryScreen] delete item failed: $e');
+      debugPrint(
+        '[RecentHistoryScreen] delete item failed: ${redactException(e)}',
+      );
       if (mounted) {
         AppToast.show(
           context,
@@ -420,7 +427,9 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
         XFile(item.file.path, mimeType: 'video/mp4'),
       ], text: 'Exported video: ${item.fileName}');
     } catch (e) {
-      debugPrint('[RecentHistoryScreen] share item failed: $e');
+      debugPrint(
+        '[RecentHistoryScreen] share item failed: ${redactException(e)}',
+      );
       if (mounted) {
         AppToast.show(
           context,
@@ -442,7 +451,9 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
         );
       }
     } catch (e) {
-      debugPrint('[RecentHistoryScreen] open item failed: $e');
+      debugPrint(
+        '[RecentHistoryScreen] open item failed: ${redactException(e)}',
+      );
       if (mounted) {
         AppToast.show(context, message: 'Failed to open video.', isError: true);
       }

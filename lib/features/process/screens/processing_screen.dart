@@ -13,6 +13,7 @@ import '../widgets/processing_radar_indicator.dart';
 import '../widgets/processing_stage_tracker.dart';
 import 'error_screen.dart';
 import 'success_screen.dart';
+import '../../../core/utils/path_redactor.dart';
 
 class ProcessingScreen extends StatefulWidget {
   const ProcessingScreen({super.key});
@@ -96,7 +97,9 @@ class _ProcessingScreenState extends State<ProcessingScreen>
         ),
       );
     } catch (e) {
-      debugPrint('[ProcessingScreen] process video failed: $e');
+      debugPrint(
+        '[ProcessingScreen] process video failed: ${redactException(e)}',
+      );
       if (!mounted || _isCancelled) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(

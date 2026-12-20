@@ -25,6 +25,15 @@
 - **Silent-catch gate corrected**: the verification gate now counts empty-body catches in `lib/` matching `catch\s*\([^)]*\)\s*\{\s*\}` → **0** (matches Report 146 and the still-resolved `AUDIT-20261108-020`). The literal `rg -n "catch \(_\)" lib/` scan is retained as an inventory of the 4 documented non-empty fallback handlers (`filter_builders.dart:618`, `uniquifier_provider.dart:368`, `modifiers_card.dart:762`, `success_screen.dart:32`), not a failure gate. Definition recorded in `HANDOFF.md` §14.
 - Registered Report 180 (`index.json` 229 entries, `next_report_number: 181`, `reports/INDEX.md` active 174–180) and committed Reports 179–180 on `development` as `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` (5 commits ahead of `main`, not pushed).
 
+## Post-v1.1.1 — Fix Raw Exception Interpolation (2026-12-20, Report 181)
+
+### Fixed
+- **`AUDIT-20261220-043` (P2 privacy) resolved**: added `redactException(Object error)` in `lib/core/utils/path_redactor.dart` built on `redactFileSystemPaths`; replaced all 93 raw `$e` exception interpolation code sites across 24 files with `${redactException(e)}` (and wrapped 3 accompanying `$stackTrace` sites), leaving the 2 comments and 68 safe `${e.runtimeType}` lines untouched.
+- Added 4 unit tests in `test/path_redactor_test.dart` (12 tests in file; full suite 242/242); analyze 0 issues, format clean.
+
+### Changed
+- Resolved `AUDIT-20261220-043` in `findings.json` (ledger 24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (`index.json` 230 entries, `next_report_number: 182`, `reports/INDEX.md` active 174–181); fixed README drift; refreshed MCP graph (4888 nodes / 11904 edges at 2026-12-20T11:52:51Z). Committed on `development` as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (6 commits ahead of `main`, not pushed).
+
 ## v2.0.0+72 (2026-11-03)
 
 ### Major Features (Sprint 64–68)

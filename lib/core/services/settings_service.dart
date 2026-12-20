@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/path_redactor.dart';
 
 enum VideoCodec {
   h264('h264', 'H.264 (AVC - TikTok Universal)'),
@@ -384,7 +385,9 @@ class SettingsService {
             .toList();
       }
     } catch (e) {
-      debugPrint('[SettingsService] getCustomPresets failed: $e');
+      debugPrint(
+        '[SettingsService] getCustomPresets failed: ${redactException(e)}',
+      );
     }
     return [];
   }
@@ -405,7 +408,9 @@ class SettingsService {
       }
       await prefs.setString(keyCustomPresets, jsonEncode(list));
     } catch (e) {
-      debugPrint('[SettingsService] saveCustomPreset failed: $e');
+      debugPrint(
+        '[SettingsService] saveCustomPreset failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -416,7 +421,9 @@ class SettingsService {
       list.removeWhere((item) => item['name'] == name);
       await prefs.setString(keyCustomPresets, jsonEncode(list));
     } catch (e) {
-      debugPrint('[SettingsService] deleteCustomPreset failed: $e');
+      debugPrint(
+        '[SettingsService] deleteCustomPreset failed: ${redactException(e)}',
+      );
     }
   }
 

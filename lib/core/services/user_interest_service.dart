@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'connectivity_service.dart';
 import 'microstock_news_service.dart';
+import '../utils/path_redactor.dart';
 
 /// Internal data container for decayed affinity scores with timestamps.
 class _AffinityRecord {
@@ -68,7 +69,9 @@ class UserInterestService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_webhookKey, url);
     } catch (e) {
-      debugPrint('[UserInterestService] webhook url save failed: $e');
+      debugPrint(
+        '[UserInterestService] webhook url save failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -79,7 +82,9 @@ class UserInterestService {
       final prefs = await SharedPreferences.getInstance();
       _configuredWebhookUrl = prefs.getString(_webhookKey) ?? defaultWebhookUrl;
     } catch (e) {
-      debugPrint('[UserInterestService] get webhook url failed: $e');
+      debugPrint(
+        '[UserInterestService] get webhook url failed: ${redactException(e)}',
+      );
       _configuredWebhookUrl = defaultWebhookUrl;
     }
     return _configuredWebhookUrl ?? defaultWebhookUrl;
@@ -281,7 +286,9 @@ class UserInterestService {
       };
       await prefs.setString(_affinityKeyV2, jsonEncode(map));
     } catch (e) {
-      debugPrint('[UserInterestService] affinity save failed: $e');
+      debugPrint(
+        '[UserInterestService] affinity save failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -312,7 +319,9 @@ class UserInterestService {
         client.close();
       }
     } catch (e) {
-      debugPrint('[UserInterestService] telemetry dispatch failed: $e');
+      debugPrint(
+        '[UserInterestService] telemetry dispatch failed: ${redactException(e)}',
+      );
     }
   }
 

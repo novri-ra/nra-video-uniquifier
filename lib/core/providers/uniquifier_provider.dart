@@ -8,6 +8,7 @@ import 'uniquifier/uniquifier_media_mixin.dart';
 import 'uniquifier/uniquifier_modifiers_mixin.dart';
 import 'uniquifier/uniquifier_preset_mixin.dart';
 import 'uniquifier/uniquifier_progress_mixin.dart';
+import '../utils/path_redactor.dart';
 
 export '../models/unified_effect_preset.dart';
 export 'uniquifier/uniquifier_media_mixin.dart';
@@ -159,7 +160,7 @@ class UniquifierProvider extends ChangeNotifier
     } catch (e, stackTrace) {
       if (!_isDisposed) {
         debugPrint(
-          '[UniquifierProvider] Initialization failed: $e\n$stackTrace',
+          '[UniquifierProvider] Initialization failed: ${redactException(e)}\n${redactException(stackTrace)}',
         );
       }
     }

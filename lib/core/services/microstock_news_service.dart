@@ -8,6 +8,7 @@ import '../../features/microstock/services/article_image_service.dart';
 import '../../features/microstock/utils/html_sanitizer.dart';
 import 'connectivity_service.dart';
 import 'microstock_seed_data.dart';
+import '../utils/path_redactor.dart';
 
 /// News article model for Microstock Intel & Trends feed.
 class MicrostockNewsArticle {
@@ -178,7 +179,7 @@ class MicrostockNewsService {
           unawaited(
             fetchAndCacheNews().catchError((e) {
               debugPrint(
-                '[MicrostockNewsService] background fetch and cache failed: $e',
+                '[MicrostockNewsService] background fetch and cache failed: ${redactException(e)}',
               );
               return <MicrostockNewsArticle>[];
             }),
@@ -195,7 +196,7 @@ class MicrostockNewsService {
         if (online.isNotEmpty) return online;
       } catch (e) {
         debugPrint(
-          '[MicrostockNewsService] online fetch failed, falling back to cache: $e',
+          '[MicrostockNewsService] online fetch failed, falling back to cache: ${redactException(e)}',
         );
         if (cached.isNotEmpty) {
           triggerBackgroundDownload(cached);
@@ -247,7 +248,9 @@ class MicrostockNewsService {
       }
       results.sort((a, b) => b.publishedDate.compareTo(a.publishedDate));
     } catch (e) {
-      debugPrint('[MicrostockNewsService] fetch hybrid feeds failed: $e');
+      debugPrint(
+        '[MicrostockNewsService] fetch hybrid feeds failed: ${redactException(e)}',
+      );
     }
     return results;
   }
@@ -510,7 +513,9 @@ class MicrostockNewsService {
         final src = frag.querySelector('img')?.attributes['src'];
         if (src != null && src.isNotEmpty) return src;
       } catch (e) {
-        debugPrint('[MicrostockNewsService] parse image url failed: $e');
+        debugPrint(
+          '[MicrostockNewsService] parse image url failed: ${redactException(e)}',
+        );
       }
     }
     return null;
@@ -688,7 +693,9 @@ class MicrostockNewsService {
         return await res.transform(utf8.decoder).join();
       }
     } catch (e) {
-      debugPrint('[MicrostockNewsService] HTTP GET $uri failed: $e');
+      debugPrint(
+        '[MicrostockNewsService] HTTP GET $uri failed: ${redactException(e)}',
+      );
     } finally {
       client.close();
     }
@@ -766,7 +773,9 @@ class MicrostockNewsService {
       await prefs.setString(_cacheKey, encoded);
       await prefs.setString(_lastFetchedKey, now.toIso8601String());
     } catch (e) {
-      debugPrint('[MicrostockNewsService] cache write failed: $e');
+      debugPrint(
+        '[MicrostockNewsService] cache write failed: ${redactException(e)}',
+      );
     }
   }
 
@@ -776,7 +785,9 @@ class MicrostockNewsService {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString(_lastFetchedKey);
     } catch (e) {
-      debugPrint('[MicrostockNewsService] get last sync time failed: $e');
+      debugPrint(
+        '[MicrostockNewsService] get last sync time failed: ${redactException(e)}',
+      );
       return null;
     }
   }
@@ -785,8 +796,9 @@ class MicrostockNewsService {
   static void triggerBackgroundDownload(List<MicrostockNewsArticle> articles) {
     unawaited(
       _downloadImagesForArticles(articles).catchError(
-        (Object e) =>
-            debugPrint('[MicrostockNewsService] image download failed: $e'),
+        (Object e) => debugPrint(
+          '[MicrostockNewsService] image download failed: ${redactException(e)}',
+        ),
       ),
     );
   }

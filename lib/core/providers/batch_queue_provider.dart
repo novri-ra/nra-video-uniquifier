@@ -4,6 +4,7 @@ import '../models/batch_video_item.dart';
 import '../services/ffmpeg_service.dart';
 import '../services/notification_service.dart';
 import 'uniquifier_provider.dart';
+import '../utils/path_redactor.dart';
 
 class BatchQueueProvider extends ChangeNotifier {
   final List<BatchVideoItem> _items = [];
@@ -124,7 +125,9 @@ class BatchQueueProvider extends ChangeNotifier {
       current.outputPath = outputPath;
       current.progress = 1.0;
     } catch (e) {
-      debugPrint('[BatchQueueProvider] process single item failed: $e');
+      debugPrint(
+        '[BatchQueueProvider] process single item failed: ${redactException(e)}',
+      );
       current.status = _isCancelled
           ? BatchItemStatus.cancelled
           : BatchItemStatus.failed;

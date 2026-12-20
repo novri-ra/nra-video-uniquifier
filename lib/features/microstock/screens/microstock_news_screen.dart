@@ -8,6 +8,7 @@ import '../../settings/screens/settings_screen.dart';
 import '../services/user_news_bookmark_service.dart';
 import '../widgets/microstock_news_card.dart';
 import '../widgets/news_search_and_filter_bar.dart';
+import '../../../core/utils/path_redactor.dart';
 
 /// Screen presenting real-time & cached microstock intelligence, news, and guidelines.
 class MicrostockNewsScreen extends StatefulWidget {
@@ -79,7 +80,9 @@ class _MicrostockNewsScreenState extends State<MicrostockNewsScreen> {
       });
       _updateSyncStatus();
     } catch (e) {
-      debugPrint('[MicrostockNewsScreen] load news feed failed: $e');
+      debugPrint(
+        '[MicrostockNewsScreen] load news feed failed: ${redactException(e)}',
+      );
       if (!mounted) return;
       setState(() => _isLoading = false);
     }

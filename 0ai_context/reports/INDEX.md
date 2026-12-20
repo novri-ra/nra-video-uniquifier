@@ -7,7 +7,7 @@ in `0ai_context/index.json` with a unique registry number.
 
 ## Active Reports (not yet archived)
 
-Reports 174–180 remain in `0ai_context/reports/` until the next phase closes.
+Reports 174–181 remain in `0ai_context/reports/` until the next phase closes.
 Number gaps (168, 176) are intentional — no report was filed for those slots.
 Reports 164–167 and 169–173 were archived into `archive/phase9-post-v1.1.1/`.
 
@@ -17,10 +17,13 @@ Reports 164–167 and 169–173 were archived into `archive/phase9-post-v1.1.1/`
 - **178** — [Context Mapping Synchronization](178-chore-context-mapping-sync.md)
 - **179** — [Deep Audit & Report Registry Cleanup](179-deep-audit-and-report-registry-cleanup.md)
 - **180** — [Resolve Silent-Catch Gate & Commit Report 179](180-resolve-catch-gate-and-commit-report-179.md)
+- **181** — [Fix Raw Exception Interpolation (AUDIT-20261220-043)](181-fix-raw-e-interpolation-audit-043.md)
 
-The next free report number is `181` (tracked as `next_report_number` in `0ai_context/index.json`).
+The next free report number is `182` (tracked as `next_report_number` in `0ai_context/index.json`).
 
 Silent-catch gate (Report 180, defined in `HANDOFF.md` §14): empty-body catches in `lib/` = 0; the literal `catch (_)` scan finds 4 documented non-empty fallback handlers (Report 146) and is an inventory, not a failure gate.
+
+Raw exception interpolation gate (Report 181, `HANDOFF.md` §14): raw `$e` exception interpolation in `lib/` = 0 code sites; wrap exception and stack trace text with `redactException`.
 
 ## Archived Phases
 

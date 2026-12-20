@@ -19,6 +19,7 @@ import 'render_diagnostic_service.dart';
 import 'settings_service.dart';
 import 'storage_service.dart';
 import 'wakelock_service.dart';
+import '../utils/path_redactor.dart';
 
 export '../models/unified_effect_preset.dart';
 export '../utils/variation_generator.dart';
@@ -121,7 +122,7 @@ class FfmpegService {
       await FFmpegKit.cancel();
     } catch (e, stackTrace) {
       debugPrint(
-        '[FfmpegService] Failed to cancel operations: $e\n$stackTrace',
+        '[FfmpegService] Failed to cancel operations: ${redactException(e)}\n${redactException(stackTrace)}',
       );
     }
   }
@@ -179,7 +180,9 @@ class FfmpegService {
         try {
           await FFmpegKit.cancel(prevId);
         } catch (e) {
-          debugPrint('[FfmpegService] preview cancel failed: $e');
+          debugPrint(
+            '[FfmpegService] preview cancel failed: ${redactException(e)}',
+          );
         }
       }
 
@@ -247,7 +250,9 @@ class FfmpegService {
 
       return result;
     } catch (e) {
-      debugPrint('[FfmpegService] renderFilteredPreviewFrame error: $e');
+      debugPrint(
+        '[FfmpegService] renderFilteredPreviewFrame error: ${redactException(e)}',
+      );
       return null;
     }
   }
@@ -297,7 +302,9 @@ class FfmpegService {
         }
       }
     } catch (e) {
-      debugPrint('[FfmpegService] cleanup old previews error: $e');
+      debugPrint(
+        '[FfmpegService] cleanup old previews error: ${redactException(e)}',
+      );
     }
   }
 
@@ -928,7 +935,7 @@ class FfmpegService {
       debugPrint(err2);
       throw Exception(err2);
     } catch (e) {
-      debugPrint('[FfmpegService] _executeFFmpeg error: $e');
+      debugPrint('[FfmpegService] _executeFFmpeg error: ${redactException(e)}');
       FfmpegFileHelper.deletePartialFile(outputPath, sourcePath: sourcePath);
       rethrow;
     }

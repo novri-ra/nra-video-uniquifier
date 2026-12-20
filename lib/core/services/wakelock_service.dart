@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../utils/path_redactor.dart';
 
 class WakeLockService {
   static const MethodChannel _channel = MethodChannel(
@@ -23,7 +24,7 @@ class WakeLockService {
       final res = await _channel.invokeMethod<bool>('acquireWakeLock');
       return res ?? false;
     } catch (e) {
-      debugPrint('[WakeLockService] acquire failed: $e');
+      debugPrint('[WakeLockService] acquire failed: ${redactException(e)}');
       return false;
     }
   }
@@ -37,7 +38,7 @@ class WakeLockService {
       final res = await _channel.invokeMethod<bool>('releaseWakeLock');
       return res ?? false;
     } catch (e) {
-      debugPrint('[WakeLockService] release failed: $e');
+      debugPrint('[WakeLockService] release failed: ${redactException(e)}');
       return false;
     }
   }
@@ -48,7 +49,7 @@ class WakeLockService {
       final res = await _channel.invokeMethod<bool>('isWakeLockHeld');
       return res ?? false;
     } catch (e) {
-      debugPrint('[WakeLockService] isHeld failed: $e');
+      debugPrint('[WakeLockService] isHeld failed: ${redactException(e)}');
       return false;
     }
   }

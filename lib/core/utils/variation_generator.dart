@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
+import 'path_redactor.dart';
 
 /// Hardware metadata profile to obfuscate container signatures and defeat device clustering.
 class DeviceProfile {
@@ -181,7 +182,7 @@ class VariationGenerator {
         deviceProfile: profile,
       );
     } catch (e) {
-      debugPrint('[VariationGenerator] generate failed: $e');
+      debugPrint('[VariationGenerator] generate failed: ${redactException(e)}');
       return VideoVariations.fallback;
     }
   }

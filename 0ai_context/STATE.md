@@ -3,29 +3,30 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-12-20T11:36:44Z
+generated_at: 2026-12-20T11:52:29Z
 evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
-parent_report: 180-resolve-catch-gate-and-commit-report-179.md
+parent_report: 181-fix-raw-e-interpolation-audit-043.md
 ---
 
 # Project State — nra_video_uniquifier
 
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
 ## Timestamp
-- UTC: 2026-12-20T11:36:44Z
+- UTC: 2026-12-20T11:52:29Z
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 ## Git Status
-- Branch: development (5 commits ahead of main; Reports 179–180 committed)
-- HEAD: `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` (parent `4001eb5`; code baseline `40aaa50`)
+- Branch: development (6 commits ahead of main; Report 181 committed)
+- HEAD: `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (parent `f3970e8`; code baseline `40aaa50`)
 - Version: 1.1.1+7 (`pubspec.yaml`)
-- Status: clean working tree; Reports 179–180 committed; no code changes; work not pushed
+- Status: clean working tree; Report 181 committed; raw `$e` code sites 0; work not pushed
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=commits:start -->
 ## Recent Commits
-- `HEAD` 2026-12-20 chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)
+- `HEAD` 2026-12-20 fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)
+- `f3970e8` 2026-12-20 chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)
 - `4001eb5` 2026-12-20 chore(context): synchronize mapping files and register Report 178
 - `40aaa50` 2026-12-12 feat(ui): add real-time LUT opacity preview with debounce
 - `20623dd` 2026-12-12 fix(ui): resolve navigation bugs, disable dead settings, and fix 99% render hang (OOM/0-byte)
@@ -36,19 +37,17 @@ parent_report: 180-resolve-catch-gate-and-commit-report-179.md
 
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
 ## Active TODO / Next Item
-- Review/fix `AUDIT-20261220-043` (P2 privacy: raw `$e` interpolation reintroduced at 93 code sites; `redactFileSystemPaths` has 1 call site).
 - Install `app-arm64-v8a-release.apk` (built 2026-12-12 11:03:17) on Realme 3 Pro and device-test: Studio/History nav buttons, Microstock News back button, LUT Intensity slider preview + heavy export (Report 175/177).
-- Push `development` (5 commits ahead of `main`) when requested.
-- Re-run MCP `index_repository` before relying on graph queries for code touched by Reports 174–180.
+- Push `development` (6 commits ahead of `main`) when requested.
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 ## MCP Index Status
 - Status: ready
-- Nodes: 3364, Edges: 8130
-- Indexed at: 2026-12-10T01:32:04Z (mode=moderate)
-- Coverage note: 5 parse-partial files, all native glue (`linux/runner/*.cc`, `windows/runner/*.cpp`) — use grep for those ranges.
-- Staleness note: index predates Reports 174–180; 103 files were not indexed when checked on 2026-12-20. Line numbers cited in those reports come from filesystem reads; re-run `index_repository` before relying on graph queries for the new code.
+- Nodes: 4888, Edges: 11904
+- Indexed at: 2026-12-20T11:52:51Z (mode=moderate)
+- Coverage note: 5 parse-partial files / 7 ranges (native glue `linux/runner/*.cc`, `windows/runner/*.cpp` plus archived report 169 line 198) — use grep for those ranges.
+- Freshness note: refreshed with `index_repository(mode=moderate)` after Report 181 changes; graph facts cover Reports 174–181, and excluded-by-design files remain listed by `index_status`.
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=health:start -->
@@ -56,7 +55,7 @@ parent_report: 180-resolve-catch-gate-and-commit-report-179.md
 - `SettingsService`: hotspot (fan-in 18+) — persisted prefs for LUT name, LUT opacity (`app_lut_opacity`), presets, export path, locale (E-01).
 - `FfmpegService` + `ffmpeg/` subsystem: stable — single `-filter_complex` authority; 0-byte output guard (`MediaScannerService.ensureRenderable`) before export and MediaStore sync; `_memoryGuardMessage` scores 2K/4K always and heavy 1080p chains (blend LUT, zoompan, blur, chroma shift, effects) against `DeviceSpecs.maxComplexityScore`.
 - `UniquifierProvider` + mixins: stable — `lutOpacity` restore + preview threading; `requestFilteredPreviewDebounced` (300 ms) drives in-place LUT preview.
-- Privacy/logging: regression tracked as active `AUDIT-20261220-043` (P2, raw `$e` at 93 code sites); `redactFileSystemPaths` used only at `error_screen.dart:202`.
+- Privacy/logging: `AUDIT-20261220-043` resolved in Report 181 — `redactException` wraps `redactFileSystemPaths` for exception and stack trace text; all 93 raw `$e` sites wrapped (3 `$stackTrace` sites too), raw `$e` code sites = 0; comments and 68 `${e.runtimeType}` lines unchanged.
 - `FilterBuilders`/`FfmpegCommandBuilder`: stable — `_applyLut` branches to absolute `lut3d` at opacity ≥ 0.999 and `split` + `lut3d` + `blend=all_mode=normal:all_opacity=X` below 0.999 (same helper for export and preview).
 - Navigation: Studio tab is index 1, History 2, Home 0 (`floating_capsule_nav_bar.dart`); dashboard/batch/bento route to Studio; `MicrostockNewsScreen` has an in-app back button.
 - Settings UI: `Hardware Acceleration` card is permanently disabled; `Background Processing` toggle replaced by a "Coming soon" notice; legacy prefs keys retained.
@@ -68,8 +67,9 @@ parent_report: 180-resolve-catch-gate-and-commit-report-179.md
 - gitignore_action: unchanged (covers build/, .dart_tool/, *.mp4, Movies/, keystores, test artifacts)
 - dead_code_candidates: `lib/features/history/screens/history_screen.dart` (7-line typedef alias, unreferenced); `SettingsService.getBackgroundProcessing/setBackgroundProcessing` (UI removed, key retained for compatibility); `lib/features/settings/widgets/hardware_acceleration_card.dart` kept for the disabled informational card.
 - junk flagged (not deleted): none new; `build/`, `.dart_tool/`, `Movies/` already ignored
-- report registry: 229/229 report files registered in `0ai_context/index.json` (unique numbers; decimal aliases for legacy duplicates), active root window 174–180, `next_report_number: 181`; 86–94, 96–97 moved to `archive/legacy-pre-103/`, 164–167, 169–173 moved to `archive/phase9-post-v1.1.1/`
+- report registry: 230/230 report files registered in `0ai_context/index.json` (unique numbers; decimal aliases for legacy duplicates), active root window 174–181, `next_report_number: 182`; 86–94, 96–97 moved to `archive/legacy-pre-103/`, 164–167, 169–173 moved to `archive/phase9-post-v1.1.1/`
 - silent-catch gate: empty-body catches in `lib/` = 0 (Report 180 definition); 4 non-empty `catch (_)` fallbacks inventoried in Report 146, permitted (not a gate)
+- raw-exception gate: raw `$e` exception interpolation in `lib/` = 0 code sites (Report 181; 93 wrapped with `redactException`, comments and 68 `${e.runtimeType}` untouched)
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:end -->
 
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:start -->
@@ -110,6 +110,7 @@ parent_report: 180-resolve-catch-gate-and-commit-report-179.md
 - [2026-12-20] Synchronized all Context Mapping Files (`reports/INDEX.md`, `index.json`, `STATE.md`, `HANDOFF.md`, `SEED.md`, `README.md`, `SKILLS.md`, `OPENCODE-TEMPLATE.md`, `reports/README.md`, `CHANGELOG.md`, `findings.json`, `handoff-diff.json`) to `development@40aaa50`: registered Report 178 (`next_report_number` 178 -> 179), fixed broken archived path for 148, added resolved findings `AUDIT-20261212-039`..`042`, and refreshed frontmatter/health metadata; 238/238 tests, 0 analyze issues.
 - [2026-12-20] Deep read-only audit & report registry cleanup (Report 179): moved 86–94, 96–97 to `archive/legacy-pre-103/` and 164–167, 169–173 to `archive/phase9-post-v1.1.1/` (20 `git mv`, no content edits); rebuilt `index.json` to 228 entries / unique numbers (legacy decimal aliases) / `next_report_number: 180`; added active P2 finding `AUDIT-20261220-043` (raw `$e` reintroduced at 93 code sites); updated INDEX/README/STATE/HANDOFF/SEED/CHANGELOG/handoff-diff. Verification blocked on literal `catch (_)` scan = 4 (all non-empty, documented in Report 146; empty catches 0), so Report 179 was stopped without committing.
 - [2026-12-20] Silent-catch gate correction & commit (Report 180): defined the gate as empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` in `lib/` = 0 (matching Report 146 / resolved `AUDIT-20261108-020`), with literal `catch (_)` = 4 documented non-empty fallbacks kept as inventory only (not a gate); documented in `HANDOFF.md` §14; registered Report 180 (229 entries, `next_report_number: 181`), committed Reports 179–180 as `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` on `development` (5 commits ahead of `main`, not pushed), clean working tree.
+- [2026-12-20] Fixed `AUDIT-20261220-043` (Report 181): added `redactException` over `redactFileSystemPaths` in `lib/core/utils/path_redactor.dart`; replaced 93 raw `$e` code sites across 24 files with `${redactException(e)}` (3 `$stackTrace` sites wrapped too); added 4 tests in `test/path_redactor_test.dart` (242/242 total); resolved finding 043 (23 resolved, 1 invalid, 0 active); registered Report 181 (index 230 entries, next 182, INDEX active 174–181); fixed README drift; synced STATE/HANDOFF/SEED/CHANGELOG/handoff-diff; refreshed MCP index; committed as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` on `development` (6 ahead of `main`, not pushed).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->

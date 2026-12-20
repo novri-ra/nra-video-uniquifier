@@ -21,3 +21,9 @@ String redactFileSystemPaths(String text) {
     (m) => '${m.group(1)!}<external storage>/...',
   );
 }
+
+/// Redacts absolute filesystem paths from an exception's string form so
+/// exception text can be logged or shown without leaking device paths.
+String redactException(Object error) {
+  return redactFileSystemPaths(error.toString());
+}

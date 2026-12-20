@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/unified_effect_preset.dart';
 import '../utils/variation_generator.dart';
 import 'settings_service.dart';
+import '../utils/path_redactor.dart';
 
 /// Pure static builders for FFmpeg video and audio filtergraph chains.
 class FilterBuilders {
@@ -457,7 +458,7 @@ class FilterBuilders {
 
       return _applyLut(graph, lutPath, lutOpacity: lutOpacity);
     } catch (e, st) {
-      debugPrint('[FilterBuilders] fallback triggered: $e');
+      debugPrint('[FilterBuilders] fallback triggered: ${redactException(e)}');
       debugPrintStack(stackTrace: st, maxFrames: 8);
       return _fallbackVideoFilter(
         hasVisual: hasVisual,
