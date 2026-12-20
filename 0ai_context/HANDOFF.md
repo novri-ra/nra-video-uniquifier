@@ -2,11 +2,11 @@
 
 ## 1. Project DNA & Executive Summary
 - Name: `nra_video_uniquifier`
-- Version: `1.1.1+7`
-- Current Commit: Report 181 fix commit `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` on `development` (parent `f3970e8`; code baseline `40aaa50`; 6 commits ahead of `main`; MCP graph 4888 nodes / 11904 edges).
+- Version: `1.1.1+8`
+- Current Commit: Report 182 release commit `release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)` on `development` (parent `aed20d0`; code baseline `40aaa50`; 7 commits ahead of `main`; MCP graph 4888 nodes / 11904 edges).
 - Branch: `development`
 - Health Status: Analyze 0 issues, Test 242/242 passed, format clean; silent-catch gate = 0 empty catches (4 documented non-empty `catch (_)` fallbacks inventoried in Report 146, permitted); raw-`$e` gate = 0 code sites (93 wrapped via `redactException`).
-- Executive Summary: Reports 123–163 delivered 3D LUT Color Grading, Custom LUT Import, telemetry, custom export, presets, theme fixes, and the FFmpeg v7 pipeline hardening. Reports 174–177 added the **LUT Intensity slider (0–100%)** with FFmpeg `split` + `lut3d` + `blend=all_mode=normal:all_opacity=X` when opacity < 1.0, a **debounced real-time preview** rendered in place under the slider, a **navigation/settings audit** with fixes (Studio = tab index 1 for Launch Studio / Batch Queue jump / Production Engine card; back button on Microstock News; inert toggles disabled), and **render-stability guards**: 0-byte output detection before export/MediaStore sync (fixes the 99% export hang) and RAM scoring re-enabled for heavy 1080p/2K/4K chains. Reports 179–180 (committed together): read-only deep audit + registry cleanup (all 228 then 229 report files registered, legacy duplicates disambiguated, active root reduced to Reports 174–180, new active finding `AUDIT-20261220-043` P2 privacy: raw `$e` reintroduced at 93 code sites) and the silent-catch gate correction (gate = empty-body catches = 0; 4 non-empty `catch (_)` fallbacks documented in Report 146). Report 181 resolved `AUDIT-20261220-043`: added `redactException` on top of `redactFileSystemPaths` and wrapped all 93 raw `$e` code sites across 24 files (plus 3 `$stackTrace` sites), leaving comments and 68 `${e.runtimeType}` lines untouched; 4 new tests. Ledger: 23 resolved, 1 invalid, 0 active.
+- Executive Summary: Reports 123–163 delivered 3D LUT Color Grading, Custom LUT Import, telemetry, custom export, presets, theme fixes, and the FFmpeg v7 pipeline hardening. Reports 174–177 added the **LUT Intensity slider (0–100%)** with FFmpeg `split` + `lut3d` + `blend=all_mode=normal:all_opacity=X` when opacity < 1.0, a **debounced real-time preview** rendered in place under the slider, a **navigation/settings audit** with fixes (Studio = tab index 1 for Launch Studio / Batch Queue jump / Production Engine card; back button on Microstock News; inert toggles disabled), and **render-stability guards**: 0-byte output detection before export/MediaStore sync (fixes the 99% export hang) and RAM scoring re-enabled for heavy 1080p/2K/4K chains. Reports 179–180 (committed together): read-only deep audit + registry cleanup (all 228 then 229 report files registered, legacy duplicates disambiguated, active root reduced to Reports 174–180, new active finding `AUDIT-20261220-043` P2 privacy: raw `$e` reintroduced at 93 code sites) and the silent-catch gate correction (gate = empty-body catches = 0; 4 non-empty `catch (_)` fallbacks documented in Report 146). Report 181 resolved `AUDIT-20261220-043`: added `redactException` on top of `redactFileSystemPaths` and wrapped all 93 raw `$e` code sites across 24 files (plus 3 `$stackTrace` sites), leaving comments and 68 `${e.runtimeType}` lines untouched; 4 new tests. Ledger: 23 resolved, 1 invalid, 0 active. Report 182: bumped `pubspec.yaml` to `1.1.1+8`, rebuilt the split-per-abi release APK from `aed20d0` (arm64 124,650,660 B, built 2026-12-20 19:12:09 local / 12:12:09Z, SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`), installed it on Realme 3 Pro device `5e599699` (`versionCode=2008`, `versionName=1.1.1`), and registered Report 182 (registry 231 entries, next 183, active 174–182); manual device checklist remains pending.
 
 ## 2. Architecture & Core Systems
 - Built on Flutter 3.47.8 / Dart 3.13.7.
@@ -25,11 +25,11 @@
 - Preview: `requestFilteredPreviewDebounced` (300 ms) renders a single frame into `preview_<ts>.jpg`; provider passes `lutOpacity` into `buildPreviewFilterChain`; `_LutOpacityPreview` renders it under the LUT slider with `ValueKey(path)`.
 
 ## 4. Current Environment & Health
-- Git status: clean on `development` after the Report 181 fix commit (parent `f3970e8`; code baseline `40aaa50`), 6 commits ahead of `main` (not pushed). `main` is still at `6fb1774` (v1.1.1 tag).
+- Git status: clean on `development` after the Report 182 release commit (parent `aed20d0`; code baseline `40aaa50`), 7 commits ahead of `main` (not pushed). `main` is still at `6fb1774` (v1.1.1 tag).
 - Analysis: 0 issues (`dart analyze --fatal-infos`).
 - Tests: 242/242 passing (`flutter test`).
 - Format: clean (`dart format --output=none --set-exit-if-changed lib test`).
-- MCP index: refreshed after Report 181 — 4888 nodes / 11904 edges, indexed at 2026-12-20T11:52:51Z (mode moderate). Graph queries on Reports 174–181 code are current.
+- MCP index: refreshed after Report 181 — 4888 nodes / 11904 edges, indexed at 2026-12-20T11:55:12Z (mode moderate; normalized to current `index_status`). Report 182 changed only `pubspec.yaml` version and context docs (no `lib/` changes), so graph queries on Reports 174–181 code are current.
 - Silent-catch gate (Report 180): gate counts empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` in `lib/` → 0; the 4 non-empty `catch (_)` fallbacks documented in Report 146 are inventoried and permitted, not a failure.
 - Raw exception interpolation gate (Report 181): raw `$e` exception interpolation in `lib/` = 0 code sites (bounded regex `\$e([^A-Za-z0-9_.]|$)`, comments excluded); wrap exceptions and stack traces with `redactException(e)` / `redactException(stackTrace)`.
 
@@ -38,7 +38,7 @@
 - `lib/features/`: UI screens and widgets (Dashboard, Studio/Process, History, Microstock News, Profile, Settings, Navigation).
 - `assets/luts/`: 32 bundled `.cube` LUT presets plus the drop-in directory for the `lut3d` filter.
 - `test/`: unit and widget test suite (27 files, 242 tests).
-- `0ai_context/`: context mapping files, reports (174–181 active; 86–173 plus earlier phases archived), raw evidence. Every report file is registered in `index.json`.
+- `0ai_context/`: context mapping files, reports (174–182 active; 86–173 plus earlier phases archived), raw evidence. Every report file is registered in `index.json`.
 
 ## 6. Build, Test & Verification Commands
 - `dart analyze --fatal-infos`
@@ -50,13 +50,14 @@
 - **Report 179**: Read-only deep audit + registry cleanup (committed with Report 180): moved 86–94, 96–97 to `archive/legacy-pre-103/` and 164–167, 169–173 to `archive/phase9-post-v1.1.1/`; registered all 228 then 229 report files in `index.json` (now `next_report_number: 181`, 0 missing/unregistered/dupes); added active P2 finding `AUDIT-20261220-043` (raw `$e` privacy regression).
 - **Report 180**: Corrected the silent-catch verification gate to the empty-catch definition (`catch\s*\([^)]*\)\s*\{\s*\}` = 0, matching Report 146 / still-resolved `AUDIT-20261108-020`); the literal `catch (_)` scan is retained as an inventory (4 non-empty fallbacks, not a gate). Documented in §14, registered Report 180 (229 entries, next 181), committed Reports 179–180, clean tree, 5 commits ahead of `main` (not pushed).
 - **Report 181**: Fixed `AUDIT-20261220-043`; added `redactException` helper over `redactFileSystemPaths` and replaced 93 raw `$e` code sites in 24 files with `${redactException(e)}` (3 `$stackTrace` sites wrapped too); 4 new tests (242/242); ledger 23 resolved / 1 invalid / 0 active; registry 230 entries / next 182; README drift fixed; committed as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (6 ahead of `main`, not pushed).
+- **Report 182**: Release rebuild `1.1.1+8` from HEAD `aed20d0`: bumped `pubspec.yaml` version line only, ran `flutter pub get`, `flutter build apk --release` (universal 300,799,110 B), and `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols`; arm64 `app-arm64-v8a-release.apk` 124,650,660 B built 2026-12-20 19:12:09 local / 12:12:09Z (SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`), `aapt` `versionCode=2008` / `versionName=1.1.1`, symbol map `app.android-arm64.symbols` contains `redactException`; installed on Realme 3 Pro device `5e599699` via `adb install -r` (`Success`); registry 231 entries / next 183 / active 174–182; manual device checklist pending; committed as `release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)` (7 ahead of `main`, not pushed).
 - v1.1.1 released at `6fb1774`: pipeline fixes (decimate PTS normalization, duplicate noise collapse, LUT ordering, canvas drawbox) and removal of resolution-based guards (now re-scored for heavy chains per Report 175). 0 active findings (ledger: 23 resolved, 1 invalid).
 - Rendering pipeline hardened for FFmpeg v7.1.1 (complex graph conversion, `fifo` removal).
 
 ## 8. In-Flight Work & Open Threads
-- None in code. Pending: install the 2026-12-12 11:03:17 `arm64-v8a` APK on the Realme 3 Pro and device-test the LUT preview slider, navigation buttons, and a heavy export (LUT opacity < 100%).
-- Reports 179–181 are committed (Report 181 fix is HEAD, parent `f3970e8`), tree clean. Pending: Realme 3 Pro device validation of Reports 175/177 changes.
-- `development` is 6 commits ahead of `main` and not yet pushed.
+- None in code. Pending manual device validation: installed `1.1.1+8` arm64 APK (built 2026-12-20 19:12:09 local) on Realme 3 Pro device `5e599699`; run the checklist in §15 and record results in Report 183.
+- Reports 179–182 are committed (Report 182 release is HEAD, parent `aed20d0`), tree clean. Pending: Realme 3 Pro manual checklist for post-v1.1.1 changes.
+- `development` is 7 commits ahead of `main` and not yet pushed.
 
 ## 9. Blockers, Risks & Technical Debt
 - Active findings: 0 (ledger: 23 resolved, 1 invalid, 0 active; `AUDIT-20261220-043` resolved by Report 181).
@@ -136,15 +137,14 @@ static Future<void> _dispatchTelemetry(Map<String, dynamic> payload) async {
 - **Tab indices**: `0` = Home, `1` = Studio, `2` = History, `3` = Profile (`floating_capsule_nav_bar.dart`). Do not assume Studio is 0 or 2.
 
 ## 15. Next Immediate Actions
-- Install `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (built 2026-12-12 11:03:17) on the Realme 3 Pro.
-- Verify: Launch Studio button, Batch Queue "jump to studio", Production Engine card, Microstock News back button, LUT Intensity slider 0% → 50% → 100% (preview strip updates, no render spam), and a heavy 1080p export (ensure either success or the friendly RAM-guard message).
-- Push `development` (6 commits ahead of `main`) to origin when requested.
+- Manual device validation pending on installed `1.1.1+8` (`versionCode=2008`; `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`, 124,650,660 B, built 2026-12-20 19:12:09 local / 12:12:09Z; installed on Realme 3 Pro device `5e599699` at 2026-12-20 19:12:54, `Success`). Verify: Launch Studio button, Batch Queue "jump to studio", Production Engine card, Microstock News back button, LUT Intensity slider 0% → 50% → 100% (preview strip updates, no render spam), and a heavy 1080p export (either success or the friendly RAM-guard message). Record results in Report 183.
+- Push `development` (7 commits ahead of `main`) to origin when requested.
 
 ## 16. Release Verification & Sign-Off
-- Version: `1.1.1+7`
-- Build Artifact: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (126,157,988 B, split-per-abi, built 2026-12-12 11:03:17; contains `LutOpacityPreview` and `requestFilteredPreviewDebounced` symbols in `libapp.so`)
+- Version: `1.1.1+8`
+- Build Artifact: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (124,650,660 B = 118.9 MB, split-per-abi arm64, built 2026-12-20 19:12:09 local / 12:12:09Z from `aed20d0`, SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`, `versionCode=2008` / `versionName=1.1.1`; installed on Realme 3 Pro device `5e599699` 2026-12-20 19:12:54; obfuscated `libapp.so` symbol lookup inconclusive, matching split-debug-info symbol map `build/app/outputs/symbols/app.android-arm64.symbols` contains `redactException`, `redactFileSystemPaths`, `LutOpacityPreview`, and `requestFilteredPreviewDebounced`; older APK artifacts retained)
 - Test Suite: 242/242 passed
 - Static Analysis: 0 issues
-- Device Validation: PASSED on Realme 3 Pro for v1.1.1 (Report 171); Reports 175/177 changes pending device test.
-- Reports 179–181 (committed): registry 230/230 files, 0 missing/unregistered/dupes, `next_report_number: 182`; silent-catch gate (empty-body catches) 0 with 4 non-empty `catch (_)` fallbacks inventoried (not a gate); raw-`$e` gate 0 code sites; ledger 23 resolved, 1 invalid, 0 active.
-- Status: Production Ready (pending re-validation of post-v1.1.1 changes).
+- Device Validation: PASSED on Realme 3 Pro for v1.1.1 (Report 171); installed `1.1.1+8` (`versionCode=2008`) on Realme 3 Pro device `5e599699`; manual checklist for post-v1.1.1 changes pending in Report 183.
+- Reports 179–182 (committed): registry 231/231 files, 0 missing/unregistered/dupes, `next_report_number: 183`; silent-catch gate (empty-body catches) 0 with 4 non-empty `catch (_)` fallbacks inventoried (not a gate); raw-`$e` gate 0 code sites; ledger 23 resolved, 1 invalid, 0 active.
+- Status: Production Ready (pending manual device checklist for post-v1.1.1 changes).

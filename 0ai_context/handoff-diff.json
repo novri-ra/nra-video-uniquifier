@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T11:36:44Z",
+  "generated_at": "2026-12-20T12:16:04Z",
   "previous_handoff": "0ai_context/raw/handoff-diff.json",
   "resolved": [],
   "added": [],
@@ -29,15 +29,17 @@
     "REPORT-179": "Deep read-only audit + registry cleanup (committed with Report 180): moved 86-94, 96-97 to archive/legacy-pre-103 and 164-167, 169-173 to archive/phase9-post-v1.1.1; index.json 228 entries with unique numbers (legacy decimal aliases), next_report_number 180; INDEX/README/STATE/HANDOFF/SEED/CHANGELOG/handoff-diff synced; added active P2 privacy finding AUDIT-20261220-043 (93 raw $e code sites); initial stop on literal catch (_) verification gate (4 vs expected 0).",
     "REPORT-180": "Resolved the catch-gate discrepancy: gate corrected to empty-body catches catch\\s*\\([^)]*\\)\\s*\\{\\s*\\} in lib/ = 0 (matches Report 146 and resolved AUDIT-20261108-020); literal catch (_) = 4 documented non-empty fallbacks kept as inventory only, not a failure. Definition recorded in HANDOFF.md §14. Registered Report 180 (index.json 229 entries, next_report_number 181; reports/INDEX.md active 174-180), committed Reports 179-180 as chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180) on development (5 ahead of main, not pushed), clean tree; 238/238 tests, 0 analyze issues, format clean.",
     "REPORT-180-COMMIT": "Committed Reports 179-180 on development (parent 4001eb5): Reports 179-180 sync chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180); clean tree; ahead_main 5; pushed no.",
-    "REPORT-181": "Fixed AUDIT-20261220-043 (P2 privacy): added redactException(Object error) in lib/core/utils/path_redactor.dart built on redactFileSystemPaths; replaced 93 raw $e code sites across 24 files with ${redactException(e)}, wrapped 3 accompanying $stackTrace sites through the same helper, left the 2 comments and 68 safe ${e.runtimeType} lines untouched; added 4 tests in test/path_redactor_test.dart (12 in file, 242/242 suite); resolved finding 043 (24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (index 230 entries, next_report_number 182, reports/INDEX.md active 174-181); fixed README drift to 230 entries / next 182 / active 174-181; refreshed MCP graph to 4888 nodes / 11904 edges at 2026-12-20T11:52:51Z.",
-    "REPORT-181-COMMIT": "Committed Report 181 on development (parent f3970e8): fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043); clean tree; ahead_main 6; pushed no."
+    "REPORT-181": "Fixed AUDIT-20261220-043 (P2 privacy): added redactException(Object error) in lib/core/utils/path_redactor.dart built on redactFileSystemPaths; replaced 93 raw $e code sites across 24 files with ${redactException(e)}, wrapped 3 accompanying $stackTrace sites through the same helper, left the 2 comments and 68 safe ${e.runtimeType} lines untouched; added 4 tests in test/path_redactor_test.dart (12 in file, 242/242 suite); resolved finding 043 (24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (index 230 entries, next_report_number 182, reports/INDEX.md active 174-181); fixed README drift to 230 entries / next 182 / active 174-181; refreshed MCP graph to 4888 nodes / 11904 edges at 2026-12-20T11:55:12Z.",
+    "REPORT-181-COMMIT": "Committed Report 181 on development (parent f3970e8): fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043); clean tree; ahead_main 6; pushed no.",
+    "REPORT-182": "Release rebuild 1.1.1+8 from HEAD aed20d0: bumped pubspec.yaml version line to 1.1.1+8; flutter pub get; flutter build apk --release (universal app-release.apk 300,799,110 B) and flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols green; arm64 app-arm64-v8a-release.apk 124,650,660 B built 2026-12-20 19:12:09 local / 12:12:09Z (SHA-256 e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f); aapt versionCode=2008 versionName=1.1.1; obfuscated libapp.so symbol lookup inconclusive, matching split-debug-info symbol map app.android-arm64.symbols contains redactException; adb installed on Realme 3 Pro device 5e599699 (Success, versionCode 2008, versionName 1.1.1); registered Report 182 (index 231 entries, next_report_number 183, reports/INDEX.md active 174-182); ledger unchanged 24 entries / 23 resolved / 1 invalid / 0 active; MCP graph 4888 nodes / 11904 edges at indexed_at 2026-12-20T11:55:12Z; manual device checklist pending.",
+    "REPORT-182-COMMIT": "Committed Report 182 on development (parent aed20d0): release: rebuild APK 1.1.1+8 from aed20d0 (Report 182); clean tree; ahead_main 7; pushed no."
   },
   "health_change": {
     "analyze": "0 -> 0",
-    "test": "238/238 -> 242/242",
+    "test": "242/242 -> 242/242",
     "format": "No formatting issues",
-    "graph": "4888 nodes / 11904 edges (refreshed 2026-12-20T11:52:51Z, mode moderate)",
-    "findings": "1 active -> 0 active (AUDIT-20261220-043 resolved in report 181); 23 resolved, 1 invalid",
-    "registry": "229 entries -> 230 entries; next_report_number 181 -> 182; silent-catch gate: empty-body catches = 0 (non-empty catch (_) inventory = 4, Report 146); raw-$e gate: 93 -> 0 code sites"
+    "graph": "4888 nodes / 11904 edges (unchanged; indexed_at 2026-12-20T11:55:12Z, mode moderate; Report 182 changed no lib/ files)",
+    "findings": "0 active -> 0 active (unchanged; 24 entries: 23 resolved, 1 invalid)",
+    "registry": "230 entries -> 231 entries; next_report_number 182 -> 183; active window 174-181 -> 174-182; version 1.1.1+7 -> 1.1.1+8; release arm64 APK rebuilt (124,650,660 B, 2026-12-20 19:12:09 local) and installed on Realme 3 Pro device 5e599699 (versionCode 2008)"
   }
 }

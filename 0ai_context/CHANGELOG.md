@@ -32,7 +32,14 @@
 - Added 4 unit tests in `test/path_redactor_test.dart` (12 tests in file; full suite 242/242); analyze 0 issues, format clean.
 
 ### Changed
-- Resolved `AUDIT-20261220-043` in `findings.json` (ledger 24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (`index.json` 230 entries, `next_report_number: 182`, `reports/INDEX.md` active 174–181); fixed README drift; refreshed MCP graph (4888 nodes / 11904 edges at 2026-12-20T11:52:51Z). Committed on `development` as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (6 commits ahead of `main`, not pushed).
+- Resolved `AUDIT-20261220-043` in `findings.json` (ledger 24 entries: 23 resolved, 1 invalid, 0 active); registered Report 181 (`index.json` 230 entries, `next_report_number: 182`, `reports/INDEX.md` active 174–181); fixed README drift; refreshed MCP graph (4888 nodes / 11904 edges at 2026-12-20T11:55:12Z). Committed on `development` as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (6 commits ahead of `main`, not pushed).
+
+## Post-v1.1.1 — Rebuild Release APK 1.1.1+8 (2026-12-20, Report 182)
+
+### Changed
+- Bumped `pubspec.yaml` version to `1.1.1+8` and rebuilt the split-per-abi release APK from HEAD `aed20d0` (`flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols`); arm64 `app-arm64-v8a-release.apk` is 124,650,660 B (118.9 MB), built 2026-12-20 19:12:09 local / 12:12:09Z, SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`.
+- Installed `1.1.1+8` on Realme 3 Pro device `5e599699` via `adb install -r` (`Success`; `versionCode=2008`, `versionName=1.1.1`); manual device checklist pending (LUT preview slider 0% -> 50% -> 100%, Launch Studio, Batch Queue jump-to-studio, Production Engine card, Microstock News back button, heavy 1080p export).
+- Registered Report 182 (`index.json` 231 entries, `next_report_number: 183`, `reports/INDEX.md` active 174–182); ledger unchanged (24 entries: 23 resolved, 1 invalid, 0 active); MCP graph unchanged at 4888 nodes / 11904 edges (`indexed_at: 2026-12-20T11:55:12Z`); committed on `development` as `release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)` (7 ahead of `main`, not pushed).
 
 ## v2.0.0+72 (2026-11-03)
 

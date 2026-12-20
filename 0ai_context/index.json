@@ -1,5 +1,5 @@
 {
-  "next_report_number": 182,
+  "next_report_number": 183,
   "reports": [
     {
       "number": 1,
@@ -1150,6 +1150,11 @@
       "number": 181,
       "type": "fix",
       "path": "reports/181-fix-raw-e-interpolation-audit-043.md"
+    },
+    {
+      "number": 182,
+      "type": "release",
+      "path": "reports/182-rebuild-release-apk-post-report-181.md"
     }
   ]
 }

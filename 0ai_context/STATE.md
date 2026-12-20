@@ -3,29 +3,31 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-12-20T11:52:29Z
+generated_at: 2026-12-20T12:16:04Z
 evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
-parent_report: 181-fix-raw-e-interpolation-audit-043.md
+parent_report: 182-rebuild-release-apk-post-report-181.md
 ---
 
 # Project State — nra_video_uniquifier
 
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
 ## Timestamp
-- UTC: 2026-12-20T11:52:29Z
+- UTC: 2026-12-20T12:16:04Z
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 ## Git Status
-- Branch: development (6 commits ahead of main; Report 181 committed)
-- HEAD: `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` (parent `f3970e8`; code baseline `40aaa50`)
-- Version: 1.1.1+7 (`pubspec.yaml`)
-- Status: clean working tree; Report 181 committed; raw `$e` code sites 0; work not pushed
+- Branch: development (7 commits ahead of main; Report 182 committed)
+- HEAD: `release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)` (parent `aed20d0`; code baseline `40aaa50`)
+- Version: 1.1.1+8 (`pubspec.yaml`)
+- Status: clean working tree; Report 182 committed; release APK 1.1.1+8 rebuilt and installed on Realme 3 Pro; manual checklist pending; work not pushed
+- Release artifact: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (arm64, 124,650,660 B = 118.9 MB, built 2026-12-20 19:12:09 local / 12:12:09Z, SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`; installed on Realme 3 Pro device `5e599699`, versionCode 2008, versionName 1.1.1, 2026-12-20 19:12:54)
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=commits:start -->
 ## Recent Commits
-- `HEAD` 2026-12-20 fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)
+- `HEAD` 2026-12-20 release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)
+- `aed20d0` 2026-12-20 fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)
 - `f3970e8` 2026-12-20 chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)
 - `4001eb5` 2026-12-20 chore(context): synchronize mapping files and register Report 178
 - `40aaa50` 2026-12-12 feat(ui): add real-time LUT opacity preview with debounce
@@ -37,17 +39,17 @@ parent_report: 181-fix-raw-e-interpolation-audit-043.md
 
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
 ## Active TODO / Next Item
-- Install `app-arm64-v8a-release.apk` (built 2026-12-12 11:03:17) on Realme 3 Pro and device-test: Studio/History nav buttons, Microstock News back button, LUT Intensity slider preview + heavy export (Report 175/177).
-- Push `development` (6 commits ahead of `main`) when requested.
+- Run the pending manual checklist on Realme 3 Pro (device `5e599699`; installed `1.1.1+8` versionCode 2008, built 2026-12-20 19:12:09): Launch Studio, Batch Queue jump-to-studio, Production Engine card, Microstock News back button, LUT Intensity 0% -> 50% -> 100% preview strip, heavy 1080p export (success or RAM-guard message); record results in Report 183.
+- Push `development` (7 commits ahead of `main`) when requested.
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 ## MCP Index Status
 - Status: ready
 - Nodes: 4888, Edges: 11904
-- Indexed at: 2026-12-20T11:52:51Z (mode=moderate)
+- Indexed at: 2026-12-20T11:55:12Z (mode=moderate)
 - Coverage note: 5 parse-partial files / 7 ranges (native glue `linux/runner/*.cc`, `windows/runner/*.cpp` plus archived report 169 line 198) — use grep for those ranges.
-- Freshness note: refreshed with `index_repository(mode=moderate)` after Report 181 changes; graph facts cover Reports 174–181, and excluded-by-design files remain listed by `index_status`.
+- Freshness note: refreshed with `index_repository(mode=moderate)` after Report 181 changes; graph facts cover Reports 174–181. Report 182 changed only `pubspec.yaml` version and context docs (no `lib/` changes), so the graph remains current; excluded-by-design files remain listed by `index_status`.
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=health:start -->
@@ -67,7 +69,8 @@ parent_report: 181-fix-raw-e-interpolation-audit-043.md
 - gitignore_action: unchanged (covers build/, .dart_tool/, *.mp4, Movies/, keystores, test artifacts)
 - dead_code_candidates: `lib/features/history/screens/history_screen.dart` (7-line typedef alias, unreferenced); `SettingsService.getBackgroundProcessing/setBackgroundProcessing` (UI removed, key retained for compatibility); `lib/features/settings/widgets/hardware_acceleration_card.dart` kept for the disabled informational card.
 - junk flagged (not deleted): none new; `build/`, `.dart_tool/`, `Movies/` already ignored
-- report registry: 230/230 report files registered in `0ai_context/index.json` (unique numbers; decimal aliases for legacy duplicates), active root window 174–181, `next_report_number: 182`; 86–94, 96–97 moved to `archive/legacy-pre-103/`, 164–167, 169–173 moved to `archive/phase9-post-v1.1.1/`
+- report registry: 231/231 report files registered in `0ai_context/index.json` (unique numbers; decimal aliases for legacy duplicates), active root window 174–182, `next_report_number: 183`; 86–94, 96–97 moved to `archive/legacy-pre-103/`, 164–167, 169–173 moved to `archive/phase9-post-v1.1.1/`
+- release artifact: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` rebuilt from `aed20d0` at `1.1.1+8` (2026-12-20 19:12:09 local; arm64 124,650,660 B; SHA-256 `e1b6f943...`); installed on Realme 3 Pro device `5e599699` (`versionCode=2008`, `versionName=1.1.1`); manual checklist pending; older APK artifacts retained
 - silent-catch gate: empty-body catches in `lib/` = 0 (Report 180 definition); 4 non-empty `catch (_)` fallbacks inventoried in Report 146, permitted (not a gate)
 - raw-exception gate: raw `$e` exception interpolation in `lib/` = 0 code sites (Report 181; 93 wrapped with `redactException`, comments and 68 `${e.runtimeType}` untouched)
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:end -->
@@ -111,6 +114,7 @@ parent_report: 181-fix-raw-e-interpolation-audit-043.md
 - [2026-12-20] Deep read-only audit & report registry cleanup (Report 179): moved 86–94, 96–97 to `archive/legacy-pre-103/` and 164–167, 169–173 to `archive/phase9-post-v1.1.1/` (20 `git mv`, no content edits); rebuilt `index.json` to 228 entries / unique numbers (legacy decimal aliases) / `next_report_number: 180`; added active P2 finding `AUDIT-20261220-043` (raw `$e` reintroduced at 93 code sites); updated INDEX/README/STATE/HANDOFF/SEED/CHANGELOG/handoff-diff. Verification blocked on literal `catch (_)` scan = 4 (all non-empty, documented in Report 146; empty catches 0), so Report 179 was stopped without committing.
 - [2026-12-20] Silent-catch gate correction & commit (Report 180): defined the gate as empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` in `lib/` = 0 (matching Report 146 / resolved `AUDIT-20261108-020`), with literal `catch (_)` = 4 documented non-empty fallbacks kept as inventory only (not a gate); documented in `HANDOFF.md` §14; registered Report 180 (229 entries, `next_report_number: 181`), committed Reports 179–180 as `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` on `development` (5 commits ahead of `main`, not pushed), clean working tree.
 - [2026-12-20] Fixed `AUDIT-20261220-043` (Report 181): added `redactException` over `redactFileSystemPaths` in `lib/core/utils/path_redactor.dart`; replaced 93 raw `$e` code sites across 24 files with `${redactException(e)}` (3 `$stackTrace` sites wrapped too); added 4 tests in `test/path_redactor_test.dart` (242/242 total); resolved finding 043 (23 resolved, 1 invalid, 0 active); registered Report 181 (index 230 entries, next 182, INDEX active 174–181); fixed README drift; synced STATE/HANDOFF/SEED/CHANGELOG/handoff-diff; refreshed MCP index; committed as `fix(privacy): redact raw exception interpolation at 93 sites (Report 181, AUDIT-20261220-043)` on `development` (6 ahead of `main`, not pushed).
+- [2026-12-20] Release rebuild 1.1.1+8 (Report 182): bumped `pubspec.yaml` to `1.1.1+8`; rebuilt split-per-abi release APK from `aed20d0` with `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols` (arm64 `app-arm64-v8a-release.apk` 124,650,660 B, built 2026-12-20 19:12:09 local / 12:12:09Z, SHA-256 `e1b6f94318e1256c1bb229c0d3edc44aa13982413bec9811405d61287488f26f`); installed on Realme 3 Pro device `5e599699` (`versionCode=2008`, `versionName=1.1.1`); matched symbol map `app.android-arm64.symbols` contains `redactException`; registered Report 182 (index 231 entries, `next_report_number: 183`, INDEX active 174–182); synced STATE/HANDOFF/SEED/CHANGELOG/handoff-diff/READMEs; normalized MCP `indexed_at` to 2026-12-20T11:55:12Z; manual device checklist pending; committed as `release: rebuild APK 1.1.1+8 from aed20d0 (Report 182)` on `development` (7 ahead of `main`, not pushed).
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 <!-- 0AI_CONTEXT:HUMAN:start -->
