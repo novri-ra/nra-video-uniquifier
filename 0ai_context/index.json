@@ -1,5 +1,5 @@
 {
-  "next_report_number": 178,
+  "next_report_number": 179,
   "reports": [
     {
       "number": 103,
@@ -174,7 +174,7 @@
     {
       "number": 148,
       "type": "fix",
-      "path": "reports/archive/phase8-v1.1.1/148-fix-lut-wiring-p1.md"
+      "path": "reports/archive/phase8-v1.1.1/148-fix-p1-lut-full-wiring.md"
     },
     {
       "number": 149,
@@ -310,6 +310,11 @@
       "number": 177,
       "type": "feat",
       "path": "reports/177-feat-lut-opacity-preview.md"
+    },
+    {
+      "number": 178,
+      "type": "chore",
+      "path": "reports/178-chore-context-mapping-sync.md"
     }
   ]
 }

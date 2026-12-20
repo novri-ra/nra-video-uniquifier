@@ -152,5 +152,37 @@
     "resolved_by": "report 148 (full LUT pipeline wiring: batch, startup restore, and preview filter chain)",
     "progress": "All three integration gaps closed: BatchQueueProvider now forwards lutName, UniquifierProvider restores lutName from SettingsService on startup, FilterBuilders.buildPreviewFilterChain now injects lut3d, and FFmpegService._appendLutIfMissing prevents double-apply.",
     "remaining_work": null
+  },
+  {
+    "id": "AUDIT-20261212-039",
+    "severity": "P1",
+    "category": "correctness",
+    "description": "Studio launch actions routed to the wrong bottom-nav tab (History index 2 instead of Studio index 1): dashboard Launch Studio, Batch Queue jump-to-studio, and Production Engine card.",
+    "status": "resolved",
+    "resolved_by": "report 175 (NAV-01..03: setTabIndex(1) in dashboard_screen.dart, batch_queue_tab_screen.dart, and bento_metric_grid.dart); registered in report 178"
+  },
+  {
+    "id": "AUDIT-20261212-040",
+    "severity": "P2",
+    "category": "navigation",
+    "description": "MicrostockNewsScreen had no in-app back button; TopAppBar showBackButton defaulted to false so only the system back gesture could leave the screen.",
+    "status": "resolved",
+    "resolved_by": "report 175 (NAV-04: TopAppBar showBackButton: true in microstock_news_screen.dart); registered in report 178"
+  },
+  {
+    "id": "AUDIT-20261212-041",
+    "severity": "P2",
+    "category": "quality",
+    "description": "Settings inert toggles: Background Processing had no pipeline consumer and Hardware Acceleration was ignored by the software-locked renderer, yet both displayed actionable switches.",
+    "status": "resolved",
+    "resolved_by": "report 175 (SET-01/SET-02: Background Processing replaced with Coming soon notice; Hardware Acceleration card permanently disabled); registered in report 178"
+  },
+  {
+    "id": "AUDIT-20261212-042",
+    "severity": "P1",
+    "category": "correctness",
+    "description": "Export could hang at 99%: FFmpeg success left a 0-byte output that was synced to MediaStore without validation, and heavy 1080p chains bypassed RAM scoring.",
+    "status": "resolved",
+    "resolved_by": "report 175 (MediaScannerService.ensureRenderable 0-byte guard + FfmpegService._memoryGuardMessage heavy-chain 1080p scoring); registered in report 178"
   }
 ]

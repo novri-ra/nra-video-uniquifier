@@ -1,5 +1,17 @@
 # Changelog — NRA Video Uniquifier
 
+## Post-v1.1.1 (2026-12-12, Reports 174–177)
+
+### Added
+- **LUT Intensity slider (0–100%)**: `lutOpacity` persisted as `app_lut_opacity`; FFmpeg blend (`split` + `lut3d` + `blend=all_mode=normal:all_opacity=X`) below 0.999, legacy absolute `lut3d` at ≥ 0.999 (Report 174).
+- **Debounced real-time LUT preview strip**: 300 ms debounce while dragging, immediate render on release; preview frame shown under the slider with spinner and `ValueKey(path)` (Report 177).
+
+### Fixed
+- Navigation tab indices: Launch Studio, Batch Queue jump-to-studio, and Production Engine card open Studio (tab 1); Microstock News gains an in-app back button (Report 175).
+- Inert Settings toggles: Background Processing replaced by a "Coming soon" notice; Hardware Acceleration card permanently disabled (Report 175).
+- Export hang at 99%: 0-byte output guard (`MediaScannerService.ensureRenderable`) before export/MediaStore sync, and RAM scoring restored for heavy 1080p chains (Report 175).
+- Context mapping files synchronized to `development@40aaa50`; Report 178 registered (`next_report_number: 179`) and resolved findings `AUDIT-20261212-039`–`042` recorded (Report 178).
+
 ## v2.0.0+72 (2026-11-03)
 
 ### Major Features (Sprint 64–68)

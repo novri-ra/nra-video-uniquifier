@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-16T01:38:23Z",
+  "generated_at": "2026-12-20T07:50:19Z",
   "previous_handoff": "0ai_context/raw/handoff-diff.json",
   "resolved": [],
   "added": [],
@@ -12,12 +12,25 @@
     "REPORT-160": "Release v1.1.0+6: bumped version to 1.1.0+6 in pubspec.yaml, updated CHANGELOG.md, compiled production release APK, and synchronized Context Mapping. Zero analyze issues. 229/229 tests passed.",
     "REPORT-161": "Bypass OOM Guard for 1080p: added total bypass for targetResolution == TargetResolution.r1080p in FfmpegService._isHighOomRisk, allowing unrestricted visual effects on 1080p while keeping 2K/4K budget limits. Zero analyze issues. 229/229 tests passed.",
     "REPORT-162": "Dynamic Theme Adaptation for ErrorScreen: replaced hardcoded dark palette tokens with dynamic Theme.of(context).colorScheme tokens across Scaffold, HeroHeader, DiagnosticsLog, TelemetryLogBox, RecommendedFixes, and ActionButtons, fixing low contrast in Light Mode. Zero analyze issues. 229/229 tests passed.",
-    "REPORT-163": "FFmpeg v7 Complex Filter Graphs: removed the deleted `fifo` filter, converted FilterBuilders to raw graph emitters (complex video `[0:v]…[vout]`, audio `[0:a]…[aout]`), made FfmpegCommandBuilder the single `-filter_complex`/`-map`/codec authority, removed duplicate `-max_muxing_queue_size 20` and trailing hardcoded codec flags, chained canvas+effect graphs, forwarded lutPath to exports, and normalised LUT paths to `/` for Android. Zero analyze issues. 229/229 tests passed."
+    "REPORT-163": "FFmpeg v7 Complex Filter Graphs: removed the deleted `fifo` filter, converted FilterBuilders to raw graph emitters (complex video `[0:v]…[vout]`, audio `[0:a]…[aout]`), made FfmpegCommandBuilder the single `-filter_complex`/`-map`/codec authority, removed duplicate `-max_muxing_queue_size 20` and trailing hardcoded codec flags, chained canvas+effect graphs, forwarded lutPath to exports, and normalised LUT paths to `/` for Android. Zero analyze issues. 229/229 tests passed.",
+    "REPORT-164": "Context re-map and evidence refresh under schema 3.1; MCP graph 3364 nodes / 8130 edges; SEED layout and SKILLS MCP tool names corrected. Zero analyze issues. 237/237 tests passed.",
+    "REPORT-165": "Post-release documentation sync and version reconciliation (v1.1.1 official vs v2.0.0+72 internal scheme).",
+    "REPORT-166": "Archived reports 143-163 into reports/archive/phase8-v1.1.1/.",
+    "REPORT-167": "Final docs commit and registry sync.",
+    "REPORT-169": "Audit: effect/LUT pipeline UI to FFmpeg; identified LUT wiring gaps.",
+    "REPORT-170": "Fixed P0 LUT pipeline (hasVisual, fallback pass-through, noCompress for .cube assets).",
+    "REPORT-171": "Final device validation passed on Realme 3 Pro (v1.1.1).",
+    "REPORT-172": "Fixed ModifiersCard RenderFlex overflow; suite 238/238.",
+    "REPORT-173": "Final deployment sync; rebuilt split-per-abi APKs and installed v1.1.1.",
+    "REPORT-174": "Navigation/settings audit (NAV-01..04, SET-01/02) and LUT opacity slider with FFmpeg blend.",
+    "REPORT-175": "Fixed navigation targets, disabled inert settings toggles, added 0-byte export guard and heavy-chain RAM scoring (reports 174 findings).",
+    "REPORT-177": "Added debounced real-time LUT opacity preview strip under the slider.",
+    "REPORT-178": "Context mapping sync: index.json 63 entries (next_report_number 179), fixed archived path for 148, added AUDIT-20261212-039..042, refreshed frontmatter and INDEX.md active reports 164-178."
   },
   "health_change": {
     "analyze": "0 -> 0",
-    "test": "229/229 -> 229/229",
+    "test": "229/229 -> 238/238",
     "format": "No formatting issues",
-    "graph": "2908 nodes / 7070 edges (unchanged)"
+    "graph": "2908 nodes / 7070 edges -> 3364 nodes / 8130 edges (indexed 2026-12-10T01:32:04Z)"
   }
 }

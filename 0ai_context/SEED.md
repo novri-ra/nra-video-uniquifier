@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-12-10T01:36:00Z
+generated_at: 2026-12-20T07:50:19Z
 evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
-parent_report: 164-update-evidence-refresh.md
+parent_report: 178-chore-context-mapping-sync.md
 ---
 
 # Project Seed — nra_video_uniquifier
@@ -19,14 +19,14 @@ MCP project key: `nra_video_uniquifier`. Never trust model memory over `0ai_cont
 <!-- 0AI_CONTEXT:auto-line -->High-performance Flutter video uniquifier and anti-fingerprint suite with advanced FFmpeg integration, software-locked H.264 rendering pipeline (`libx264`), and robust privacy controls.
 - Stack: Flutter 3.47.8 / Dart 3.13.7 (pubspec sdk `>=3.10.0 <4.0.0`)
 - App Version: 1.1.1+7
-- Scale: 100 Dart files under `lib/`, 27 test files under `test/`
+- Scale: 99 Dart files under `lib/`, 27 test files under `test/` (238 tests)
 <!-- 0AI_CONTEXT:HYBRID:id=identity:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=cmd:start -->
 ## §2 Command Cheat Sheet
 - Install: `flutter pub get`
 - Run: `flutter run`
-- Test: `flutter test` (27 suites, 237 tests at last green run)
+- Test: `flutter test` (27 files, 238 tests at last green run)
 - Lint / static analysis: `flutter analyze` (0 issues at last green run)
 - Format: `dart format --output=none --set-exit-if-changed lib test`
 - Build (Android): `flutter build apk --release`
@@ -41,8 +41,11 @@ Entry point `lib/main.dart` → `VideoUniquifierApp` (E-01, E-02). Feature-first
 
 - **Pipeline**: `UniquifierProvider` (+ `uniquifier_media`, `_modifiers`, `_preset`, `_progress` mixins) → `FfmpegService` (E-08) → `ffmpeg/ffmpeg_command_builder.dart`, `filter_builders.dart`, `ffmpeg_file_helper.dart`, `ffmpeg_metadata_builder.dart`, `media_probe_helper.dart` → FFmpegKit (`ffmpeg_kit_flutter_new`).
 - **Rendering**: software encoding only (`-hwaccel none`), locked for Android 15+ stability. `FilterBuilders` emits **raw filtergraph strings only**; `FfmpegCommandBuilder` is the single authority that wraps them in one `-filter_complex` graph with explicit `-map "[vout]"` / `-map "[aout]"` (FFmpeg v7 rejects labelled graphs in `-vf`/`-af`). The `fifo` filter was removed upstream and must never be re-added; queue depth is set once by `-max_muxing_queue_size 4096`. Encoder policy (H.264/H.265, 2K/4K) lives in `FilterBuilders.resolveVideoCodecArgs`.
-- **Render pipeline (stabilized v1.1.1)**: no resolution-based guards remain — every effect combination runs at 1080p, 2K, and 4K. `FilterBuilders` inserts `setpts=N/FRAME_RATE/TB` after `decimate`, collapses duplicate `noise=` emission, applies the LUT after all effect stages, and emits the `drawbox` watermark in both the linear and blurred-canvas chains. `DeviceCapabilityService.getResolutionWarning` is UI-advisory only and never blocks a render.
-- **Color grading (LUT)**: `lutName` persists via `SettingsService` (`app_lut_name`) → modifiers mixin → restored at startup → forwarded in single, batch (`BatchQueueProvider`) and live preview (`FilterBuilders.buildPreviewFilterChain`). `FfmpegFileHelper.resolveLutPath()` handles bundled `.cube` assets (extracted via `rootBundle`) and user-imported files (`file_picker` → `<documents>/custom_luts/`), with 5 MB cap and `LUT_3D_SIZE`/`TITLE` header validation.
+- **Render pipeline (stabilized v1.1.1 + Report 175 guards)**: `FilterBuilders` inserts `setpts=N/FRAME_RATE/TB` after `decimate`, collapses duplicate `noise=` emission, applies the LUT after all effect stages, and emits the `drawbox` watermark in both the linear and blurred-canvas chains. `DeviceCapabilityService.getResolutionWarning` is UI-advisory only. `FfmpegService._memoryGuardMessage()` scores 2K/4K always and 1080p only for heavy chains (blended LUT, Dynamic Zoom, Blurred Canvas, Chroma Shift, visual effects) against `DeviceSpecs.maxComplexityScore` (RAM-based 40/70/100).
+- **0-byte export guard**: `MediaScannerService.ensureRenderable()` throws before `scanFile` (and after `_executeFFmpeg` success) when the output is missing/empty, so OOM-killed renders fail fast instead of hanging at 99% in MediaStore.
+- **Color grading (LUT)**: `lutName` persists via `SettingsService` (`app_lut_name`) → modifiers mixin → restored at startup → forwarded in single, batch (`BatchQueueProvider`) and live preview (`FilterBuilders.buildPreviewFilterChain`). `lutOpacity` (0.0–1.0, key `app_lut_opacity`) flows provider → `FilterBuilders.buildVideoFilter` / `buildPreviewFilterChain` → `_applyLut`: ≥ 0.999 emits absolute `lut3d`, below emits `split=2` → `lut3d` on one branch → `blend=all_mode=normal:all_opacity=X`, with `format=yuv420p` moved before the split. `FfmpegFileHelper.resolveLutPath()` handles bundled `.cube` assets (extracted via `rootBundle`) and user-imported files (`file_picker` → `<documents>/custom_luts/`), with 5 MB cap and `LUT_3D_SIZE`/`TITLE` header validation.
+- **Real-time preview**: `UniquifierProvider.requestFilteredPreviewDebounced()` (300 ms timer, `immediate: true` on `onChangeEnd`) renders `preview_<ts>.jpg`; the LUT slider calls it on `onChanged` and `onChangeEnd`, and `_LutOpacityPreview` shows the frame under the slider (96 px, spinner while rendering, `ValueKey(path)`).
+- **Navigation**: 4-tab `IndexedStack` in `root_navigation_screen.dart` — 0 Home, 1 Studio, 2 History, 3 Profile. Launch Studio, Batch Queue jump-to-studio and the Production Engine card target tab 1; `MicrostockNewsScreen` uses `TopAppBar(showBackButton: true)`.
 - **Telemetry**: `UserInterestService._dispatchTelemetry` POSTs to a Google Apps Script webhook when `ConnectivityService.instance.isOnline.value` is true (5 s timeout, silent offline fallback). `UniquifierProgressMixin.setLastProcessedResult()` auto-dispatches to the `Video_Metadata_Vault` sheet after export.
 - **AI upscale**: `ai_super_resolution_service.dart` + native `android/app/src/main/cpp/ncnn_sr_jni.cpp` (Real-ESRGAN ncnn/Vulkan).
 - **Accessibility**: LUT selector chips carry `Semantics` labels and 48x48dp minimum tap targets.
@@ -67,7 +70,8 @@ Findings source of truth: `0ai_context/findings.json` only.
 - `UniquifyJob`: queue item tracking input path, modifiers, output destination, progress, status.
 - `HistoryItem`: persistent record of processed video tasks.
 - `MicrostockNewsItem`: cached news articles for microstock trends.
-- `AppSettings` (via `SettingsService`): persisted prefs — LUT name, custom presets JSON, custom export path, locale, toggles.
+- `AppSettings` (via `SettingsService`): persisted prefs — LUT name, LUT opacity (`app_lut_opacity`), custom presets JSON, custom export path, locale, toggles.
+- `UniquifierProvider` state: `lutOpacity` (default 1.0), `renderedPreviewFramePath`, `isPreviewRendering`; navigation `setTabIndex(int)` (0 Home, 1 Studio, 2 History, 3 Profile).
 <!-- 0AI_CONTEXT:AUTO:id=entities:end -->
 
 <!-- 0AI_CONTEXT:AUTO:id=tree:start -->
@@ -99,7 +103,7 @@ ui/              docs/           0ai_context/
 ## §7 Continuation Guide
 Template: `Acknowledged SEED v3.1. Current STATE: <branch>@<sha>. Next: <task-id>.`
 
-Current: main (v1.1.1). Context files synchronized for the v1.1.1 release. Zero active findings. The dead-code candidate was removed. Next: Task 164 — validate the 1080p export on a Realme 3 Pro.
+Current: development@40aaa50 + Report 178 sync (4 commits ahead of main; v1.1.1+7). Context files synchronized by Report 178 for Reports 174–177 (LUT opacity + debounced preview, navigation fixes, 0-byte/OOM guards). Zero active findings (22 resolved, 1 invalid). Next: install the arm64 APK on Realme 3 Pro (RMX1851) and device-test the LUT preview slider + heavy export; push when requested.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 <!-- 0AI_CONTEXT:HYBRID:id=glossary:start -->
