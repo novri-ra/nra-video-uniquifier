@@ -184,5 +184,13 @@
     "description": "Export could hang at 99%: FFmpeg success left a 0-byte output that was synced to MediaStore without validation, and heavy 1080p chains bypassed RAM scoring.",
     "status": "resolved",
     "resolved_by": "report 175 (MediaScannerService.ensureRenderable 0-byte guard + FfmpegService._memoryGuardMessage heavy-chain 1080p scoring); registered in report 178"
+  },
+  {
+    "id": "AUDIT-20261220-043",
+    "severity": "P2",
+    "category": "privacy",
+    "description": "Raw $e exception interpolation reintroduced in lib after reports 114-116 closed AUDIT-20261108-030: 93 raw $e code sites (12 debugPrint calls in lib/features plus 81 in lib/core/other), while redactFileSystemPaths has only one call site (error_screen.dart:202). Exception text can expose absolute filesystem paths in debug logs and error messages, contrary to HANDOFF §14.",
+    "status": "active",
+    "resolved_by": null
   }
 ]

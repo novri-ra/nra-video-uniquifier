@@ -2,7 +2,25 @@
 
 Active and recent reports for this project live in `0ai_context/reports/` while
 the current phase is open. Once a phase closes, its reports are moved under
-`archive/` and summarized in the table below.
+`archive/` and summarized in the table below. Every report file is registered
+in `0ai_context/index.json` with a unique registry number.
+
+## Active Reports (not yet archived)
+
+Reports 174–180 remain in `0ai_context/reports/` until the next phase closes.
+Number gaps (168, 176) are intentional — no report was filed for those slots.
+Reports 164–167 and 169–173 were archived into `archive/phase9-post-v1.1.1/`.
+
+- **174** — [Audit: Navigation & Settings + LUT Opacity Slider with FFmpeg `blend`](174-audit-navigation-and-lut-opacity.md)
+- **175** — [Fix Navigation Bugs (NAV-01..04), Disable Dead Settings (SET-01/02), and Fix 99% Render Hang](175-fix-nav-bugs-and-render-hang.md)
+- **177** — [Real-time LUT Opacity Preview with Debounce](177-feat-lut-opacity-preview.md)
+- **178** — [Context Mapping Synchronization](178-chore-context-mapping-sync.md)
+- **179** — [Deep Audit & Report Registry Cleanup](179-deep-audit-and-report-registry-cleanup.md)
+- **180** — [Resolve Silent-Catch Gate & Commit Report 179](180-resolve-catch-gate-and-commit-report-179.md)
+
+The next free report number is `181` (tracked as `next_report_number` in `0ai_context/index.json`).
+
+Silent-catch gate (Report 180, defined in `HANDOFF.md` §14): empty-body catches in `lib/` = 0; the literal `catch (_)` scan finds 4 documented non-empty fallback handlers (Report 146) and is an inventory, not a failure gate.
 
 ## Archived Phases
 
@@ -11,31 +29,18 @@ the current phase is open. Once a phase closes, its reports are moved under
 | Phase 1 | `archive/phase1-foundation/` | Foundation work and initial architecture |
 | Phase 2 | `archive/phase2-polish-and-v1.0.0/` | Polish leading up to v1.0.0 |
 | Phase 3 | `archive/phase3-v1.0.1-to-v1.0.3/` | Releases v1.0.1 - v1.0.3 |
-| Phase 4 | `archive/phase4-v1.0.5-fixes/` | Reports 086-120: baseline audit, silent-catch remediation, privacy fixes |
-| Phase 5 | `archive/phase5-v1.0.5-audit/` | Reports 123-138: stability and quality, LUT setup, navigation tests, FFmpeg stall audit, filter bottlenecks, audio leaks, mapper refreshes, and context migration |
-| Phase 6 | `archive/phase6-ffmpeg-fixes/` | Reports 139-140: Deep system audit, FFmpeg buffer queue overflow fix, muxer queue depth guard, CFR enforcement, dead code cleanup |
-| Phase 7 | `archive/phase7-preview-audit/` | Reports 141-142: Popup Preview lifecycle audit, effect stacking stress test, dead-code inventory, and OOM adaptive resource safeguards |
-| Phase 8 | `archive/phase8-v1.1.1/` | Reports 143-163: Deep system audit, LUT features, telemetry, custom export, dynamic memory budgets, complex graphs v7, v1.1.1 release stabilization |
+| Phase 4 | `archive/phase4-v1.0.5-fixes/` | Reports 086–120: baseline audit, silent-catch remediation, privacy fixes |
+| Phase 5 | `archive/phase5-v1.0.5-audit/` | Reports 123–138: stability and quality, LUT setup, navigation tests, FFmpeg stall audit, filter bottlenecks, audio leaks, mapper refreshes, and context migration |
+| Phase 6 | `archive/phase6-ffmpeg-fixes/` | Reports 139–140: Deep system audit, FFmpeg buffer queue overflow fix, muxer queue depth guard, CFR enforcement, dead code cleanup |
+| Phase 7 | `archive/phase7-preview-audit/` | Reports 141–142: Popup Preview lifecycle audit, effect stacking stress test, dead-code inventory, and OOM adaptive resource safeguards |
+| Phase 8 | `archive/phase8-v1.1.1/` | Reports 143–163: Deep system audit, LUT features, telemetry, custom export, dynamic memory budgets, complex graphs v7, v1.1.1 release stabilization |
+| Phase 9 | `archive/phase9-post-v1.1.1/` | Reports 164–167 and 169–173: post-v1.1.1 evidence refresh, docs/version reconciliation, archival, effect/LUT audit, P0 fixes, device validation, overflow fix, deployment sync |
+| Legacy (pre-103) | `archive/legacy-pre-103/` | Legacy sprint reports 086–094, 096–097 moved out of the active root; archive root `archive/` retains legacy 01–85 |
 
-## Active Reports (not yet archived)
-
-Reports 164-178 document the post-v1.1.1 work. They stay in `0ai_context/reports/` until the next phase closes. Number gaps (168, 176) are intentional - no report was filed for those slots.
-
-- **164** - Context Re-map & Evidence Refresh (`reports/164-update-evidence-refresh.md`).
-- **165** - Post-Release Documentation Synchronization & Version Reconciliation (`reports/165-chore-doc-sync-and-version-reconciliation.md`).
-- **166** - Archive Phase 8 Reports 143-163 (`reports/166-chore-archive-reports.md`).
-- **167** - Final Docs Commit (`reports/167-final-docs-commit.md`).
-- **169** - Forensic Audit: Effect/LUT Pipeline UI -> FFmpeg (`reports/169-audit-effect-pipeline.md`).
-- **170** - Fix P0: LUT Pipeline (`hasVisual`, fallback pass-through, `noCompress`) (`reports/170-fix-p0-lut-pipeline.md`).
-- **171** - Final Device Validation on Realme 3 Pro (`reports/171-final-device-validation.md`).
-- **172** - Fix `ModifiersCard` RenderFlex Overflow on Small Screens; suite at 238/238 (`reports/172-fix-widget-test-overflow.md`).
-- **173** - Final Deployment Sync (push, rebuild, install v1.1.1) (`reports/173-final-deployment-sync.md`).
-- **174** - Audit: Navigation & Settings + LUT Opacity Slider with FFmpeg `blend` (`reports/174-audit-navigation-and-lut-opacity.md`).
-- **175** - Fix Navigation Bugs (NAV-01..04), Disable Dead Settings (SET-01/02), and Fix 99% Render Hang (0-byte guard + OOM guard) (`reports/175-fix-nav-bugs-and-render-hang.md`).
-- **177** - Real-time LUT Opacity Preview with Debounce (`reports/177-feat-lut-opacity-preview.md`).
-- **178** - Context Mapping Synchronization (`reports/178-chore-context-mapping-sync.md`).
-
-The next free report number is `179` (tracked as `next_report_number` in `0ai_context/index.json`).
+Registry note: legacy duplicate prefixes are disambiguated with decimal aliases
+in `0ai_context/index.json` (for example, phase 4's duplicate of legacy `86`
+is registered as `86.1`). Files themselves are not renamed. Moved legacy
+reports 86–94, 96–97 remain in `archive/legacy-pre-103/`.
 
 See `0ai_context/findings.json` for the authoritative finding state and
-`0ai_context/index.json` for report -> path mappings.
+`0ai_context/index.json` for report → path mappings.

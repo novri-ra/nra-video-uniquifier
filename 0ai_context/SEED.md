@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: MIGRATE-LEGACY
 mode_last_update: UPDATE
-generated_at: 2026-12-20T07:50:19Z
+generated_at: 2026-12-20T11:36:44Z
 evidence_map_version: 639e26e176c7206da1894a1b162bcd556789b7914159d8ae1cf23785bba599a4
-parent_report: 178-chore-context-mapping-sync.md
+parent_report: 180-resolve-catch-gate-and-commit-report-179.md
 ---
 
 # Project Seed — nra_video_uniquifier
@@ -103,7 +103,7 @@ ui/              docs/           0ai_context/
 ## §7 Continuation Guide
 Template: `Acknowledged SEED v3.1. Current STATE: <branch>@<sha>. Next: <task-id>.`
 
-Current: development@40aaa50 + Report 178 sync (4 commits ahead of main; v1.1.1+7). Context files synchronized by Report 178 for Reports 174–177 (LUT opacity + debounced preview, navigation fixes, 0-byte/OOM guards). Zero active findings (22 resolved, 1 invalid). Next: install the arm64 APK on Realme 3 Pro (RMX1851) and device-test the LUT preview slider + heavy export; push when requested.
+Current: development@Reports 179–180 sync commit `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` on parent 4001eb5 (5 commits ahead of main; code baseline 40aaa50; v1.1.1+7; clean tree). Reports 174–177 added LUT opacity + debounced preview, navigation fixes, and 0-byte/OOM guards. Reports 179–180 (committed together): read-only deep audit registered all report files (now 229 entries, unique numbers, `next_report_number: 181`), moved 86–94, 96–97 and 164–167, 169–173 into archive, filed 1 active P2 privacy finding `AUDIT-20261220-043` (raw `$e` at 93 code sites), and corrected the silent-catch gate to empty-body catches `catch\s*\([^)]*\)\s*\{\s*\}` = 0 (matching Report 146 / resolved `AUDIT-20261108-020`; the 4 literal `catch (_)` non-empty fallbacks are inventory only, not a gate). Ledger: 22 resolved, 1 invalid, 1 active. Next: fix `AUDIT-20261220-043`, install the arm64 APK on Realme 3 Pro and device-test the LUT preview slider + heavy export, re-run MCP `index_repository` for Reports 174–180 code, push when requested.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 <!-- 0AI_CONTEXT:HYBRID:id=glossary:start -->
@@ -119,7 +119,7 @@ Current: development@40aaa50 + Report 178 sync (4 commits ahead of main; v1.1.1+
 - [E-01] `get_architecture(aspects=overview)`: node/edge/language/package/entry-point inventory.
 - [E-02] `get_file_outline(lib/main.dart)`: entry point `main`, `VideoUniquifierApp`.
 - [E-03] `get_graph_schema`: 14 node labels, 19 edge types.
-- [E-04] `index_repository(mode=moderate)`: 3364 nodes / 8130 edges.
+- [E-04] `index_repository(mode=moderate)`: 3364 nodes / 8130 edges (stale relative to Reports 174–180; 103 files not indexed).
 - [E-05] `index_status(diagnostics=summary)`: indexed_at 2026-12-10T01:32:04Z, 5 parse-partial files (native glue only).
 - [E-06] `search_graph(label=Class, max_degree=0)`: zero-degree classes → dead-code candidates.
 - [E-07] `search_graph(label=Function, max_degree=0)`: zero-degree functions (build scripts only).

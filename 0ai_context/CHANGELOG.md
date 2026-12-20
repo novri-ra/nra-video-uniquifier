@@ -12,6 +12,19 @@
 - Export hang at 99%: 0-byte output guard (`MediaScannerService.ensureRenderable`) before export/MediaStore sync, and RAM scoring restored for heavy 1080p chains (Report 175).
 - Context mapping files synchronized to `development@40aaa50`; Report 178 registered (`next_report_number: 179`) and resolved findings `AUDIT-20261212-039`–`042` recorded (Report 178).
 
+## Post-v1.1.1 — Deep Audit & Registry Cleanup (2026-12-20, Report 179)
+
+### Changed
+- Report registry rebuilt: all 228 `reports/**/*.md` files registered in `index.json` with unique numbers (decimal aliases for legacy duplicate prefixes), `next_report_number: 180`; active root reduced to Reports 174–179 plus `INDEX.md`/`README.md`; 86–94, 96–97 moved to `archive/legacy-pre-103/` and 164–167, 169–173 to `archive/phase9-post-v1.1.1/` via `git mv` (no content edits).
+- Added active **P2 privacy** finding `AUDIT-20261220-043`: raw `$e` exception interpolation reintroduced at 93 code sites after Reports 114–116 had closed `AUDIT-20261108-030`; `redactFileSystemPaths` has only 1 call site (`error_screen.dart:202`).
+- Report 179 initially stopped before committing because the literal `catch (_)` verification scan returns 4 documented non-empty fallbacks (Report 146; 0 empty catch blocks); it was committed together with the Report 180 gate correction (no code changes were needed).
+
+## Post-v1.1.1 — Silent-Catch Gate Correction & Report 179 Commit (2026-12-20, Report 180)
+
+### Changed
+- **Silent-catch gate corrected**: the verification gate now counts empty-body catches in `lib/` matching `catch\s*\([^)]*\)\s*\{\s*\}` → **0** (matches Report 146 and the still-resolved `AUDIT-20261108-020`). The literal `rg -n "catch \(_\)" lib/` scan is retained as an inventory of the 4 documented non-empty fallback handlers (`filter_builders.dart:618`, `uniquifier_provider.dart:368`, `modifiers_card.dart:762`, `success_screen.dart:32`), not a failure gate. Definition recorded in `HANDOFF.md` §14.
+- Registered Report 180 (`index.json` 229 entries, `next_report_number: 181`, `reports/INDEX.md` active 174–180) and committed Reports 179–180 on `development` as `chore(context): deep audit and registry cleanup + catch-gate correction (Reports 179-180)` (5 commits ahead of `main`, not pushed).
+
 ## v2.0.0+72 (2026-11-03)
 
 ### Major Features (Sprint 64–68)
