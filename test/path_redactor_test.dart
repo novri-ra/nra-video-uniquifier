@@ -92,5 +92,29 @@ void main() {
         'Exception: network timeout',
       );
     });
+
+    test('redacts inner SDK probe error before debug logging', () {
+      final innerError = Exception(
+        'cannot read API level from /data/local/tmp/os_release',
+      );
+      final logLine =
+          '[HistoryService] sdk version probe failed: '
+          '${redactException(innerError)}';
+      expect(logLine, contains('<external storage>/...'));
+      expect(logLine, isNot(contains('/data/local/tmp/os_release')));
+    });
+
+    test('redacts custom LUT import error shown in SnackBar copy', () {
+      const error = FileSystemException(
+        'Cannot copy /storage/emulated/0/Download/custom.cube',
+      );
+      final message = 'Gagal mengimpor LUT: ${redactException(error)}';
+      expect(message, startsWith('Gagal mengimpor LUT: '));
+      expect(message, contains('<external storage>/...'));
+      expect(
+        message,
+        isNot(contains('/storage/emulated/0/Download/custom.cube')),
+      );
+    });
   });
 }

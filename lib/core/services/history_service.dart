@@ -173,7 +173,7 @@ class HistoryService {
           return int.tryParse(apiMatch.group(1) ?? '') ?? 30;
         }
       } catch (innerError) {
-        debugPrint('[HistoryService] sdk version probe failed: $innerError');
+        debugPrint('[HistoryService] sdk version probe failed: ${redactException(innerError)}');
       }
       return 30;
     }

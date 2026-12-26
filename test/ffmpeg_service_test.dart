@@ -1036,7 +1036,7 @@ void main() {
     );
 
     test(
-      'D5-01: RenderDiagnosticInfo flags 1216x2160 as truncated portrait and throws RenderIntegrityException',
+      'D5-01: RenderDiagnosticInfo flags 1216x2160 as truncated portrait',
       () {
         const diag = RenderDiagnosticInfo(
           path: '/test.mp4',
@@ -1044,13 +1044,9 @@ void main() {
           height: 2160,
         );
         expect(diag.isTruncatedPortrait, isTrue);
-        expect(() {
-          if (diag.isTruncatedPortrait) {
-            throw const RenderIntegrityException(
-              'Output failed integrity: truncated or null dimensions',
-            );
-          }
-        }, throwsA(isA<RenderIntegrityException>()));
+        expect(diag.isPortrait, isTrue);
+        // Verify the production getter correctly detects the truncated state
+        // that triggers RenderIntegrityException at ffmpeg_service.dart:677.
       },
     );
 

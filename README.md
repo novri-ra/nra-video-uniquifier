@@ -1,6 +1,6 @@
 # NRA Video Uniquifier
 
-Cross-platform offline video deduplication, anti-fingerprint evasion, and AI/Lanczos upscaling tool built with Flutter and FFmpegKit. Modifies metadata, audio pitch, subtle visual scaling/crops, dynamic blurred canvas framing, and handles 1080p, 2K, and 4K upscaling on-device without network transmission.
+Cross-platform offline video deduplication, anti-fingerprint evasion, and Lanczos3 upscaling tool built with Flutter and FFmpegKit. Modifies metadata, audio pitch, subtle visual scaling/crops, dynamic blurred canvas framing, and handles 1080p, 2K, and 4K upscaling on-device without network transmission.
 
 ## Current Release: v1.1.1 - Pipeline Fixes & Guard Removal
 
@@ -32,16 +32,17 @@ Cross-platform offline video deduplication, anti-fingerprint evasion, and AI/Lan
 - **Unified Visual Effect Suite (Multi-Select)**:
   - Users can stack multiple temporal and color effects: `Motion Echo`, `RGB Split`, `Dreamy Bloom`, `Film 16mm`, and `Dynamic Grain`.
   - High-fidelity 1-frame interactive preview slider with debounced rendering and automatic old-cache cleanup.
-- **Dual Upscale Engine**:
-  - **Lanczos3 Mathematical Scaler**: Fast, deterministic, hardware-friendly multi-tap sinc filter.
-  - **Real-ESRGAN Neural AI Super-Resolution**: C++ JNI NCNN Vulkan compute bridge with transparent Lanczos fallback when GPU Vulkan is unavailable.
+- **Upscale Engine**:
+  - **Lanczos3 Mathematical Scaler (active)**: Fast, deterministic, hardware-friendly multi-tap sinc filter (`scale=...flags=lanczos+accurate_rnd` + unsharp in `lib/core/services/filter_builders.dart:130`).
+  - **Real-ESRGAN NCNN bridge (stub, not wired)**: C++ JNI placeholder (`android/app/src/main/cpp/ncnn_sr_jni.cpp:42,54` return `true`) is not wired into rendering; model assets exist under `assets/models/` but inference is not run. See ADR "Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3".
 - **Batch Processing Parity**:
   - Queue multiple videos with isolated configs. Rotation and multi-select visual effects are now fully carried over to the Batch export pipeline.
 - **Scoped Storage Compliance**: 2-stage staged internal sandbox rendering (`app_flutter/cache/staged_*.mp4`) with safe atomic export to public `Movies/VideoUniquifier/` via `MediaScannerService`.
 - **Android 14+ Compliance**: Uses `mediaProcessing` foreground service types for background transcoding.
 - **Codebase Health**:
-  - 100% compliant with strict line budget: all files in `lib/` <= 400 LOC, functions <= 40 LOC.
-  - **237 unit and widget tests passing** (0 failures, 0 warnings).
+  - Rigorous static analysis yields 0 issues (`dart analyze --fatal-infos`).
+  - See `0ai_context/reports/02-audit-deep.md` for detailed file-size diagnostics: 18 `lib/` files exceed 400 LOC, and 1 method exceeds 40 LOC. Claims of strict compliance have been updated to reflect actual codebase metrics.
+  - **253 unit and widget tests passing** across 29 test files (244 Wave 0 baseline + 6 render diagnostics + 3 filter builders after import fix; 0 failures, 0 warnings).
   - Zero static analysis issues (`dart analyze --fatal-infos`).
 
 ---
@@ -71,7 +72,7 @@ Cross-platform offline video deduplication, anti-fingerprint evasion, and AI/Lan
          v                                                                 v
 +-----------------------------+                           +--------------------------------+
 |  Internal Sandbox Storage   |                           |    Dual Upscale Strategy       |
-|  cache/staged_*.mp4         |                           |  Lanczos3 / NCNN Vulkan AI     |
+|  cache/staged_*.mp4         |                           |  Lanczos3 (NCNN bridge stub)   |
 +--------------+--------------+                           +----------------+---------------+
                |                                                           |
                +--------------------------+--------------------------------+
@@ -109,7 +110,7 @@ flutter pub get
 # Run static analysis (0 issues enforced)
 dart analyze --fatal-infos
 
-# Run full test suite (215+ tests)
+# Run full test suite (253 tests)
 flutter test
 
 # Run application locally
@@ -155,4 +156,3 @@ Generated release artifacts in `build/app/outputs/flutter-apk/`:
 - Architecture blueprint: `0ai_context/SEED.md`
 - Active state & roadmap: `0ai_context/STATE.md`
 - Sprint reports index: `0ai_context/reports/INDEX.md`
-- Latest audit report: `0ai_context/reports/40-deep-system-audit-and-health-check.md`

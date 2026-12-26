@@ -83,3 +83,11 @@ android/release-keystore-password.txt
 staged_*
 
 
+
+# 0ai_context hygiene additions
+Desktop.ini
+.pytest_cache/
+*.pyo
+*.orig
+*.rej
+hs_err_pid*

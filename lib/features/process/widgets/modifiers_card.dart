@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/providers/uniquifier_provider.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/path_redactor.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/category_accordion_card.dart';
 import '../../../../shared/widgets/interactive_preview_slider.dart';
@@ -1013,7 +1014,7 @@ class _LutSelectorRowState extends State<_LutSelectorRow> {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengimpor LUT: ${e.toString()}')),
+        SnackBar(content: Text('Gagal mengimpor LUT: ${redactException(e)}')),
       );
     }
   }
