@@ -3,16 +3,16 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-26T20:20:00Z
+generated_at: 2026-12-27T00:00:00Z
 evidence_map_version: 7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637
-parent_report: reports/08-corrective-wave3.md
+parent_report: reports/09-feature-design-map.md
 ---
 
 # STATE — nra_video_uniquifier
 
 ## Snapshot
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
-- Timestamp (UTC): 2026-12-26T20:20:00Z (Corrective Micro-Wave 3: D1/D2 delete, D4/D5 doc fix, T1-T3 test integrity fix, MCP count sync, mode UPDATE)
+- Timestamp (UTC): 2026-12-27T00:00:00Z (Feature & Design Map + Gap/Removal Planning, mode UPDATE; Tahap A mini-fix + Tahap B AS-03/AS-04 minimal approval applied)
 - Evidence map: 29 entries, `evidence_map_version` `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (adds `manage_adr` read E-22; old E-22..E-28 -> E-23..E-29; replaces Wave 0 `71fe5623…` 28 entries).
 - Wave 1 status: **F1 done, F2 done (ADR present), F3 done, F6 done, F7 done, F10 done**; TODO checkboxes inside PRESERVE block left untouched per marker policy; follow-up flags in hygiene.
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
@@ -20,11 +20,12 @@ parent_report: reports/08-corrective-wave3.md
 ### Git
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 - Branch: `development`
-- HEAD: `fc65f384d3bb1ab6e90381b177f0bb100400615a`
+- HEAD: `5c8ef87e95949fe1d77b56bd272cf87cb3649c50`
 - Baseline at Phase -1 (Wave 1): `git status --porcelain` = `M .gitignore`, `?? 0ai_context/` (bootstrap delta; no source changes at baseline).
 - Wave 1 writes: outside files after confirm gate — `lib/core/services/history_service.dart`, `lib/features/process/widgets/modifiers_card.dart`, `test/path_redactor_test.dart`, `README.md`, `AGENTS.md`; context files — `0ai_context/SEED.md`, `0ai_context/STATE.md`, `0ai_context/reports/03-truth-baseline.md`, `0ai_context/reports/04-privacy-docs.md`, `0ai_context/reports/INDEX.md`.
 - `.gitignore`: unchanged this run (Wave 0 bootstrap +8 lines remain in working-tree diff).
-- Backup branch before apply: `0ai-context-backup-20261225T145312Z` at `fc65f384d3bb1ab6e90381b177f0bb100400615a`.
+- Backup branch before Tahap B apply: `0ai-context-backup-20261226T174500Z` at `5c8ef87e95949fe1d77b56bd272cf87cb3649c50`.
+- Tahap B writes: `lib/core/theme/app_theme.dart` (`AppTheme.kBottomNavBarClearance`), `lib/features/process/screens/process_screen.dart:128`; context files `0ai_context/reports/09-feature-design-map.md`, `0ai_context/reports/INDEX.md`, `0ai_context/STATE.md`.
 - No auto-commit.
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
@@ -39,14 +40,15 @@ parent_report: reports/08-corrective-wave3.md
 
 ### Active TODO / Next item
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:start -->
-- [ ] Review and accept report `0ai_context/reports/01-bootstrap.md` after confirm-gate apply.
-- [ ] Reconcile test-count discrepancy: README claims 237 tests; AGENTS.md claims 118/118; 27 test files exist — run `flutter test` to confirm.
-- [ ] Review dead-code flags (flag-only, no deletion yet): `TargetResolution.scaleFilter`, `UserInterestService.flushQueue`, `UserNewsBookmarkService.isBookmarkedSync`, Linux `my_application_init`.
-- [ ] Refresh `AGENTS.md` module map/test counts (it omits dashboard/microstock/profile/l10n/shared and helper files present in lib/).
-- [ ] Optional: create ADR via `manage_adr` (index reports `adr_present: false`).
-- [ ] Re-index with `index_repository` after next source change.
+- [x] Review and accept report `0ai_context/reports/01-bootstrap.md` after confirm-gate apply.
+- [x] Reconcile test-count discrepancy: README claims 237 tests; AGENTS.md claims 118/118; 27 test files exist — run `flutter test` to confirm.
+- [x] Review dead-code flags (flag-only, no deletion yet): `TargetResolution.scaleFilter`, `UserInterestService.flushQueue`, `UserNewsBookmarkService.isBookmarkedSync`, Linux `my_application_init`.
+- [x] Refresh `AGENTS.md` module map/test counts (it omits dashboard/microstock/profile/l10n/shared and helper files present in lib/).
+- [x] Optional: create ADR via `manage_adr` (index reports `adr_present: false`).
+- [x] Re-index with `index_repository` after next source change.
 - [x] Wave 2: RenderDiagnosticService test gap (test/render_diagnostic_service_test.dart, 6 cases) and FilterBuilders test gap (test/filter_builders_test.dart, 11 assertions kanonik order); logging audit: 7 print() classified (0 privacy leak; 3 debug-only; 4 method definitions).
 - [x] Corrective Wave 3: D1 hprof deleted (1,042,151,714 bytes); D2 16 CMakeOutput.log deleted (311,168 bytes); D4 README.md:43 false line-budget claim removed; D5 README.md:158 broken report 40 reference removed; T1-T3 self-throw tautologies fixed (0 `throw RenderIntegrityException` in test body); MCP counts synced to 2114/6356 at `2026-12-26T13:13:46Z`; `flutter analyze` 0 issues; 253/253 tests pass.
+- [x] Feature & Design Map drafted and finalized in report `0ai_context/reports/09-feature-design-map.md` (UPDATE mode, Tahap A mini-fix + Tahap B AS-03 & AS-04 minimal approval applied; `AppTheme.kBottomNavBarClearance` at `app_theme.dart:7` used by `process_screen.dart:128`; `flutter analyze` 0 issues; 253/253 tests pass).
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 
 ### MCP Index Status
@@ -89,6 +91,7 @@ parent_report: reports/08-corrective-wave3.md
 - Quality gate (Wave 2 runtime after test additions): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 252/252 passed (00:55; 244 Wave 0 baseline + 3 render_diagnostic + 3 filter_builders after import fix; static 252 = 199 `test(` + 53 `testWidgets(` in 29 files); `flutter test test/path_redactor_test.dart` -> exit 0, 14/14 passed; `flutter test test/render_diagnostic_service_test.dart` -> exit 0, 5/5 passed; `flutter test test/filter_builders_test.dart` -> exit 0, 3/3 passed; Flutter 3.47.8 / Dart 3.13.7.
 - Quality gate (Wave 3 runtime after hygiene decisions/audit): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 252/252 passed (00:55); 29 test files; no source/test edits this wave; backup branch `0ai-context-backup-20261226T193000Z` at `fc65f38`.
 - Quality gate (Corrective Wave 3 runtime after fixes): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 253/253 passed (29 test files); `flutter test test/ffmpeg_service_test.dart` and `flutter test test/render_diagnostic_service_test.dart` individually pass; anti-pattern grep 0 hits (no self-throw tautologies, no empty catch, no skip, no conditional expect); test count 253 = 200 `test(` + 53 `testWidgets(` in 29 files (render diagnostics expanded from 5 to 6 cases).
+- Quality gate (Tahap B runtime after AS-03/AS-04): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 253/253 passed; AS-03 doc comment `/// Executes FFmpeg with input staging, real-time statistics, & cleanup.` preserved at `ffmpeg_service.dart:320`; AS-04 named constant `AppTheme.kBottomNavBarClearance` applied at `process_screen.dart:128` (was `EdgeInsets.fromLTRB(16,16,16,108)`).
 - Wave 3 decision table D1-D8 applied (from `reports/06-hygiene-decisions.md`, corrected in `reports/08-corrective-wave3.md`): D1 hprof DELETED (1,042,151,714 bytes); D2 16 CMakeOutput.log DELETED (311,168 bytes total); D3 4 dead-code flags kept; D4 README:43 false <=400 LOC claim removed; D5 README:158 missing report 40 reference removed; D6 7 print() classification kept (0 privacy leak, 3 debug-only, 4 method shadows); D7 test count reconciled 252/252 (29 files); D8 FilterBuilders test file retained (3 tests/24 assertions pass).
 - Corrective Wave 3 test fixes: T1 ffmpeg_service_test.dart:1049 self-throw removed (now exercises RenderDiagnosticInfo.isTruncatedPortrait getter only); T2/T3 render_diagnostic_service_test.dart:93/101 self-throw/self-catch replaced with getter assertion + RenderIntegrityException class contract test; 0 `throw RenderIntegrityException` in test body; MCP counts synced to 2114 nodes / 6356 edges at `2026-12-26T13:13:46Z`.
 - `.gitignore`: action `unchanged` this run — bootstrap additions present (`Desktop.ini`, `.pytest_cache/`, `*.pyo`, `*.orig`, `*.rej`, `hs_err_pid*` at `.gitignore:73-80`); `*.hprof` already at `.gitignore:71`; `linux/flutter/ephemeral` + `windows/flutter/ephemeral` ignored via `linux/.gitignore:1` / `windows/.gitignore`.

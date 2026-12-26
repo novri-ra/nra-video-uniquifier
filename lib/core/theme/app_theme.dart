@@ -4,6 +4,13 @@ import 'app_colors.dart';
 export 'app_colors.dart';
 
 class AppTheme {
+  static const EdgeInsets kBottomNavBarClearance = EdgeInsets.fromLTRB(
+    16,
+    16,
+    16,
+    108,
+  );
+
   static const ColorScheme _darkColorScheme = ColorScheme.dark(
     primary: AppColors.primaryContainer,
     onPrimary: AppColors.onPrimary,

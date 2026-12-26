@@ -125,7 +125,7 @@ class _ProcessScreenState extends State<ProcessScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+          padding: AppTheme.kBottomNavBarClearance,
           child: _ProcessBody(
             hasFile: hasFile,
             batchCount: batchCount,
