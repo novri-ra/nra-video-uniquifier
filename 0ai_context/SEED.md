@@ -30,7 +30,7 @@ parent_report: reports/08-corrective-wave3.md
 <!-- 0AI_CONTEXT:auto-line -->- Core stack: Flutter/Dart 3, Provider (`ChangeNotifier`), `ffmpeg_kit_flutter_new ^3.1.0`, `shared_preferences`, `file_picker`, `flutter_local_notifications`, `storage_space`, `image`, `html`.
 <!-- 0AI_CONTEXT:auto-line -->- Architecture: feature-first UI (`lib/features/*`, 8 feature folders) + core provider/service layer (`lib/core/*`) + shared widgets + l10n (en/id).
 <!-- 0AI_CONTEXT:auto-line -->- Upscaling reality (audit 02): both engines end in `scale=w=$w:h=$h:flags=lanczos+accurate_rnd,unsharp=5:5:1.2:5:5:0.5` (`lib/core/services/filter_builders.dart:130`); native `android/app/src/main/cpp/ncnn_sr_jni.cpp` is a placeholder stub (`is_vulkan_available` returns true line 42, `process_frame` returns true line 54, CMake links only log lines 13-15); Real-ESRGAN inference is not wired; ADR "Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3" (E-22); future NCNN performance/memory is unverified.
-<!-- 0AI_CONTEXT:auto-line -->- Evidence: E-06 (README outline, 9 sections), E-09 (AI service outline, 7), E-18 (33 schema types, `adr_present: true`), E-20 (index 2114 nodes), E-22 (ADR 5 sections / 27 lines).
+<!-- 0AI_CONTEXT:auto-line -->- Evidence: E-06 (README outline, 9 sections), E-09 (AI service outline, 7), E-18 (33 schema types, `adr_present: true`), E-20 (index 2160 nodes / 6471 edges, indexed_at 2026-12-27T10:52:42Z), E-22 (ADR 5 sections / 27 lines).
 <!-- 0AI_CONTEXT:human-line -->- Owner/maintainer note: add team/ownership details here (preserved on re-runs).
 <!-- 0AI_CONTEXT:HYBRID:id=identity:end -->
 
@@ -179,13 +179,13 @@ docs/               Stitch design HTML references
 
 ## §7 Continuation Guide
 <!-- 0AI_CONTEXT:AUTO:id=continuation:start -->
-- Fresh-chat template: `Acknowledged SEED v1. Current STATE: development@fc65f38. Next: <task-id>.`
-- Read order: `SEED.md` -> `STATE.md` -> newest `reports/NN-*.md` (now `04-privacy-docs.md`) -> `OPENCODE-TEMPLATE.md` -> `SKILLS.md`.
+- Fresh-chat template: `Acknowledged SEED v1. Current STATE: development@b1985d9. Next: <task-id>.`
+- Read order: `SEED.md` -> `STATE.md` -> newest `reports/NN-*.md` (now `10-micro-wave-b.md`) -> `OPENCODE-TEMPLATE.md` -> `SKILLS.md`.
 - Start every run with tier gate + mandatory skills (`senior-architect`, `clean-code`, `systematic-debugging`, `senior-qa`, `ponytail`) + MCP enumeration/index check.
-- MCP: codebase-memory-mcp project `nra_video_uniquifier`, 17 tools, index_status ready (2047 nodes / 6166 edges, indexed_at 2026-12-25T14:44:52Z; Phase 0 snapshot before Wave 1 writes, re-index pending after apply); evidence map 29 entries `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637`; ADR present (E-22).
+- MCP: codebase-memory-mcp project `nra_video_uniquifier`, 17 tools, index_status ready (2160 nodes / 6471 edges, indexed_at 2026-12-27T10:52:42Z; re-indexed in Micro-Wave C; coverage `lib`/`test` no_recorded_issue, ignored_files 123/123; ADR present E-22); evidence map 29 entries `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (unchanged; args identical to E-01..E-29; counts refreshed).
 - Rules: evidence-first (`E-NN` or `path:line`); no source edits without verification and explicit per-file confirm gate; `0ai_context/**` auto-allowed, outside files only confirmed Wave 1 set; `.gitignore` unchanged; no auto-commit.
 - Reports: `reports/NN-slug.md` (zero-padded, no dates), end with MCP Evidence appendix; update `STATE.md` after the session.
-- Open items after Wave 1 (reports 02/03/04): runtime 244/244 tests passed (242 Wave 0 baseline + 2 F7 regression tests; static 244 in 27 files; ffmpeg single 47/47, path_redactor 14/14); F1/F2/F3/F6/F7/F10 done; ADR "Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3" present; flag-only dead code 4 unchanged (`TargetResolution.scaleFilter`, `UserInterestService.flushQueue`, `UserNewsBookmarkService.isBookmarkedSync`, Linux `my_application_init`); residual doc drift flag-only (`README.md:43` LOC claim, `README.md:158` missing report 40); 18 lib files >400 lines, 1 method >40 lines (`processVideo` 41); IMPORTS graph lower bound (57 lib-lib graph edges vs 298 relative imports, 47 orphan lib files); no auto-commit; re-index pending after apply.
+- Open items after Micro-Wave C (report 10 sync): runtime 253/253 tests passed (29 test files; 200 `test(` + 53 `testWidgets(`; ffmpeg single 47/47, path_redactor 14/14); F1/F2/F3 deferred per Micro-Wave B confirm gate (`Defer all F1/F2/F3`); F6/F7/F10 done; AS-04 residual at `recent_history_screen.dart:475` (`AppTheme.kBottomNavBarClearance`) + report 09 typo line 37 fixed; ADR "Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3" present; flag-only dead code 4 unchanged (`TargetResolution.scaleFilter`, `UserInterestService.flushQueue`, `UserNewsBookmarkService.isBookmarkedSync`, Linux `my_application_init`); residual doc drift flag-only (`README.md:43` LOC claim, `README.md:158` missing report 40); 18 lib files >400 lines, 1 method >40 lines (`processVideo` 41); IMPORTS graph lower bound (57 lib-lib graph edges vs 298 relative imports, 47 orphan lib files); no auto-commit; working tree uncommitted for review; no cleanup performed in C.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 ## §8 Glossary
@@ -203,10 +203,11 @@ docs/               Stitch design HTML references
 ## §9 MCP Evidence Index
 <!-- 0AI_CONTEXT:AUTO:id=evidence-index:start -->
 - `evidence_map_version`: `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (sha256 over sorted canonical `{tool,args}` JSON array, 29 entries; Wave 1 adds `manage_adr` E-22 and shifts old E-22..E-28 -> E-23..E-29; replaces Wave 0 `71fe5623…`).
+- Micro-Wave C sync: same canonical args for E-01..E-29 -> hash unchanged; counts refreshed (nodes=2160, edges=6471, indexed_at=2026-12-27T10:52:42Z; coverage ignored_files 123/123; detect_changes changed_total 0).
 | ID | Tool | Args (canonical) | Rows | Used in |
 |---|---|---|---|---|
 | E-01 | check_index_coverage | paths=[lib,test], diagnostics=full, format=json | 2 | STATE, 03, 04 |
-| E-02 | detect_changes | base_branch=HEAD, scope=files, format=json, limit=30 | 13 | STATE, 03, 04 |
+| E-02 | detect_changes | base_branch=HEAD, scope=files, format=json, limit=30 | 0 (C; 13 historical) | STATE, 03, 04 |
 | E-03 | get_architecture | path=lib, aspects=[file_tree] | 76 | §6, 03 |
 | E-04 | get_architecture | path=lib, aspects=[overview,languages,entry_points,boundaries,clusters,file_tree] | 1 | §3, §4, STATE, 03 |
 | E-05 | get_architecture | aspects=[overview,languages,entry_points,boundaries,clusters,hotspots] | 1 | §1, §3, §4, STATE, 03 |
@@ -223,8 +224,8 @@ docs/               Stitch design HTML references
 | E-16 | get_file_outline | file_path=lib/core/utils/path_redactor.dart, limit=200 | 2 | 04 |
 | E-17 | get_file_outline | file_path=lib/features/microstock/services/user_news_bookmark_service.dart, limit=200 | 7 | — |
 | E-18 | get_graph_schema | diagnostics=full, format=json | 33 | §1, §3, STATE, 03, 04 |
-| E-19 | index_repository | mode=full, repo_path=<repo> | 2027→2114 | STATE, 03, 04 |
-| E-20 | index_status | diagnostics=summary, format=json | 2027→2114 | §1, STATE, 03, 04 |
+| E-19 | index_repository | mode=full, repo_path=<repo> | 2160 nodes / 6471 edges | STATE, 03, 04 |
+| E-20 | index_status | diagnostics=summary, format=json | 2160 nodes / 6471 edges @ 2026-12-27T10:52:42Z | §1, STATE, 03, 04 |
 | E-21 | list_projects | detail=stats | 2 | STATE |
 | E-22 | manage_adr | mode=get, format=json | 5 sections / 27 lines | §1, STATE, 03, 04 |
 | E-23 | query_graph | MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path,b.file_path LIMIT 200 | 104 | §4, STATE, 03, 04 |

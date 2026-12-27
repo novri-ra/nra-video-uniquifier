@@ -12,29 +12,30 @@ parent_report: reports/09-feature-design-map.md
 
 ## Snapshot
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
-- Timestamp (UTC): 2026-12-27T21:00:00Z (Micro-Wave B, mode UPDATE; F1/F2/F3 deferred per confirm gate; AS-04 residual constant fixed; typo fixed)
+- Timestamp (UTC): 2026-12-27T11:24:18Z (Micro-Wave C, mode UPDATE; report 10 cosmetic & MCP sync; docs-only; F1/F2/F3 deferred)
+- Prior Micro-Wave B snapshot: 2026-12-27T21:00:00Z (AS-04 residual `recent_history_screen.dart:475` + report 09 typo fixed; F1/F2/F3 deferred per confirm gate)
 - Evidence map: 29 entries, `evidence_map_version` `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (adds `manage_adr` read E-22; old E-22..E-28 -> E-23..E-29; replaces Wave 0 `71fe5623…` 28 entries).
 - Wave status: **F1 deferred, F2 deferred, F3 deferred** per confirm gate (no F1/F2/F3 source edits; deferral recorded in STATE AUTO hygiene + report 10; PRESERVE TODO block untouched per marker policy); F6 done, F7 done, F10 done; follow-up flags in hygiene.
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 ### Git
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
-- Branch: `development`
-- HEAD: `1aea118b813d500646f61f497a8a8b18b6c898d9`
-- Baseline at Phase -1 (Micro-Wave B): clean working tree at `1aea118`; initial spec approved F1+F2 (defer F3), reverted after user confirm gate `Defer all F1/F2/F3` — F1 test file removed, F2 seam/Retry reverted, F1 process_screen reverted.
-- Micro-Wave B writes (final): outside files after confirm gate — `lib/features/history/screens/recent_history_screen.dart` (AS-04 residual constant only: `AppTheme.kBottomNavBarClearance` at line 475), `lib/features/process/screens/process_screen.dart` (reverted to HEAD; no net change); context files — `0ai_context/reports/09-feature-design-map.md` (typo line 37), `0ai_context/reports/10-micro-wave-b.md`, `0ai_context/STATE.md`, `0ai_context/reports/INDEX.md`. F1/F2/F3 deferred (no `microstock_news_screen.dart` edit; no `test/micro_wave_b_f1_f2_test.dart`).
-- `.gitignore`: unchanged this run.
-- Backup branch before Micro-Wave B apply: `0ai-context-backup-20261227T210000Z` at `1aea118b813d500646f61f497a8a8b18b6c898d9`.
-- No auto-commit.
+- Branch: `development`; remote `origin`
+- HEAD: `b1985d9466eb5ca0769ff5e94c2e16a48dc1a1ff` (Micro-Wave B commit)
+- Working tree (Micro-Wave C, docs-only, uncommitted): context-only edits — `0ai_context/reports/10-micro-wave-b.md`, `0ai_context/STATE.md`, `0ai_context/SEED.md`; INDEX row 10 already `applied` (no edit); `0ai_context/.lock` released after Phase 8; no source/test changes.
+- Micro-Wave B history (committed `b1985d9`): typo `09-feature-design-map.md:37`; AS-04 residual `recent_history_screen.dart:475` (`AppTheme.kBottomNavBarClearance`); F1/F2/F3 deferred (no `microstock_news_screen.dart` edit; `test/micro_wave_b_f1_f2_test.dart` created then deleted).
+- `.gitignore`: unchanged. `.gitattributes`: present (LF for `0ai_context/**`, `*.md`, `*.dart`; binary guards for `*.bin`, `*.cube`).
+- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118` (before B); `0ai-context-backup-20261227T220000Z` at `b1985d9` (before C).
+- No auto-commit; no push.
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
 ### Recent 5 commits
 <!-- 0AI_CONTEXT:AUTO:id=commits:start -->
+- `b1985d9` docs+fix: report 10 micro-wave B (typo report 09 + AS-04 residual; F1-F3 deferred)
 - `1aea118` chore: mark .bin and .cube assets as binary in .gitattributes
 - `a9d9532` chore: add .gitattributes to enforce LF for 0ai_context and Dart files
 - `101fc5b` docs+style: report 09 feature & design map (Tahap A) + AS-03/AS-04 minimal fixes
 - `5c8ef87` feat: Add reports for test integrity and corrective actions in Wave 3
-- `fc65f38` chore: remove obsolete reports and webhook scripts for final deployment of v1.1.1
 <!-- 0AI_CONTEXT:AUTO:id=commits:end -->
 
 ### Active TODO / Next item
@@ -53,14 +54,14 @@ parent_report: reports/09-feature-design-map.md
 ### MCP Index Status
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 - Server: `codebase-memory-mcp`; 17 tools enumerated (check_index_coverage, compare_graphs, delete_project, detect_changes, get_architecture, get_code_snippet, get_file_outline, get_graph_schema, index_repository, index_status, ingest_traces, list_projects, manage_adr, query_graph, search_code, search_graph, trace_path).
-- Project: `nra_video_uniquifier`; `index_repository(mode=full)` (E-19) -> 2114 nodes / 6356 edges, parse_partial 7, parse_unusable 0, skipped 0, `not_indexed_files_count` 125 (payload), status `indexed`.
-- `index_status` (E-20): status `ready`, indexed_at `2026-12-26T13:13:46Z`; delta vs Wave 2 (2065/6230) = +49 nodes / +126 edges from Waves 1-3 `0ai_context` docs + test files; baseline counts updated after corrective re-index.
-- Labels: Method 736, Class 347, File 222, Section 216, Module 214, Folder 104, Variable 103, Function 57, Field 19, Macro 16, Enum 7, Decorator 4, Branch 1, Project 1.
-- Edges: DEFINES 1734, USAGE 1323, CALLS 1215, DEFINES_METHOD 733, DECORATES 252, FILE_CHANGES_WITH 226, CONTAINS_FILE 222, MENTIONS 148, IMPORTS 104, REFERENCES_FILE 101, CONTAINS_FOLDER 75, WRITES 19, INHERITS 3, OVERRIDE 3, SIMILAR_TO 3, SEMANTICALLY_RELATED 2, CALL_REFERENCE 1, HAS_BRANCH 1, THROWS 1 (19 edge types + 14 labels = 33 types; E-18).
+- Project: `nra_video_uniquifier`; `index_repository(mode=full)` (E-19) -> 2160 nodes / 6471 edges, parse_partial 7, parse_unusable 0, skipped 0, `not_indexed_files_count` 123 (payload), status `indexed`.
+- `index_status` (E-20): status `ready`, indexed_at `2026-12-27T10:52:42Z`; counts refreshed (2160 nodes / 6471 edges); delta vs prior run = +46 nodes / +115 edges from Micro-Wave B/C docs + sync.
+- Labels: Method 736, Class 347, Section 308, File 231, Module 224, Folder 104, Variable 103, Function 59, Field 19, Macro 16, Enum 7, Decorator 4, Branch 1, Project 1.
+- Edges: DEFINES 1838, USAGE 1325, CALLS 1223, DEFINES_METHOD 733, MENTIONS 271, DECORATES 252, CONTAINS_FILE 231, FILE_CHANGES_WITH 227, REFERENCES_FILE 159, IMPORTS 104, CONTAINS_FOLDER 75, WRITES 19, INHERITS 3, OVERRIDE 3, SIMILAR_TO 3, SEMANTICALLY_RELATED 2, CALL_REFERENCE 1, HAS_BRANCH 1, THROWS 1 (19 edge types + 14 labels = 33 types; E-18).
 - Parse partial (7): `docs/stitch_offline_video_uniquifier_app/advanced_settings_video_uniquifier/code.html`, `linux/flutter/generated_plugin_registrant.cc`, `linux/runner/main.cc`, `linux/runner/my_application.cc`, `windows/runner/main.cpp`, `windows/runner/win32_window.cpp`, `windows/runner/win32_window.h`.
 - Not indexed: 11 dirs (`.dart_tool`, `.git`, `.idea`, `Movies`, `android/.gradle`, `android/build`, `build`, `ios/Flutter/ephemeral`, `linux/flutter/ephemeral`, `macos/Flutter/ephemeral`, `windows/flutter/ephemeral`) — ignored by design.
-- Coverage (E-01): paths `lib`,`test` -> `status: no_recorded_issue`, `freshness: not_tracked`, `recommended_action: read_source_and_reindex`; ignored_files 125/125; `hash_records_complete true`; `coverage_version 9`; `generation_matches true`; metadata generation `2026-12-26T13:13:46Z`, index_mode full, recording_status complete; best-effort signal only (no recorded issue != proof of completeness).
-- `detect_changes` (E-02): base `HEAD`, merge_base `fc65f384d3bb1ab6e90381b177f0bb100400615a`; 13 changed files = `.gitignore` + 12 `0ai_context/*` entries (incl. `.lock` and 0-byte report 04 slot), 13/13 returned, inbound impacted 0 -> clean working-tree delta.
+- Coverage (E-01): paths `lib`,`test` -> `status: no_recorded_issue`, `freshness: not_tracked`, `recommended_action: read_source_and_reindex`; ignored_files 123/123; `hash_records_complete true`; `coverage_version 9`; `generation_matches true`; metadata generation `2026-12-27T10:52:42Z`, index_mode full, recording_status complete; best-effort signal only (no recorded issue != proof of completeness).
+- `detect_changes` (E-02): base `HEAD`, merge_base `b1985d9466eb5ca0769ff5e94c2e16a48dc1a1ff`; changed_total 0, changed_returned 0 -> clean working-tree delta (only `0ai_context/**` docs edited in Micro-Wave C; no source changes).
 - `list_projects` (E-21): 2 projects (own 2047/6166 + unrelated `sistem_rekapitulasi_dokumen_usulan_paud_2026` 67/98).
 - ADR (E-22): `manage_adr(mode=get, format=json)` -> title `Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3` (slug `real-esrgan-ncnn-bridge-is-a-stub-upscale-is-lanczos3`), 27 lines / 5 sections; E-18 reports `adr_present: true` (Wave 0: false). No `assets/models/` or `ncnn_sr_jni.cpp` edits.
 - Watch: inactive (`not_session_project`); cross_repo: `never_run`; `adr_present: true`.
@@ -86,6 +87,7 @@ parent_report: reports/09-feature-design-map.md
 
 ### Hygiene Status
 <!-- 0AI_CONTEXT:AUTO:id=hygiene:start -->
+- Quality gate (Micro-Wave C, docs-only): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 253/253 passed (29 test files); no source/test/dependency edits; report 10 cosmetic + MCP sync (2160 nodes / 6471 edges @ `2026-12-27T10:52:42Z`; evidence map `7d4f87b7…` unchanged); backup branch `0ai-context-backup-20261227T220000Z` at `b1985d9`.
 - Quality gate (Micro-Wave B final after reverting F1/F2 to defer all): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 253/253 passed (01:09; 29 test files; static 253 = 200 `test(` + 53 `testWidgets(`); F1/F2/F3 deferred; AS-04 residual `recent_history_screen.dart:475` (`AppTheme.kBottomNavBarClearance`) and report 09 typo line 37 retained; Flutter 3.47.8 / Dart 3.13.7.
 - Quality gate (Wave 1 runtime after F7): `flutter analyze --fatal-infos` -> exit 0 / 0 issues (113.8s); `flutter test --reporter expanded` -> exit 0, 244/244 passed, 0 failed/skipped (00:56; 242 Wave 0 baseline + 2 F7 regression tests; static 244 = 191 `test(` + 53 `testWidgets(` in 27 files); `flutter test test/path_redactor_test.dart` -> exit 0, 14/14 passed; `test/ffmpeg_service_test.dart` 47/47 included in full suite (Wave 0 single run 47/47); Flutter 3.47.8 / Dart 3.13.7.
 - Quality gate (Wave 2 runtime after test additions): `flutter analyze --fatal-infos` -> exit 0 / 0 issues; `flutter test --reporter expanded` -> exit 0, 252/252 passed (00:55; 244 Wave 0 baseline + 3 render_diagnostic + 3 filter_builders after import fix; static 252 = 199 `test(` + 53 `testWidgets(` in 29 files); `flutter test test/path_redactor_test.dart` -> exit 0, 14/14 passed; `flutter test test/render_diagnostic_service_test.dart` -> exit 0, 5/5 passed; `flutter test test/filter_builders_test.dart` -> exit 0, 3/3 passed; Flutter 3.47.8 / Dart 3.13.7.
@@ -100,6 +102,7 @@ parent_report: reports/09-feature-design-map.md
 - Not dead from E-26/E-27 (grep cross-check): `APPLY_STANDARD_SETTINGS` CMake macro x2; `Win32Window` ctor; `~WindowClassRegistrar` (RAII); dashboard `_buildFooter`/`_buildTopRow`/`_cardDecoration`; iOS/macOS AppDelegate callbacks; `DeviceSpecs.canHandleComplexity` called device_capability_service.dart:204; `_AffinityRecord.toJson` used user_interest_service.dart:285; `formatFileSize` 11 hits; `setThemeMode` 6; `AppToast.show`; `~FlutterWindow`; `testExample` x2; `kotlin.Any` equals/toString excluded (builtins).
 - Cleanup NOT performed (flag-only; needs explicit user confirmation); cleanup-log unchanged (no cleanup).
 - Source duplication/complexity findings (flag-only, not fixed): 18 lib Dart files > 400 lines — `lib/features/process/widgets/modifiers_card.dart` 1065 (after F7 import), `lib/core/services/ffmpeg_service.dart` 943, `lib/features/microstock/widgets/microstock_article_sheet.dart` 911, `lib/core/services/filter_builders.dart` 880, `lib/core/services/microstock_news_service.dart` 852, `lib/features/settings/screens/settings_screen.dart` 754, `microstock_news_card.dart` 592, `app_localizations.dart` 578, `uniquifier_modifiers_mixin.dart` 576, `recent_history_screen.dart` 565, `interactive_preview_slider.dart` 560, `settings_service.dart` 513, `processing_screen.dart` 494, `source_file_section.dart` 491, `notification_service.dart` 469, `visual_effect_selector_card.dart` 466, `bento_cards.dart` 431, `history_storage_bar.dart` 409. Methods > 40 lines (E-10 outline spans): 1 — `FfmpegService.processVideo` 321-361 (41 lines, ffmpeg_service.dart).
+- 0ai_context hygiene (Micro-Wave C): report 10 fixed in-place (Skills Loaded 5 mandatory + retained stack/antislop; MCP Evidence de-staled; Phase Results +3 rows; Self-Check lock line; Micro-Wave C section before appendix); STATE/SEED synced to 2160/6471 @ `2026-12-27T10:52:42Z`; INDEX row 10 already applied (no edit); cleanup-log unchanged (no cleanup); all md LF-only, no BOM, no four-backtick fences; SEED <600 lines, §6 <=40 lines; markers balanced; PRESERVE/HUMAN untouched.
 - 0ai_context hygiene (Micro-Wave B): all md files LF-only, no BOM, no four-backtick fences; SEED <600 lines, §6 <=40 lines; markers balanced (SEED 10/10, STATE 9/9; whole-file docs none). F1/F2/F3 all deferred per confirm gate `Defer all F1/F2/F3` (no `microstock_news_screen.dart` edit; no F1/F2 source/test changes retained); deferral recorded in STATE AUTO hygiene + report 10; PRESERVE TODO block left untouched per marker policy. Only source-level delta is AS-04 residual `recent_history_screen.dart:475`.
 - Retired maps: preserved bootstrap docs (`README.md`, `OPENCODE-TEMPLATE.md`, `reports/README.md`) and historical `reports/01-bootstrap.md` keep `f1f8a7b1…`/E-01..E-15; historical `reports/02-audit-deep.md` keeps `690187ea…`/E-01..E-28; Wave 0 map `71fe5623…` (28 entries) retired; active map is `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (29 entries, SEED §9), re-linked in SEED/STATE/report 03/report 04/INDEX.
 - Wave 1 truth-up applied: F1 `README.md` 244 tests (was 237), `README.md` dev count 244 (was 215+), `AGENTS.md` 244/244 (was 118/118; 242 Wave 0 baseline + 2 regression tests); F2 README/AGENTS Lanczos3 active + Real-ESRGAN NCNN stub/not wired, ADR present; F3 SEED §4 lower-bound note; F6 AGENTS refs/module map refreshed (99 Dart files); F7 `history_service.dart:176` `redactException(innerError)` and `modifiers_card.dart:1017` `redactException(e)` (import at `:7`), 2 regression tests in `test/path_redactor_test.dart`; F10 AGENTS §3 filter sequence aligned with `filter_builders.dart:80-81,98-100` and SEED §3 updated.
