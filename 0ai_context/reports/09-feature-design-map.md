@@ -34,7 +34,7 @@ parent_report: reports/08-corrective-wave3.md
 
 ---
 
-## ## Phase Results
+## Phase Results
 - **Phase -1 (Preconditions & Lock)**: Captured HEAD (`5c8ef87`), verified clean baseline (`flutter analyze` 0 issues, 253/253 tests passing), created `0ai_context/.lock`, reserved report slot `0ai_context/reports/09-feature-design-map.md`, installed anti-slop skills globally/locally.
 - **Phase 0 (MCP Re-Index & Evidence Map)**: Ran `index_repository`, `index_status`, `check_index_coverage`, and `detect_changes`. Verified index ready (2132 nodes / 6394 edges). Re-verified evidence map hash (`7d4f87b7...`) with 100% reuse of E-01..E-29.
 - **Phase 1 (Inventory)**: Mapped 8 feature modules, core services, providers, models, assets, l10n parity (74 keys), tests (253 passing), and persistence layers via MCP outlines and architecture views.

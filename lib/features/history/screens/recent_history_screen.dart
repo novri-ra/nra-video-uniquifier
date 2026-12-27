@@ -472,7 +472,7 @@ class _RecentHistoryScreenState extends State<RecentHistoryScreen>
           color: AppColors.primaryContainer,
           backgroundColor: AppColors.surface,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+            padding: AppTheme.kBottomNavBarClearance,
             children: [
               HistoryHeader(
                 itemCount: _items.length,

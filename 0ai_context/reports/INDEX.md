@@ -21,5 +21,6 @@ parent_report: reports/07-test-integrity.md
 | 07 | test-integrity | UPDATE | applied | 2026-12-26T19:30:00Z | `reports/07-test-integrity.md` |
 | 08 | corrective-wave3 | UPDATE | applied | 2026-12-26T20:20:00Z | `reports/08-corrective-wave3.md` |
 | 09 | feature-design-map | UPDATE | applied | 2026-12-27T00:00:00Z | `reports/09-feature-design-map.md` |
+| 10 | micro-wave-b | UPDATE | applied | 2026-12-27T21:00:00Z | `reports/10-micro-wave-b.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.
