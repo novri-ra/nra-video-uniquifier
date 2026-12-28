@@ -142,7 +142,7 @@ Staged output in app cache (`staged_out_*.mp4`, ffmpeg_service.dart:142/386) -> 
 
 ## §6 File Structure Map
 <!-- 0AI_CONTEXT:AUTO:id=tree:start -->
-`lib/` holds 99 Dart files (`path:line` count); E-03 `file_tree` for `lib/` returns 76 rows (39 Dart files + 37 dirs, partial):
+`lib/` holds 100 Dart files (`path:line` count; Wave 4 added `ffmpeg_service_preview.dart` part file); E-03 `file_tree` for `lib/` returns 76 rows (39 Dart files + 37 dirs, partial):
 ```text
 lib/
   main.dart
@@ -150,7 +150,7 @@ lib/
     models/         batch_video_item.dart, unified_effect_preset.dart
     providers/      uniquifier_provider.dart, batch_queue_provider.dart, locale_provider.dart, theme_provider.dart
       uniquifier/   media / modifiers / preset / progress mixins (4 files)
-    services/       ffmpeg_service.dart, filter_builders.dart, ai_super_resolution_service.dart,
+    services/       ffmpeg_service.dart (777 L, part ffmpeg_service_preview.dart 188 L), filter_builders.dart, ai_super_resolution_service.dart,
                     render_diagnostic_service.dart, settings_service.dart, history_service.dart,
                     device_capability_service.dart, storage_service.dart, notification_service.dart,
                     media_scanner_service.dart, wakelock_service.dart, connectivity_service.dart,
@@ -203,7 +203,7 @@ docs/               Stitch design HTML references
 ## §9 MCP Evidence Index
 <!-- 0AI_CONTEXT:AUTO:id=evidence-index:start -->
 - `evidence_map_version`: `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (sha256 over sorted canonical `{tool,args}` JSON array, 29 entries; Wave 1 adds `manage_adr` E-22 and shifts old E-22..E-28 -> E-23..E-29; replaces Wave 0 `71fe5623…`).
-- Micro-Wave C sync: same canonical args for E-01..E-29 -> hash unchanged; counts refreshed (nodes=2160, edges=6471, indexed_at=2026-12-27T10:52:42Z; coverage ignored_files 123/123; detect_changes changed_total 0).
+- Micro-Wave C sync: same canonical args for E-01..E-29 -> hash unchanged; counts refreshed (nodes=2161, edges=6470, indexed_at=2026-12-27T12:43:56Z; re-indexed after Wave 4 Sub-Session 1 refactor; coverage ignored_files 123/123; detect_changes changed_total 0).
 | ID | Tool | Args (canonical) | Rows | Used in |
 |---|---|---|---|---|
 | E-01 | check_index_coverage | paths=[lib,test], diagnostics=full, format=json | 2 | STATE, 03, 04 |

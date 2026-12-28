@@ -12,20 +12,20 @@ parent_report: reports/09-feature-design-map.md
 
 ## Snapshot
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
-- Timestamp (UTC): 2026-12-27T11:24:18Z (Micro-Wave C, mode UPDATE; report 10 cosmetic & MCP sync; docs-only; F1/F2/F3 deferred)
-- Prior Micro-Wave B snapshot: 2026-12-27T21:00:00Z (AS-04 residual `recent_history_screen.dart:475` + report 09 typo fixed; F1/F2/F3 deferred per confirm gate)
-- Evidence map: 29 entries, `evidence_map_version` `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (adds `manage_adr` read E-22; old E-22..E-28 -> E-23..E-29; replaces Wave 0 `71fe5623…` 28 entries).
-- Wave status: **F1 deferred, F2 deferred, F3 deferred** per confirm gate (no F1/F2/F3 source edits; deferral recorded in STATE AUTO hygiene + report 10; PRESERVE TODO block untouched per marker policy); F6 done, F7 done, F10 done; follow-up flags in hygiene.
+- Timestamp (UTC): 2026-12-28T10:05:00Z (Wave 4 Sub-Session 1, mode UPDATE; report 11 refactor ffmpeg preview helpers; parent 777 L, part 188 L; 253/253 tests pass, 0 analyze issues)
+- Prior Micro-Wave C snapshot: 2026-12-27T11:24:18Z (report 10 cosmetic & MCP sync; docs-only; F1/F2/F3 deferred)
+- Evidence map: 29 entries, `evidence_map_version` `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (unchanged query args).
+- Wave status: **Wave 4 Sub-Session 1 COMPLETE** (`lib/core/services/ffmpeg_service.dart` refactored with `part 'ffmpeg_service_preview.dart'`; preview helpers extracted; 253/253 tests pass, analyze 0 issues).
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 ### Git
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 - Branch: `development`; remote `origin`
 - HEAD: `b1985d9466eb5ca0769ff5e94c2e16a48dc1a1ff` (Micro-Wave B commit)
-- Working tree (Micro-Wave C, docs-only, uncommitted): context-only edits — `0ai_context/reports/10-micro-wave-b.md`, `0ai_context/STATE.md`, `0ai_context/SEED.md`; INDEX row 10 already `applied` (no edit); `0ai_context/.lock` released after Phase 8; no source/test changes.
-- Micro-Wave B history (committed `b1985d9`): typo `09-feature-design-map.md:37`; AS-04 residual `recent_history_screen.dart:475` (`AppTheme.kBottomNavBarClearance`); F1/F2/F3 deferred (no `microstock_news_screen.dart` edit; `test/micro_wave_b_f1_f2_test.dart` created then deleted).
+- Working tree (Wave 4 Sub-Session 1, uncommitted): `M lib/core/services/ffmpeg_service.dart` (943 -> 777 lines); `?? lib/core/services/ffmpeg_service_preview.dart` (new part, 188 lines); `0ai_context/reports/11-refactor-ffmpeg-preview.md`; `0ai_context/STATE.md`, `0ai_context/SEED.md`, `0ai_context/reports/INDEX.md` synced; `0ai_context/.lock` held until Phase 8 pass.
+- Micro-Wave C history: report 10 cosmetic + MCP sync (docs-only).
 - `.gitignore`: unchanged. `.gitattributes`: present (LF for `0ai_context/**`, `*.md`, `*.dart`; binary guards for `*.bin`, `*.cube`).
-- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118` (before B); `0ai-context-backup-20261227T220000Z` at `b1985d9` (before C).
+- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118`; `0ai-context-backup-20261227T220000Z` at `b1985d9`; `0ai-context-backup-20261228T003709Z` at `8a34c63` (Wave 4 Sub-Session 1 pre-refactor).
 - No auto-commit; no push.
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
@@ -54,14 +54,14 @@ parent_report: reports/09-feature-design-map.md
 ### MCP Index Status
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 - Server: `codebase-memory-mcp`; 17 tools enumerated (check_index_coverage, compare_graphs, delete_project, detect_changes, get_architecture, get_code_snippet, get_file_outline, get_graph_schema, index_repository, index_status, ingest_traces, list_projects, manage_adr, query_graph, search_code, search_graph, trace_path).
-- Project: `nra_video_uniquifier`; `index_repository(mode=full)` (E-19) -> 2160 nodes / 6471 edges, parse_partial 7, parse_unusable 0, skipped 0, `not_indexed_files_count` 123 (payload), status `indexed`.
-- `index_status` (E-20): status `ready`, indexed_at `2026-12-27T10:52:42Z`; counts refreshed (2160 nodes / 6471 edges); delta vs prior run = +46 nodes / +115 edges from Micro-Wave B/C docs + sync.
-- Labels: Method 736, Class 347, Section 308, File 231, Module 224, Folder 104, Variable 103, Function 59, Field 19, Macro 16, Enum 7, Decorator 4, Branch 1, Project 1.
-- Edges: DEFINES 1838, USAGE 1325, CALLS 1223, DEFINES_METHOD 733, MENTIONS 271, DECORATES 252, CONTAINS_FILE 231, FILE_CHANGES_WITH 227, REFERENCES_FILE 159, IMPORTS 104, CONTAINS_FOLDER 75, WRITES 19, INHERITS 3, OVERRIDE 3, SIMILAR_TO 3, SEMANTICALLY_RELATED 2, CALL_REFERENCE 1, HAS_BRANCH 1, THROWS 1 (19 edge types + 14 labels = 33 types; E-18).
+- Project: `nra_video_uniquifier`; re-index before Wave 4 Sub-Session 1 (E-19) -> 2161 nodes / 6470 edges, parse_partial 7, parse_unusable 0, skipped 0, `not_indexed_files_count` 123 (payload), status `indexed`.
+- `index_status` (E-20): status `ready`, indexed_at `2026-12-27T12:43:56Z`; counts 2161 nodes / 6470 edges.
+- Labels: Method 737, Class 347, Section 308, File 231, Module 224, Folder 104, Variable 103, Function 59, Field 19, Macro 16, Enum 7, Decorator 4, Branch 1, Project 1.
+- Edges: DEFINES 1838, USAGE 1325, CALLS 1223, DEFINES_METHOD 734, MENTIONS 271, DECORATES 252, CONTAINS_FILE 231, FILE_CHANGES_WITH 227, REFERENCES_FILE 159, IMPORTS 104, CONTAINS_FOLDER 75, WRITES 19, INHERITS 3, OVERRIDE 3, SIMILAR_TO 3, SEMANTICALLY_RELATED 2, CALL_REFERENCE 1, HAS_BRANCH 1, THROWS 1 (19 edge types + 14 labels = 33 types; E-18).
 - Parse partial (7): `docs/stitch_offline_video_uniquifier_app/advanced_settings_video_uniquifier/code.html`, `linux/flutter/generated_plugin_registrant.cc`, `linux/runner/main.cc`, `linux/runner/my_application.cc`, `windows/runner/main.cpp`, `windows/runner/win32_window.cpp`, `windows/runner/win32_window.h`.
 - Not indexed: 11 dirs (`.dart_tool`, `.git`, `.idea`, `Movies`, `android/.gradle`, `android/build`, `build`, `ios/Flutter/ephemeral`, `linux/flutter/ephemeral`, `macos/Flutter/ephemeral`, `windows/flutter/ephemeral`) — ignored by design.
-- Coverage (E-01): paths `lib`,`test` -> `status: no_recorded_issue`, `freshness: not_tracked`, `recommended_action: read_source_and_reindex`; ignored_files 123/123; `hash_records_complete true`; `coverage_version 9`; `generation_matches true`; metadata generation `2026-12-27T10:52:42Z`, index_mode full, recording_status complete; best-effort signal only (no recorded issue != proof of completeness).
-- `detect_changes` (E-02): base `HEAD`, merge_base `b1985d9466eb5ca0769ff5e94c2e16a48dc1a1ff`; changed_total 0, changed_returned 0 -> clean working-tree delta (only `0ai_context/**` docs edited in Micro-Wave C; no source changes).
+- Coverage (E-01): paths `lib`,`test` -> `status: no_recorded_issue`, `freshness: not_tracked`, `recommended_action: read_source_and_reindex`; ignored_files 123/123; `hash_records_complete true`; `coverage_version 9`; `generation_matches true`; metadata generation `2026-12-27T12:43:56Z`, index_mode full, recording_status complete; best-effort signal only (no recorded issue != proof of completeness).
+- `detect_changes` (E-02): base `HEAD`, merge_base `8a34c63e21c04d73820de9b45427fea5a004ad1e`; changed_total 0, changed_returned 0 -> clean working-tree delta before Wave 4 Sub-Session 1 edits.
 - `list_projects` (E-21): 2 projects (own 2047/6166 + unrelated `sistem_rekapitulasi_dokumen_usulan_paud_2026` 67/98).
 - ADR (E-22): `manage_adr(mode=get, format=json)` -> title `Real-ESRGAN NCNN bridge is a stub; upscale is Lanczos3` (slug `real-esrgan-ncnn-bridge-is-a-stub-upscale-is-lanczos3`), 27 lines / 5 sections; E-18 reports `adr_present: true` (Wave 0: false). No `assets/models/` or `ncnn_sr_jni.cpp` edits.
 - Watch: inactive (`not_session_project`); cross_repo: `never_run`; `adr_present: true`.
