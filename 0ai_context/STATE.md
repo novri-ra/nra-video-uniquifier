@@ -12,20 +12,20 @@ parent_report: reports/09-feature-design-map.md
 
 ## Snapshot
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
-- Timestamp (UTC): 2026-12-28T10:05:00Z (Wave 4 Sub-Session 1, mode UPDATE; report 11 refactor ffmpeg preview helpers; parent 777 L, part 188 L; 253/253 tests pass, 0 analyze issues)
-- Prior Micro-Wave C snapshot: 2026-12-27T11:24:18Z (report 10 cosmetic & MCP sync; docs-only; F1/F2/F3 deferred)
+- Timestamp (UTC): 2026-12-28T09:15:00Z (Wave 4 Sub-Session 2, mode UPDATE; report 12 refactor ffmpeg recovery helpers; parent 650 L, preview 188 L, recovery 143 L; 253/253 tests pass, 0 analyze issues)
+- Prior Wave 4 Sub-Session 1 snapshot: 2026-12-28T10:05:00Z (report 11 refactor preview helpers; parent 777 L, part 188 L)
 - Evidence map: 29 entries, `evidence_map_version` `7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637` (unchanged query args).
-- Wave status: **Wave 4 Sub-Session 1 COMPLETE** (`lib/core/services/ffmpeg_service.dart` refactored with `part 'ffmpeg_service_preview.dart'`; preview helpers extracted; 253/253 tests pass, analyze 0 issues).
+- Wave status: **Wave 4 Sub-Session 2 COMPLETE** (`lib/core/services/ffmpeg_service.dart` refactored with `part 'ffmpeg_service_recovery.dart'`; recovery helpers extracted; parent 650 L; 253/253 tests pass, analyze 0 issues).
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
 ### Git
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 - Branch: `development`; remote `origin`
 - HEAD: `b1985d9466eb5ca0769ff5e94c2e16a48dc1a1ff` (Micro-Wave B commit)
-- Working tree (Wave 4 Sub-Session 1, uncommitted): `M lib/core/services/ffmpeg_service.dart` (943 -> 777 lines); `?? lib/core/services/ffmpeg_service_preview.dart` (new part, 188 lines); `0ai_context/reports/11-refactor-ffmpeg-preview.md`; `0ai_context/STATE.md`, `0ai_context/SEED.md`, `0ai_context/reports/INDEX.md` synced; `0ai_context/.lock` held until Phase 8 pass.
-- Micro-Wave C history: report 10 cosmetic + MCP sync (docs-only).
+- Working tree (Wave 4 Sub-Session 2, uncommitted): `M lib/core/services/ffmpeg_service.dart` (777 -> 650 lines); `?? lib/core/services/ffmpeg_service_recovery.dart` (new part, 143 lines); `0ai_context/reports/12-refactor-ffmpeg-recovery.md`; `0ai_context/STATE.md`, `0ai_context/SEED.md`, `0ai_context/reports/INDEX.md` synced; `0ai_context/.lock` released.
+- Wave 4 Sub-Session 1 history: `ffmpeg_service_preview.dart` (188 lines).
 - `.gitignore`: unchanged. `.gitattributes`: present (LF for `0ai_context/**`, `*.md`, `*.dart`; binary guards for `*.bin`, `*.cube`).
-- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118`; `0ai-context-backup-20261227T220000Z` at `b1985d9`; `0ai-context-backup-20261228T003709Z` at `8a34c63` (Wave 4 Sub-Session 1 pre-refactor).
+- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118`; `0ai-context-backup-20261227T220000Z` at `b1985d9`; `0ai-context-backup-20261228T003709Z` at `8a34c63`; `0ai-context-backup-20261228T090648Z` at `6fe3238` (Wave 4 Sub-Session 2 pre-refactor).
 - No auto-commit; no push.
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 

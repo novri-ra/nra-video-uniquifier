@@ -23,5 +23,6 @@ parent_report: reports/07-test-integrity.md
 | 09 | feature-design-map | UPDATE | applied | 2026-12-27T00:00:00Z | `reports/09-feature-design-map.md` |
 | 10 | micro-wave-b | UPDATE | applied | 2026-12-27T21:00:00Z | `reports/10-micro-wave-b.md` |
 | 11 | refactor-ffmpeg-preview | UPDATE | applied | 2026-12-28T10:05:00Z | `reports/11-refactor-ffmpeg-preview.md` |
+| 12 | refactor-ffmpeg-recovery | UPDATE | applied | 2026-12-28T09:15:00Z | `reports/12-refactor-ffmpeg-recovery.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.
