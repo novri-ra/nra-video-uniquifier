@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-26T03:15:00Z
-evidence_map_version: 7d4f87b7e7ff73c75535291e67387844d859353bc6736a4ceb2c20e4a5351637
-parent_report: reports/07-test-integrity.md
+generated_at: 2026-12-29T12:30:00Z
+evidence_map_version: 37ce4def60c470abded565e969da8346442c56e5046b96da49e27db0d24ad931
+parent_report: reports/14-refactor-filter-builders-1a.md
 ---
 
 # Reports INDEX
@@ -24,5 +24,6 @@ parent_report: reports/07-test-integrity.md
 | 10 | micro-wave-b | UPDATE | applied | 2026-12-27T21:00:00Z | `reports/10-micro-wave-b.md` |
 | 11 | refactor-ffmpeg-preview | UPDATE | applied | 2026-12-28T10:05:00Z | `reports/11-refactor-ffmpeg-preview.md` |
 | 12 | refactor-ffmpeg-recovery | UPDATE | applied | 2026-12-28T09:15:00Z | `reports/12-refactor-ffmpeg-recovery.md` |
+| 14 | refactor-filter-builders-1a | UPDATE | applied | 2026-12-29T12:30:00Z | `reports/14-refactor-filter-builders-1a.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.
