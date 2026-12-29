@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:storage_space/storage_space.dart';
 import '../../../../core/theme/app_colors.dart';
 
+part 'history_storage_bar_widgets.dart';
+
 class HistoryHeader extends StatelessWidget {
   final int itemCount;
   final String totalSize;
@@ -323,47 +325,6 @@ class _SandboxUsedLabel extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StorageProgressBar extends StatelessWidget {
-  final bool hasItems, isDark;
-  final double? usageFraction;
-  const _StorageProgressBar({
-    required this.hasItems,
-    this.usageFraction,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final widthFactor = (usageFraction ?? (hasItems ? 0.15 : 0.01)).clamp(
-      0.01,
-      1.0,
-    );
-    final trackBg = isDark
-        ? AppColors.surfaceContainer
-        : AppColors.hairlineBorder;
-    final activeBarColor = isDark ? AppColors.mintSage : AppColors.forestDeep;
-
-    return Container(
-      height: 4,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: trackBg,
-        borderRadius: BorderRadius.circular(2),
-      ),
-      alignment: Alignment.centerLeft,
-      child: FractionallySizedBox(
-        widthFactor: widthFactor,
-        child: Container(
-          decoration: BoxDecoration(
-            color: activeBarColor,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-      ),
     );
   }
 }

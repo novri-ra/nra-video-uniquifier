@@ -54,6 +54,7 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 - [x] Feature & Design Map drafted and finalized in report `0ai_context/reports/09-feature-design-map.md` (UPDATE mode, Tahap A mini-fix + Tahap B AS-03 & AS-04 minimal approval applied; `AppTheme.kBottomNavBarClearance` at `app_theme.dart:7` used by `process_screen.dart:128`; `flutter analyze` 0 issues; 253/253 tests pass).
 <!-- 0AI_CONTEXT:PRESERVE:id=todo:end -->
 - [x] Filter Builders Session 1B: extracted 6 effects/LUT private helpers from `filter_builders.dart` (608 -> 467 L) into new part `filter_builders_effects_lut.dart` (135 L); 253/253 tests pass, 0 analyze issues; report 16 applied.
+- [x] History Storage Bar Refactor: extracted `_StorageProgressBar` class from `history_storage_bar.dart` (409 -> 370 L) into new part `history_storage_bar_widgets.dart` (42 L); 253/253 tests pass, 0 analyze issues; report 17 applied.
 - [ ] Filter Builders Session 1C pending: reduce `filter_builders.dart` below 400 L (currently 467 L; remaining `buildVideoFilter`/`buildPreviewFilterChain` bodies + public API wrapper decision).
 
 ### MCP Index Status

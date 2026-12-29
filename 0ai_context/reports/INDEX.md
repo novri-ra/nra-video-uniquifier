@@ -27,5 +27,6 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 | 14 | refactor-filter-builders-1a | UPDATE | applied | 2026-12-29T12:30:00Z | `reports/14-refactor-filter-builders-1a.md` |
 | 15 | refactor-settings-service | UPDATE | applied | 2026-12-29T12:55:00Z | `reports/15-refactor-settings-service.md` |
 | 16 | refactor-filter-builders-1b | UPDATE | applied | 2026-12-29T13:25:00Z | `reports/16-refactor-filter-builders-1b.md` |
+| 17 | refactor-history-storage-bar | UPDATE | applied | 2026-12-30T00:00:00Z | `reports/17-refactor-history-storage-bar.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.

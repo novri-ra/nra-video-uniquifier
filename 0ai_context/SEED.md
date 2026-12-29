@@ -166,6 +166,7 @@ lib/
     batch/          screens/batch_queue_tab_screen.dart
     dashboard/      helpers/, screens/, widgets/ (bento_cards, bento_engine_card, bento_metric_grid, live_intel_ticker_card, microstock_inspiration_feed, seasonal_hero_card)
     history/        screens/, widgets/
+      history_storage_bar.dart, history_storage_bar_widgets.dart
     microstock/     screens/, services/, utils/, widgets/
     navigation/     screens/root_navigation_screen.dart
     process/        screens/ (process, processing, success, error, batch_processing), widgets/ (+ success/)
