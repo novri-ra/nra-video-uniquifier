@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/path_redactor.dart';
 
+part 'settings_service_persistence.dart';
+
 enum VideoCodec {
   h264('h264', 'H.264 (AVC - TikTok Universal)'),
   h265('h265', 'H.265 (HEVC - High Efficiency)');
@@ -137,12 +139,6 @@ class SettingsService {
   static const String keyLutOpacity = 'app_lut_opacity';
   static const String keyAppTheme = 'app_theme_mode';
 
-  static Future<bool> _getBool(String key, bool fallback) async =>
-      (await SharedPreferences.getInstance()).getBool(key) ?? fallback;
-
-  static Future<void> _setBool(String key, bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(key, value);
-
   static final ValueNotifier<bool> hardwareAccelerationNotifier =
       ValueNotifier<bool>(true);
 
@@ -207,23 +203,28 @@ class SettingsService {
     await prefs.setString(keyUpscaleEngine, engine.key);
   }
 
-  static Future<bool> getRemoveMetadata() => _getBool(keyRemoveMetadata, true);
+  static Future<bool> getRemoveMetadata() =>
+      _getBool(keyRemoveMetadata, true);
   static Future<void> setRemoveMetadata(bool enabled) =>
       _setBool(keyRemoveMetadata, enabled);
 
-  static Future<bool> getModifyVisuals() => _getBool(keyModifyVisuals, true);
+  static Future<bool> getModifyVisuals() =>
+      _getBool(keyModifyVisuals, true);
   static Future<void> setModifyVisuals(bool enabled) =>
       _setBool(keyModifyVisuals, enabled);
 
-  static Future<bool> getModifyAudio() => _getBool(keyModifyAudio, true);
+  static Future<bool> getModifyAudio() =>
+      _getBool(keyModifyAudio, true);
   static Future<void> setModifyAudio(bool enabled) =>
       _setBool(keyModifyAudio, enabled);
 
-  static Future<bool> getUpscale1080p() => _getBool(keyUpscale1080p, false);
+  static Future<bool> getUpscale1080p() =>
+      _getBool(keyUpscale1080p, false);
   static Future<void> setUpscale1080p(bool enabled) =>
       _setBool(keyUpscale1080p, enabled);
 
-  static Future<bool> getBlurredCanvas() => _getBool(keyBlurredCanvas, false);
+  static Future<bool> getBlurredCanvas() =>
+      _getBool(keyBlurredCanvas, false);
   static Future<void> setBlurredCanvas(bool enabled) =>
       _setBool(keyBlurredCanvas, enabled);
 
@@ -237,65 +238,41 @@ class SettingsService {
   static Future<void> setThermalThrottle(bool enabled) =>
       _setBool(keyThermalThrottle, enabled);
 
-  static Future<double> getSharpeningLevel() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(keySharpeningLevel) ?? 1.0;
-  }
+  static Future<double> getSharpeningLevel() async =>
+      _getSharpeningLevel();
 
-  static Future<void> setSharpeningLevel(double val) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(keySharpeningLevel, val);
-  }
+  static Future<void> setSharpeningLevel(double val) async =>
+      _setSharpeningLevel(val);
 
-  static Future<double> getSaturationLevel() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(keySaturationLevel) ?? 1.0;
-  }
+  static Future<double> getSaturationLevel() async =>
+      _getSaturationLevel();
 
-  static Future<void> setSaturationLevel(double val) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(keySaturationLevel, val);
-  }
+  static Future<void> setSaturationLevel(double val) async =>
+      _setSaturationLevel(val);
 
-  static Future<double> getRotateAngle() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(keyRotateAngle) ?? 0.0;
-  }
+  static Future<double> getRotateAngle() async =>
+      _getRotateAngle();
 
-  static Future<void> setRotateAngle(double val) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(keyRotateAngle, val);
-  }
+  static Future<void> setRotateAngle(double val) async =>
+      _setRotateAngle(val);
 
-  static Future<int> getTargetFps() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(keyTargetFps) ?? 30;
-  }
+  static Future<int> getTargetFps() async =>
+      _getTargetFps();
 
-  static Future<void> setTargetFps(int fps) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(keyTargetFps, fps);
-  }
+  static Future<void> setTargetFps(int fps) async =>
+      _setTargetFps(fps);
 
-  static Future<String> getAppLanguageCode() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(keyAppLocale) ?? 'en';
-  }
+  static Future<String> getAppLanguageCode() async =>
+      _getAppLanguageCode();
 
-  static Future<void> setAppLanguageCode(String code) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyAppLocale, code);
-  }
+  static Future<void> setAppLanguageCode(String code) async =>
+      _setAppLanguageCode(code);
 
-  static Future<String> getThemeMode() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(keyAppTheme) ?? 'system';
-  }
+  static Future<String> getThemeMode() async =>
+      _getThemeMode();
 
-  static Future<void> setThemeMode(String mode) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyAppTheme, mode);
-  }
+  static Future<void> setThemeMode(String mode) async =>
+      _setThemeMode(mode);
 
   static Future<bool> getEnhanceAndDenoise() =>
       _getBool(keyEnhanceAndDenoise, true);
@@ -307,7 +284,8 @@ class SettingsService {
   static Future<void> setDeepAntiFingerprint(bool enabled) =>
       _setBool(keyDeepAntiFingerprint, enabled);
 
-  static Future<bool> getHorizontalFlip() => _getBool(keyHorizontalFlip, false);
+  static Future<bool> getHorizontalFlip() =>
+      _getBool(keyHorizontalFlip, false);
   static Future<void> setHorizontalFlip(bool enabled) =>
       _setBool(keyHorizontalFlip, enabled);
 
@@ -316,38 +294,39 @@ class SettingsService {
   static Future<void> setAggressiveAudio(bool enabled) =>
       _setBool(keyAggressiveAudio, enabled);
 
-  static Future<bool> getAutoTrim() => _getBool(keyAutoTrim, false);
+  static Future<bool> getAutoTrim() =>
+      _getBool(keyAutoTrim, false);
   static Future<void> setAutoTrim(bool enabled) =>
       _setBool(keyAutoTrim, enabled);
 
   static Future<bool> getMicroTrim() => getAutoTrim();
   static Future<void> setMicroTrim(bool enabled) => setAutoTrim(enabled);
 
-  static Future<bool> getDynamicZoom() => _getBool(keyDynamicZoom, false);
+  static Future<bool> getDynamicZoom() =>
+      _getBool(keyDynamicZoom, false);
   static Future<void> setDynamicZoom(bool enabled) =>
       _setBool(keyDynamicZoom, enabled);
 
-  static Future<bool> getMicroOverlay() => _getBool(keyMicroOverlay, false);
+  static Future<bool> getMicroOverlay() =>
+      _getBool(keyMicroOverlay, false);
   static Future<void> setMicroOverlay(bool enabled) =>
       _setBool(keyMicroOverlay, enabled);
 
-  static Future<bool> getFrameSkip() => _getBool(keyFrameSkip, false);
+  static Future<bool> getFrameSkip() =>
+      _getBool(keyFrameSkip, false);
   static Future<void> setFrameSkip(bool enabled) =>
       _setBool(keyFrameSkip, enabled);
 
-  static Future<bool> getChromaShift() => _getBool(keyChromaShift, false);
+  static Future<bool> getChromaShift() =>
+      _getBool(keyChromaShift, false);
   static Future<void> setChromaShift(bool enabled) =>
       _setBool(keyChromaShift, enabled);
 
-  static Future<double> getCanvasScalePercent() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(keyCanvasScalePercent) ?? 95.0;
-  }
+  static Future<double> getCanvasScalePercent() async =>
+      _getCanvasScalePercent();
 
-  static Future<void> setCanvasScalePercent(double percent) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(keyCanvasScalePercent, percent);
-  }
+  static Future<void> setCanvasScalePercent(double percent) async =>
+      _setCanvasScalePercent(percent);
 
   static Future<bool> getHardwareAcceleration() async {
     final prefs = await SharedPreferences.getInstance();
@@ -362,152 +341,47 @@ class SettingsService {
     await prefs.setBool(keyHardwareAcceleration, enabled);
   }
 
-  static Future<String> getDefaultPreset() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(keyDefaultPreset) ?? 'balanced';
-  }
+  static Future<String> getDefaultPreset() async =>
+      _getDefaultPreset();
 
-  static Future<void> setDefaultPreset(String preset) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyDefaultPreset, preset);
-  }
+  static Future<void> setDefaultPreset(String preset) async =>
+      _setDefaultPreset(preset);
 
-  static Future<List<Map<String, dynamic>>> getCustomPresets() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(keyCustomPresets);
-      if (raw == null || raw.isEmpty) return [];
-      final decoded = jsonDecode(raw);
-      if (decoded is List) {
-        return decoded
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-      }
-    } catch (e) {
-      debugPrint(
-        '[SettingsService] getCustomPresets failed: ${redactException(e)}',
-      );
-    }
-    return [];
-  }
+  static Future<List<Map<String, dynamic>>> getCustomPresets() async =>
+      _getCustomPresets();
 
   static Future<void> saveCustomPreset(
     String name,
     Map<String, dynamic> config,
-  ) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final list = await getCustomPresets();
-      final existingIndex = list.indexWhere((item) => item['name'] == name);
-      final entry = <String, dynamic>{'name': name, 'config': config};
-      if (existingIndex >= 0) {
-        list[existingIndex] = entry;
-      } else {
-        list.add(entry);
-      }
-      await prefs.setString(keyCustomPresets, jsonEncode(list));
-    } catch (e) {
-      debugPrint(
-        '[SettingsService] saveCustomPreset failed: ${redactException(e)}',
-      );
-    }
-  }
+  ) async =>
+      _saveCustomPreset(name, config);
 
-  static Future<void> deleteCustomPreset(String name) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final list = await getCustomPresets();
-      list.removeWhere((item) => item['name'] == name);
-      await prefs.setString(keyCustomPresets, jsonEncode(list));
-    } catch (e) {
-      debugPrint(
-        '[SettingsService] deleteCustomPreset failed: ${redactException(e)}',
-      );
-    }
-  }
+  static Future<void> deleteCustomPreset(String name) async =>
+      _deleteCustomPreset(name);
 
-  static Future<String?> getLutName() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(keyLutName);
-  }
+  static Future<String?> getLutName() async =>
+      _getLutName();
 
-  static Future<void> setLutName(String? val) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyLutName, val ?? '');
-  }
+  static Future<void> setLutName(String? val) async =>
+      _setLutName(val);
 
-  static Future<double> getLutOpacity() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getDouble(keyLutOpacity) ?? 1.0).clamp(0.0, 1.0);
-  }
+  static Future<double> getLutOpacity() async =>
+      _getLutOpacity();
 
-  static Future<void> setLutOpacity(double val) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(keyLutOpacity, val.clamp(0.0, 1.0));
-  }
+  static Future<void> setLutOpacity(double val) async =>
+      _setLutOpacity(val);
 
-  static Future<String?> getCustomOutputPath() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(keyCustomOutputPath);
-  }
+  static Future<String?> getCustomOutputPath() async =>
+      _getCustomOutputPath();
 
-  static Future<void> setCustomOutputPath(String path) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyCustomOutputPath, path);
-  }
+  static Future<void> setCustomOutputPath(String path) async =>
+      _setCustomOutputPath(path);
 
   /// Gets total size of temporary staged videos and thumbnails.
-  static Future<int> getTempCacheSize([Directory? overrideDir]) async {
-    int totalBytes = 0;
-    try {
-      final tempDir = overrideDir ?? await getTemporaryDirectory();
-      if (tempDir.existsSync()) {
-        final entries = tempDir.listSync(followLinks: false);
-        for (final entry in entries) {
-          if (entry is File) {
-            final name = entry.path.split(RegExp(r'[/\\]')).last;
-            if (name.startsWith('staged_') || name.startsWith('thumb_')) {
-              totalBytes += entry.lengthSync();
-            }
-          }
-        }
-      }
-    } catch (e) {
-      // FileSystemException echoes the path, so log the type only.
-      debugPrint('[SettingsService] temp cache size failed: ${e.runtimeType}');
-    }
-    return totalBytes;
-  }
+  static Future<int> getTempCacheSize([Directory? overrideDir]) async =>
+      _getTempCacheSize(overrideDir);
 
   /// Purges temporary staged videos and thumbnails from sandbox cache.
-  static Future<int> purgeTempCache([Directory? overrideDir]) async {
-    int freedBytes = 0;
-    try {
-      final tempDir = overrideDir ?? await getTemporaryDirectory();
-      if (tempDir.existsSync()) {
-        final entries = tempDir.listSync(followLinks: false);
-        for (final entry in entries) {
-          if (entry is File) {
-            try {
-              final name = entry.path.split(RegExp(r'[/\\]')).last;
-              if (name.startsWith('staged_') || name.startsWith('thumb_')) {
-                final len = entry.lengthSync();
-                entry.deleteSync();
-                freedBytes += len;
-              }
-            } catch (e) {
-              debugPrint(
-                '[SettingsService] temp cache entry purge failed: '
-                '${e.runtimeType}',
-              );
-            }
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('[SettingsService] temp cache purge failed: ${e.runtimeType}');
-    }
-    return freedBytes;
-  }
+  static Future<int> purgeTempCache([Directory? overrideDir]) async =>
+      _purgeTempCache(overrideDir);
 }

@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-29T12:30:00Z
-evidence_map_version: 37ce4def60c470abded565e969da8346442c56e5046b96da49e27db0d24ad931
-parent_report: reports/14-refactor-filter-builders-1a.md
+generated_at: 2026-12-29T12:55:00Z
+evidence_map_version: de07889f817357b864c3ea3d6bbb90670163f5d65051e103e9be4be5b6ce1f4f
+parent_report: reports/15-refactor-settings-service.md
 ---
 
 # Reports INDEX
@@ -25,5 +25,6 @@ parent_report: reports/14-refactor-filter-builders-1a.md
 | 11 | refactor-ffmpeg-preview | UPDATE | applied | 2026-12-28T10:05:00Z | `reports/11-refactor-ffmpeg-preview.md` |
 | 12 | refactor-ffmpeg-recovery | UPDATE | applied | 2026-12-28T09:15:00Z | `reports/12-refactor-ffmpeg-recovery.md` |
 | 14 | refactor-filter-builders-1a | UPDATE | applied | 2026-12-29T12:30:00Z | `reports/14-refactor-filter-builders-1a.md` |
+| 15 | refactor-settings-service | UPDATE | applied | 2026-12-29T12:55:00Z | `reports/15-refactor-settings-service.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.
