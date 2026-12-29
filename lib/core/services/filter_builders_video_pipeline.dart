@@ -271,5 +271,5 @@ String _fallbackVideoFilter({
     saturationLevel: saturationLevel,
     sharpeningLevel: sharpeningLevel,
   );
-  return FilterBuilders._applyLut(graph, lutPath, lutOpacity: lutOpacity);
+  return _applyLut(graph, lutPath, lutOpacity: lutOpacity);
 }
