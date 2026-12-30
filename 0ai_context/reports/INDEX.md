@@ -4,7 +4,7 @@ schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
 generated_at: 2026-12-29T13:25:00Z
-evidence_map_version: d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc
+evidence_map_version: fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1
 parent_report: reports/16-refactor-filter-builders-1b.md
 ---
 
@@ -28,5 +28,6 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 | 15 | refactor-settings-service | UPDATE | applied | 2026-12-29T12:55:00Z | `reports/15-refactor-settings-service.md` |
 | 16 | refactor-filter-builders-1b | UPDATE | applied | 2026-12-29T13:25:00Z | `reports/16-refactor-filter-builders-1b.md` |
 | 17 | refactor-history-storage-bar | UPDATE | applied | 2026-12-30T00:00:00Z | `reports/17-refactor-history-storage-bar.md` |
+| 18 | refactor-bento-cards | UPDATE | applied | 2026-12-30T01:00:00Z | `reports/18-refactor-bento-cards.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.
