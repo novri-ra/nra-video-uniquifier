@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-29T13:25:00Z
-evidence_map_version: fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1
-parent_report: reports/16-refactor-filter-builders-1b.md
+generated_at: 2026-12-30T02:00:00Z
+evidence_map_version: 6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1
+parent_report: reports/19-refactor-visual-effect-selector-card.md
 ---
 
 # Reports INDEX
@@ -29,5 +29,6 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 | 16 | refactor-filter-builders-1b | UPDATE | applied | 2026-12-29T13:25:00Z | `reports/16-refactor-filter-builders-1b.md` |
 | 17 | refactor-history-storage-bar | UPDATE | applied | 2026-12-30T00:00:00Z | `reports/17-refactor-history-storage-bar.md` |
 | 18 | refactor-bento-cards | UPDATE | applied | 2026-12-30T01:00:00Z | `reports/18-refactor-bento-cards.md` |
+| 19 | refactor-visual-effect-selector-card | UPDATE | applied | 2026-12-30T02:00:00Z | `reports/19-refactor-visual-effect-selector-card.md` |
 
 Maintenance: add new reports in zero-padded order; archive closed reports into version subfolders and keep this table current.

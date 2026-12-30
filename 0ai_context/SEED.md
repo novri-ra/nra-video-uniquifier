@@ -3,9 +3,9 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-30T01:00:00Z
-evidence_map_version: fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1
-parent_report: reports/16-refactor-filter-builders-1b.md
+generated_at: 2026-12-30T02:00:00Z
+evidence_map_version: 6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1
+parent_report: reports/19-refactor-visual-effect-selector-card.md
 ---
 
 ## §0 Reading Guide
@@ -20,7 +20,8 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 - Filter Builders Session 1A (report 14) rebuilt the map to `37ce4def60c470abded565e969da8346442c56e5046b96da49e27db0d24ad931` (30 entries; adds `get_file_outline` for `lib/core/services/filter_builders_video_pipeline.dart` as E-12, shifting old E-12..E-29 -> E-13..E-30); that map is now retired and kept only by historical report 14.
 - Settings Service Session 1 (report 15) rebuilt the map to `de07889f817357b864c3ea3d6bbb90670163f5d65051e103e9be4be5b6ce1f4f` (31 entries; adds `get_file_outline` for `lib/core/services/settings_service_persistence.dart` as E-16, shifting old E-16..E-30 -> E-17..E-31); that map is now retired and kept only by historical report 15.
 - Filter Builders Session 1B (report 16) rebuilt the active map to `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc` (32 entries; adds `get_file_outline` for `lib/core/services/filter_builders_effects_lut.dart` as E-12, shifting old E-12..E-31 -> E-13..E-32); active SEED/STATE/report 16/INDEX re-linked.
-- Bento Cards Refactor (report 18) rebuilt the active map to `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (33 entries; adds `get_file_outline` for `lib/features/dashboard/widgets/bento_cards_widgets.dart` as new entry, shifting old entries per sorted insertion point; replaces 32-entry `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc`). 
+- Bento Cards Refactor (report 18) rebuilt the active map to `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (33 entries; adds `get_file_outline` for `lib/features/dashboard/widgets/bento_cards_widgets.dart` as new entry, shifting old entries per sorted insertion point; replaces 32-entry `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc`).
+- Visual Effect Selector Card Refactor (report 19) rebuilt the active map to `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (34 entries; adds `get_file_outline` for `lib/features/process/widgets/visual_effect_selector_card_widgets.dart` as E-34; replaces 33-entry `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1`).
 - Retired map note: preserved bootstrap docs (`README.md`, `OPENCODE-TEMPLATE.md`, `reports/README.md` frontmatter) and historical `reports/01-bootstrap.md` keeps `f1f8a7b1…` and its E-01..E-15; historical `reports/02-audit-deep.md` keeps `690187ea…` and its E-01..E-28. Treat those IDs as historical — cite current §9 map only.
 <!-- 0AI_CONTEXT:AUTO:id=guide:end -->
 
@@ -171,9 +172,9 @@ docs/               Stitch design HTML references
 ## §7 Continuation Guide
 <!-- 0AI_CONTEXT:AUTO:id=continuation:start -->
 - Fresh-chat template: `Acknowledged SEED v1. Current STATE: development@eab5df1. Next: <task-id>.`
-- Read order: `SEED.md` -> `STATE.md` -> newest `reports/NN-*.md` (now `18-refactor-bento-cards.md`) -> `OPENCODE-TEMPLATE.md` -> `SKILLS.md`.
+- Read order: `SEED.md` -> `STATE.md` -> newest `reports/NN-*.md` (now `19-refactor-visual-effect-selector-card.md`) -> `OPENCODE-TEMPLATE.md` -> `SKILLS.md`.
 - Start every run with tier gate + mandatory skills (`senior-architect`, `clean-code`, `systematic-debugging`, `senior-qa`, `ponytail`) + MCP enumeration/index check.
-- MCP: codebase-memory-mcp project `nra_video_uniquifier`, 17 tools, index_status ready (2303 nodes / 6780 edges, indexed_at 2026-12-29T17:54:52Z; re-indexed after Bento Cards Refactor; coverage `lib`/`test` no_recorded_issue, ignored_files 127/127; ADR present E-25); evidence map 33 entries `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (E-26 = `bento_cards_widgets.dart` outline; old E-13..E-32 -> E-14..E-33); lock released after checks; no commit/push.
+- MCP: codebase-memory-mcp project `nra_video_uniquifier`, 17 tools, index_status ready (2346 nodes / 6920 edges, indexed_at 2026-12-30T01:45:55Z; re-indexed after Visual Effect Selector Card Refactor; coverage `lib`/`test` no_recorded_issue; ADR present E-25); evidence map 34 entries `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (E-34 = `visual_effect_selector_card_widgets.dart` outline); lock released after checks; no commit/push.
 <!-- 0AI_CONTEXT:AUTO:id=continuation:end -->
 
 ## §8 Glossary
@@ -190,8 +191,8 @@ docs/               Stitch design HTML references
 
 ## §9 MCP Evidence Index
 <!-- 0AI_CONTEXT:AUTO:id=evidence-index:start -->
-- `evidence_map_version`: `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (sha256 over sorted canonical `{tool,args}` JSON array, 33 entries; Bento Cards Refactor (report 18) adds `get_file_outline` for `lib/features/dashboard/widgets/bento_cards_widgets.dart` as new entry and shifts old E-13..E-32 -> E-14..E-33; replaces 32-entry `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc`).
-- Filter Builders Session 1B sync: counts refreshed (nodes=2303, edges=6780, indexed_at=2026-12-29T17:54:52Z; coverage ignored_files 127/127; parent outline 15 rows; effects part outline 6 rows; video_pipeline outline 6 rows; detect_changes changed_total 5 post-apply pre-doc-sync, final 7).
+- `evidence_map_version`: `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (sha256 over sorted canonical `{tool,args}` JSON array, 34 entries; Visual Effect Selector Card Refactor (report 19) adds `get_file_outline` for `lib/features/process/widgets/visual_effect_selector_card_widgets.dart` as E-34; replaces 33-entry `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1`).
+- Visual Effect Selector Card Refactor sync: counts refreshed (nodes=2346, edges=6920, indexed_at=2026-12-30T01:45:55Z; parent outline 4 rows; new part outline 2 rows).
 | ID | Tool | Args (canonical) | Rows | Used in |
 |---|---|---|---|---|
 | E-01 | check_index_coverage | paths=[lib,test], diagnostics=full, format=json | 2 | STATE, 03, 04, 16 |
@@ -227,6 +228,7 @@ docs/               Stitch design HTML references
 | E-31 | search_graph | 15 key entity names regex | §5, 15, 16 |
 | E-32 | trace_path | function_name=processVideo, limit=60 | §3, §5, STATE, 15, 16 |
 | E-33 | get_file_outline | file_path=lib/features/dashboard/widgets/bento_cards_widgets.dart, limit=200 | new entry (Bento Cards Refactor) |
+| E-34 | get_file_outline | file_path=lib/features/process/widgets/visual_effect_selector_card_widgets.dart, limit=200 | 2 (Visual Effect Selector Card Refactor) |
 <!-- 0AI_CONTEXT:AUTO:id=evidence-index:end -->
 
 ## §0 Map Note (updated)

@@ -3,21 +3,23 @@ generator: prompt-pemetaan-v3.1
 schema_version: 3.1
 mode_created: BOOTSTRAP
 mode_last_update: UPDATE
-generated_at: 2026-12-30T01:00:00Z
-evidence_map_version: fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1
-parent_report: reports/16-refactor-filter-builders-1b.md
+generated_at: 2026-12-30T02:00:00Z
+evidence_map_version: 6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1
+parent_report: reports/19-refactor-visual-effect-selector-card.md
 ---
 
 # STATE — nra_video_uniquifier
 
 ## Snapshot
 <!-- 0AI_CONTEXT:AUTO:id=ts:start -->
-- Timestamp (UTC): 2026-12-29T13:25:00Z (Filter Builders Session 1B, mode UPDATE; report 16 refactor filter_builders effects/LUT helpers; parent 608 -> 467 L, new part 135 L, video_pipeline 275 L; 253/253 tests pass, 0 analyze issues)
+- Timestamp (UTC): 2026-12-30T02:00:00Z (Visual Effect Selector Card Refactor, mode UPDATE; report 19 refactor visual_effect_selector_card extracting `_EffectCatalogCard`; parent 466 -> 344 L, new part 124 L; 253/253 tests pass, 0 analyze issues)
+- Prior Bento Cards Refactor snapshot: 2026-12-30T01:00:00Z (report 18 refactor bento_cards extracting `_BentoGaugeRing`; parent 431 -> 378 L, part 56 L; 253/253 tests pass, 0 analyze issues)
+- Prior Filter Builders Session 1B snapshot: 2026-12-29T13:25:00Z (report 16 refactor filter_builders effects/LUT helpers; parent 608 -> 467 L, new part 135 L, video_pipeline 275 L; 253/253 tests pass, 0 analyze issues)
 - Prior Settings Service Session 1 snapshot: 2026-12-29T12:55:00Z (report 15 refactor settings_service persistence/scalar helpers; parent 513 -> 387 L, part 224 L; 253/253 tests pass, 0 analyze issues)
 - Prior Filter Builders Session 1A snapshot: 2026-12-29T12:30:00Z (report 14 refactor filter_builders video pipeline helpers; parent 608 L, part 275 L; 253/253 tests pass, 0 analyze issues)
 - Prior Wave 4 Sub-Session 2 snapshot: 2026-12-28T09:15:00Z (report 12 refactor ffmpeg recovery helpers; parent 650 L, preview 188 L, recovery 143 L)
 - Prior Wave 4 Sub-Session 1 snapshot: 2026-12-28T10:05:00Z (report 11 refactor preview helpers; parent 777 L, part 188 L)
-- Evidence map: 33 entries, `evidence_map_version` `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (Bento Cards Refactor adds `bento_cards_widgets.dart` outline as new entry; old E-13..E-32 -> E-14..E-33; replaces 32-entry `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc`).
+- Evidence map: 34 entries, `evidence_map_version` `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (Visual Effect Selector Card Refactor adds `visual_effect_selector_card_widgets.dart` outline as E-34; replaces 33-entry `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1`).
 - Wave status: **Filter Builders Session 1B COMPLETE** (`lib/core/services/filter_builders.dart` 608 -> 467 L with parts `filter_builders_effects_lut.dart` 135 L + `filter_builders_video_pipeline.dart` 275 L; 6 effects/LUT helpers moved to part; 253/253 tests pass, analyze 0 issues; evidence map 32 entries `d7d58f…`; Session 1C pending to reach <400 L).
 <!-- 0AI_CONTEXT:AUTO:id=ts:end -->
 
@@ -25,10 +27,11 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 <!-- 0AI_CONTEXT:AUTO:id=git:start -->
 - Branch: `development`; remote `origin`
 - HEAD: `eab5df19ea38eedd3049e008fa4d22e1e4db649c` (refactor: extract persistence/scalar preference helpers from settings_service.dart (513 -> 387 lines))
-- Working tree (Filter Builders Session 1B, uncommitted): `M 0ai_context/SEED.md`, `M 0ai_context/STATE.md`, `M 0ai_context/reports/INDEX.md`, `M lib/core/services/filter_builders.dart` (608 -> 467 lines), `M lib/core/services/filter_builders_video_pipeline.dart` (line 274 call unqualified), `?? 0ai_context/reports/16-refactor-filter-builders-1b.md`, `?? lib/core/services/filter_builders_effects_lut.dart` (new part, 135 lines); `0ai_context/.lock` released. Final 7 expected files.
+- Working tree (Visual Effect Selector Card Refactor, uncommitted): `M lib/features/process/widgets/visual_effect_selector_card.dart` (466 -> 344 lines), `?? lib/features/process/widgets/visual_effect_selector_card_widgets.dart` (new part, 124 lines), `M 0ai_context/SEED.md`, `M 0ai_context/STATE.md`, `M 0ai_context/reports/INDEX.md`, `?? 0ai_context/reports/19-refactor-visual-effect-selector-card.md`; `0ai_context/.lock` released.
+- Prior working tree (Filter Builders Session 1B, committed baseline): `M 0ai_context/SEED.md`, `M 0ai_context/STATE.md`, `M 0ai_context/reports/INDEX.md`, `M lib/core/services/filter_builders.dart` (608 -> 467 lines), `M lib/core/services/filter_builders_video_pipeline.dart` (line 274 call unqualified), `?? 0ai_context/reports/16-refactor-filter-builders-1b.md`, `?? lib/core/services/filter_builders_effects_lut.dart` (new part, 135 lines); `0ai_context/.lock` released. Final 7 expected files.
 - Wave 4/1A/1B history: `ffmpeg_service_preview.dart` (188 lines), `ffmpeg_service_recovery.dart` (143 lines), `filter_builders_video_pipeline.dart` (275 lines), `filter_builders_effects_lut.dart` (135 lines).
 - `.gitignore`: unchanged. `.gitattributes`: present (LF for `0ai_context/**`, `*.md`, `*.dart`; binary guards for `*.bin`, `*.cube`).
-- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118`; `0ai-context-backup-20261227T220000Z` at `b1985d9`; `0ai-context-backup-20261228T003709Z` at `8a34c63`; `0ai-context-backup-20261228T090648Z` at `6fe3238`; `0ai-context-backup-20261228T113000Z`; `0ai-context-backup-20261229T122134Z` at `7727246` (Filter Builders Session 1A pre-refactor); `0ai-context-backup-20261229T124630Z` at `174a252` (Settings Service Session 1 pre-refactor); `0ai-context-backup-20261229T131850Z` at `eab5df1` (Filter Builders Session 1B pre-refactor).
+- Backup branches: `0ai-context-backup-20261227T210000Z` at `1aea118`; `0ai-context-backup-20261227T220000Z` at `b1985d9`; `0ai-context-backup-20261228T003709Z` at `8a34c63`; `0ai-context-backup-20261228T090648Z` at `6fe3238`; `0ai-context-backup-20261228T113000Z`; `0ai-context-backup-20261229T122134Z` at `7727246` (Filter Builders Session 1A pre-refactor); `0ai-context-backup-20261229T124630Z` at `174a252` (Settings Service Session 1 pre-refactor); `0ai-context-backup-20261229T131850Z` at `eab5df1` (Filter Builders Session 1B pre-refactor); `0ai-context-backup-20261230T020000Z` (Visual Effect Selector Card Refactor pre-refactor).
 - No auto-commit; no push.
 <!-- 0AI_CONTEXT:AUTO:id=git:end -->
 
@@ -56,13 +59,14 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 - [x] Filter Builders Session 1B: extracted 6 effects/LUT private helpers from `filter_builders.dart` (608 -> 467 L) into new part `filter_builders_effects_lut.dart` (135 L); 253/253 tests pass, 0 analyze issues; report 16 applied.
 - [x] History Storage Bar Refactor: extracted `_StorageProgressBar` class from `history_storage_bar.dart` (409 -> 370 L) into new part `history_storage_bar_widgets.dart` (42 L); 253/253 tests pass, 0 analyze issues; report 17 applied.
 - [x] Bento Cards Refactor: extracted `_BentoGaugeRing` class from `bento_cards.dart` (431 -> 378 L) into new part `bento_cards_widgets.dart` (56 L); 253/253 tests pass, 0 analyze issues; report 18 applied; evidence map hash changed `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc` (32 entries) → `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (33 entries).
+- [x] Visual Effect Selector Card Refactor: extracted `_EffectCatalogCard` class from `visual_effect_selector_card.dart` (466 -> 344 L) into new part `visual_effect_selector_card_widgets.dart` (124 L); 253/253 tests pass, 0 analyze issues; report 19 applied; evidence map hash changed `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1` (33 entries) → `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (34 entries).
 - [ ] Filter Builders Session 1C pending: reduce `filter_builders.dart` below 400 L (currently 467 L; remaining `buildVideoFilter`/`buildPreviewFilterChain` bodies + public API wrapper decision).
 
 ### MCP Index Status
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:start -->
 - Server: `codebase-memory-mcp`; 17 tools enumerated (check_index_coverage, compare_graphs, delete_project, detect_changes, get_architecture, get_code_snippet, get_file_outline, get_graph_schema, index_repository, index_status, ingest_traces, list_projects, manage_adr, query_graph, search_code, search_graph, trace_path).
-- Project: `nra_video_uniquifier`; pre-edit baseline full index 2262 nodes / 6713 edges @ `2026-12-29T13:13:34Z`; post-apply full re-index (E-22) -> **2264 nodes / 6707 edges**, `indexed_at` `2026-12-29T13:21:37Z`, parse_partial 7, parse_unusable 0, skipped 0, status `ready`.
-- `index_status` (E-23): status `ready`, indexed_at `2026-12-29T13:21:37Z`; counts 2264 nodes / 6707 edges.
+- Project: `nra_video_uniquifier`; pre-edit baseline full index 2303 nodes / 6780 edges @ `2026-12-29T17:54:52Z`; post-apply full re-index -> **2346 nodes / 6920 edges**, `indexed_at` `2026-12-30T01:45:55Z`, parse_partial 7, parse_unusable 0, skipped 0, status `ready`.
+- `index_status`: status `ready`, indexed_at `2026-12-30T01:45:55Z`; counts 2346 nodes / 6920 edges.
 - Outline (E-11/E-12/E-13): `filter_builders.dart` 15 rows (baseline 21; 6 private helper rows moved), `filter_builders_effects_lut.dart` 6 rows (all top-level Functions), `filter_builders_video_pipeline.dart` 6 rows unchanged; prior settings outlines E-16 88 rows + E-17 29 rows unchanged.
 - Labels/edges breakdown: detailed per-label and per-edge counts were not re-queried in Session 1B; prior Wave 1 snapshot (not current totals) listed Method 737, Class 347, Section 308, File 231, Module 224, Folder 104, Variable 103, Function 59, Field 19, Macro 16, Enum 7, Decorator 4, Branch 1, Project 1; schema 33 types (E-21, `adr_present: true`).
 - Parse partial (7): `docs/stitch_offline_video_uniquifier_app/advanced_settings_video_uniquifier/code.html`, `linux/flutter/generated_plugin_registrant.cc`, `linux/runner/main.cc`, `linux/runner/my_application.cc`, `windows/runner/main.cpp`, `windows/runner/win32_window.cpp`, `windows/runner/win32_window.h`.
@@ -74,7 +78,7 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 - Watch: inactive (`not_session_project`); cross_repo: `never_run`; `adr_present: true`.
 - Smoke (prior Wave 1 smoke, not re-run in Session 1B): `search_code(pattern=README, mode=files, limit=5)` -> 5 returned / 16 total (E-27); `get_file_outline(README.md)` -> 9 rows (E-06); `get_graph_schema(diagnostics=full)` -> 33 types (E-21); `search_graph(name_pattern=Provider)` -> 26 (E-28); active E-31/E-32 re-run post-apply: 15 entities, 38 callees / 0 callers.
 - Failed calls (Session 1B): 0.
-- Evidence map: E-01..E-32, `d7d58fbc30294c3250eb5141d03326d6427e8eec56fcfd3be9f4d5ece5112dfc` (32 entries; Filter Builders Session 1B adds E-12 `filter_builders_effects_lut.dart` outline, old E-12..E-31 -> E-13..E-32; replaces Settings Service Session 1 `de07889f817357b864c3ea3d6bbb90670163f5d65051e103e9be4be5b6ce1f4f` 31 entries; validated old hash match); active SEED/STATE/report 16/INDEX re-linked.
+- Evidence map: E-01..E-34, `6804b674017e0a24c0f8834e6ac939f9f66a2dad87dbc265181c025efe7e99e1` (34 entries; Visual Effect Selector Card Refactor adds E-34 `visual_effect_selector_card_widgets.dart` outline; replaces 33-entry `fb8ea53c57aa1611b70a5cd21e8aec8364b69d80a724fe4dda3d5036a0e625c1`; active SEED/STATE/report 16/18/19 INDEX re-linked).
 <!-- 0AI_CONTEXT:AUTO:id=mcp-index:end -->
 
 ### Module Health (top-5)
@@ -130,7 +134,7 @@ parent_report: reports/16-refactor-filter-builders-1b.md
 - 2026-12-26T19:30:00Z — Wave 3 hygiene decisions D1-D8 + test integrity audit: D1 `android/java_pid11188.hprof` deleted (1,042,151,714 bytes); 16 `CMakeOutput.log` deleted (total 311,168 bytes); D4 README.md:43 false line-budget claim removed; D5 README.md:158 broken report 40 reference removed; T1/T2/T3 test tautologies rewritten to exercise RenderDiagnosticInfo getters + RenderIntegrityException class contract without self-throw; reports 06/07 created; test count 252/252 (29 files); backup branch `0ai-context-backup-20261226T193000Z`; index test-gap report 05 moved from accidental root `reports/` to `0ai_context/reports/05-test-gap.md`.
 - 2026-12-29T12:30:00Z — Filter Builders Session 1A: no deletions; 6 video pipeline helpers moved from `filter_builders.dart` (880 -> 608 L) to new part `filter_builders_video_pipeline.dart` (275 L); backup branch `0ai-context-backup-20261229T122134Z`; MCP re-index 2201 nodes / 6543 edges @ `2026-12-29T12:24:19Z`; evidence map rebuilt 30 entries `37ce4def…`; `0ai_context/.lock` removed after Phase 8 checks.
 - 2026-12-29T12:55:00Z — Settings Service Session 1: no deletions; 27 public static method bodies + 2 private helpers extracted from `settings_service.dart` (513 -> 387 L) to new part `settings_service_persistence.dart` (224 L); backup branch `0ai-context-backup-20261229T124630Z` at `174a252`; MCP re-index 2246 nodes / 6662 edges @ `2026-12-29T12:52:14Z`; evidence map rebuilt 31 entries `de07889f…`; `0ai_context/.lock` removed after Phase 8 checks.
-- 2026-12-29T13:25:00Z — Filter Builders Session 1B: no deletions; 6 effects/LUT private helpers moved from `filter_builders.dart` (608 -> 467 L) to new part `filter_builders_effects_lut.dart` (135 L); `filter_builders_video_pipeline.dart` line 274 call unqualified; backup branch `0ai-context-backup-20261229T131850Z` at `eab5df1`; MCP re-index 2264 nodes / 6707 edges @ `2026-12-29T13:21:37Z`; evidence map rebuilt 32 entries `d7d58f…`; `0ai_context/.lock` removed after Phase 8 checks.
+- 2026-12-30T02:00:00Z — Visual Effect Selector Card Refactor: no deletions; `_EffectCatalogCard` extracted from `visual_effect_selector_card.dart` (466 -> 344 L) into new part `visual_effect_selector_card_widgets.dart` (124 L); backup branch `0ai-context-backup-20261230T020000Z`; MCP re-index 2346 nodes / 6920 edges @ `2026-12-30T01:45:55Z`; evidence map rebuilt 34 entries `6804b674…`; `0ai_context/.lock` removed after Phase 8 checks.
 <!-- 0AI_CONTEXT:APPEND:id=cleanup-log:end -->
 
 ### Manual Notes
